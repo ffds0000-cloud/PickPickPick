@@ -48,14 +48,14 @@ export function HomePage() {
                 встало с первого раза.
               </p>
 
-              <div className="mt-7 flex flex-wrap gap-2.5">
-                <Link href="/catalog" className="btn btn-accent !px-6 !py-3">
+              <div className="hero-cta-actions mt-7 flex flex-wrap gap-2.5">
+                <Link href="/catalog" className="hero-cta-motion btn btn-accent !px-6 !py-3">
                   Открыть каталог
                   <Icon.Arrow className="h-4 w-4" />
                 </Link>
                 <a
                   href="#finder"
-                  className="btn btn-outline !border-white/35 !px-6 !py-3 !text-white hover:!border-accent hover:!text-accent"
+                  className="hero-cta-motion btn btn-outline !border-white/35 !px-6 !py-3 !text-white hover:!border-accent hover:!text-accent"
                 >
                   Подобрать по авто
                 </a>

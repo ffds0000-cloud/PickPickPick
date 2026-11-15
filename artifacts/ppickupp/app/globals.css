@@ -212,6 +212,24 @@ body {
 
 /* ---------- components ---------- */
 
+@keyframes hero-cta-forward-back {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 7px 0;
+  }
+}
+
+.hero-cta-motion {
+  animation: hero-cta-forward-back 2.8s ease-in-out infinite;
+}
+
+.hero-cta-actions:hover .hero-cta-motion,
+.hero-cta-actions:focus-within .hero-cta-motion {
+  animation-play-state: paused;
+}
+
 @layer components {
 .btn {
   display: inline-flex;
@@ -347,6 +365,11 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-cta-motion {
+    animation: none !important;
+    translate: none;
+  }
+
   *,
   *::before,
   *::after {
