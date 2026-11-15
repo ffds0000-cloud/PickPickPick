@@ -21,8 +21,8 @@ The user found the muted brass treatment “слишком тускло” and r
 
 **How to apply:** Avoid dull, subdued accents. Keep readable dark text on light surfaces.
 
-The user subsequently chose “Сапфировый синий” to replace the orange/gold accent palette throughout the site.
+The user chose to try “Аметистовый” throughout the site after considering sapphire and asking for a premium purple.
 
-**Why:** The user wanted a premium appearance without looking dull and selected sapphire over emerald.
+**Why:** The user wants a premium appearance without looking dull and explicitly approved trying the proposed amethyst palette.
 
-**How to apply:** Preserve the sapphire direction, with brighter blue actions, lighter blue accents over dark photography, and a coordinating light blue header. Do not return to orange, brass, or champagne without the user's request.
+**How to apply:** Keep the current amethyst direction coordinated across the site: saturated violet actions, lighter violet accents over dark photography, and a light lavender header. The user is evaluating this palette, not declaring an immutable brand rule.
