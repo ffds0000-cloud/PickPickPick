@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { ContactForm } from '@/components/contact-form';
 import { Icon } from '@/components/icons';
+import styles from './contact-page.module.css';
 
 export const metadata: Metadata = {
   title: 'Контакты',
@@ -10,17 +12,28 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
-      <section className="border-b border-line bg-sunken blueprint">
-        <div className="container-app py-12">
-          <p className="section-label">Контакты</p>
+      <section className={styles.hero}>
+        <Image
+          src="/images/contact-workshop-background.webp"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className={styles.image}
+        />
+        <div className={styles.shade} aria-hidden="true" />
+        <div className={styles.contours} aria-hidden="true" />
+        <div className={`container-app ${styles.content}`}>
+          <p className={`section-label ${styles.label}`}>Контакты</p>
           <h1 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
             Связаться с нами
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted">
+          <p className={`mt-5 max-w-md text-sm leading-relaxed sm:text-base ${styles.description}`}>
             Подберём оборудование, посчитаем стоимость и назовём срок
             изготовления.
           </p>
         </div>
+        <div className={styles.edge} aria-hidden="true" />
       </section>
 
       <div className="container-app grid gap-8 py-12 lg:grid-cols-[1fr_1.1fr]">

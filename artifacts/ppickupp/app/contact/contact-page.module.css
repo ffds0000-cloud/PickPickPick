@@ -1,0 +1,98 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #101b1a;
+  color: #fff;
+}
+
+.image {
+  z-index: -3;
+  object-fit: cover;
+  object-position: 64% 55%;
+}
+
+.shade {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgb(7 15 15 / 40%), transparent 45%),
+    linear-gradient(90deg, #101b1a 0%, rgb(16 27 26 / 95%) 23%, rgb(16 27 26 / 64%) 47%, rgb(16 27 26 / 6%) 77%);
+}
+
+.contours {
+  position: absolute;
+  z-index: -1;
+  inset: -45% 50% -90% -35%;
+  opacity: 0.18;
+  pointer-events: none;
+  transform: rotate(-21deg);
+  background: repeating-radial-gradient(
+    ellipse at 28% 65%,
+    transparent 0 38px,
+    rgb(161 191 174 / 48%) 39px 40px,
+    transparent 41px 65px
+  );
+  mask-image: linear-gradient(90deg, #000, transparent 95%);
+}
+
+.content {
+  position: relative;
+  display: flex;
+  min-height: 420px;
+  padding-block: 76px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.label {
+  color: #f5a524;
+}
+
+.label::before {
+  display: inline-block;
+  width: 24px;
+  height: 2px;
+  margin-right: 12px;
+  vertical-align: middle;
+  background: #f5a524;
+  content: '';
+}
+
+.description {
+  color: #d8e0dd;
+}
+
+.edge {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, #f5a524, #f5a524 15%, rgb(245 165 36 / 12%) 50%, transparent 85%);
+}
+
+@media (width < 640px) {
+  .content {
+    min-height: 390px;
+    padding-top: 44px;
+    padding-bottom: 140px;
+  }
+
+  .image {
+    object-position: 68% 65%;
+  }
+
+  .shade {
+    background: linear-gradient(180deg, rgb(10 22 20 / 96%), rgb(10 22 20 / 78%) 40%, rgb(10 22 20 / 26%) 78%, rgb(10 22 20 / 50%));
+  }
+
+  .contours {
+    inset: -30% 0 -40% -80%;
+    opacity: 0.1;
+  }
+
+  .description {
+    max-width: 30ch;
+  }
+}
