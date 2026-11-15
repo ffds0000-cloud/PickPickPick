@@ -8,7 +8,6 @@ import { projects, reviews, services } from '@/lib/content';
 import { VehicleFinder } from './vehicle-finder';
 import { ProductCard } from './product-card';
 import { PhotoBackdrop, PhotoStrip } from './photo-backdrop';
-import { HeroTruck } from './hero-truck';
 import { vehicleImages } from '@/lib/vehicle-images';
 import { formatPrice } from '@/lib/utils';
 
@@ -88,10 +87,6 @@ export function HomePage() {
               </dl>
             </div>
 
-            {/* вырезка пикапа — без рамки, крыша по уровню заголовка */}
-            <div>
-              <HeroTruck />
-            </div>
           </div>
         </div>
       </section>
