@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PremiumHero } from '@/components/premium-hero';
 import Link from 'next/link';
 import { CatalogBrowser } from '@/components/catalog-browser';
 import { VehicleFinder } from '@/components/vehicle-finder';
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 export default function CatalogPage() {
   return (
     <>
-      <section className="border-b border-line bg-sunken blueprint">
+      <PremiumHero scene="installation">
         <div className="container-app py-10">
           <nav className="flex items-center gap-2 text-xs text-muted">
             <Link href="/" className="hover:text-accent">
@@ -43,7 +44,7 @@ export default function CatalogPage() {
             ))}
           </div>
         </div>
-      </section>
+      </PremiumHero>
 
       <CatalogBrowser showCategoryFilter />
 

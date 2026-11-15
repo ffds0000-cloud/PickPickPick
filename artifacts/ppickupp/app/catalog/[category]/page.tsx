@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { PremiumHero } from '@/components/premium-hero';
+import { categoryHeroScene } from '@/lib/premium-scenes';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CatalogBrowser } from '@/components/catalog-browser';
@@ -35,7 +37,7 @@ export default async function CategoryPage({
 
   return (
     <>
-      <section className="border-b border-line bg-sunken blueprint">
+      <PremiumHero scene={categoryHeroScene(cat.slug)}>
         <div className="container-app py-10">
           <nav className="flex items-center gap-2 text-xs text-muted">
             <Link href="/" className="hover:text-accent">
@@ -53,7 +55,7 @@ export default async function CategoryPage({
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">{cat.subtitle}</p>
         </div>
-      </section>
+      </PremiumHero>
 
       <CatalogBrowser lockedCategory={cat.slug} />
     </>

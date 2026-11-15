@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PremiumHero } from '@/components/premium-hero';
 import { faq } from '@/lib/content';
 
 export const metadata: Metadata = {
@@ -9,14 +10,14 @@ export const metadata: Metadata = {
 export default function FaqPage() {
   return (
     <>
-      <section className="border-b border-line bg-sunken blueprint">
+      <PremiumHero scene="installation">
         <div className="container-app py-12">
           <p className="section-label">FAQ</p>
           <h1 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
             Вопросы и ответы
           </h1>
         </div>
-      </section>
+      </PremiumHero>
 
       <div className="container-app max-w-3xl py-12">
         <div className="space-y-3">

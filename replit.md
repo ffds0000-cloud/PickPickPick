@@ -33,6 +33,6 @@ Existing pickup-equipment catalog with cart, account, lead forms and a Three.js 
 ## Gotchas
 
 - Do not reintroduce the Vite scaffold's `src/pages`: Next.js discovers it as Pages Router content.
-- Rebuilding `.next` while Next dev is running can invalidate its chunks; restart the workflow afterward.
+- Stop the Next.js workflow before a production build: dev and build share `.next` and can corrupt route discovery when run concurrently. Restart the workflow after the build.
 - Original browser QA scripts assume Windows Chrome paths and require adaptation for Linux.
 - Source README in `artifacts/ppickupp/README.md` documents original functionality.

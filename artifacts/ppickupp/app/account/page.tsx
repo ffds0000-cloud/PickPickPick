@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PremiumHero } from '@/components/premium-hero';
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/session';
 import { getLeads, getOrders } from '@/lib/db';
@@ -20,7 +21,7 @@ export default async function AccountPage() {
 
   return (
     <>
-      <section className="border-b border-line bg-sunken blueprint">
+      <PremiumHero scene="contact">
         <div className="container-app py-10">
           <p className="section-label">Личный кабинет</p>
           <h1 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
@@ -28,7 +29,7 @@ export default async function AccountPage() {
           </h1>
           <p className="mt-1.5 text-sm text-muted">{user.email}</p>
         </div>
-      </section>
+      </PremiumHero>
 
       <div className="container-app py-10">
         <AccountDashboard initialLeads={leads} initialOrders={orders} />

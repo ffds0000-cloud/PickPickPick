@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PremiumHero } from '@/components/premium-hero';
 import { PortfolioGrid } from '@/components/portfolio-grid';
 import { projects } from '@/lib/content';
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 export default function PortfolioPage() {
   return (
     <>
-      <section className="border-b border-line bg-sunken blueprint">
+      <PremiumHero scene="front">
         <div className="container-app py-12">
           <p className="section-label">Портфолио</p>
           <h1 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
@@ -22,7 +23,7 @@ export default function PortfolioPage() {
             Выберите марку, чтобы посмотреть похожие.
           </p>
         </div>
-      </section>
+      </PremiumHero>
 
       <div className="container-app py-10">
         <PortfolioGrid />

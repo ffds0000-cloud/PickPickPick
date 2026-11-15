@@ -1,0 +1,178 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0b0d10;
+  color: #fff;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #0b0d10;
+}
+
+.visual {
+  position: absolute;
+  inset: 0;
+}
+
+.image {
+  left: auto !important;
+  width: 72% !important;
+  object-fit: cover;
+  object-position: center 52%;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgb(7 9 12 / 50%), transparent 32%, transparent 80%, rgb(7 9 12 / 20%)),
+    linear-gradient(90deg, #0b0d10 0%, #0b0d10 24%, rgb(11 13 16 / 96%) 36%, rgb(11 13 16 / 76%) 46%, rgb(11 13 16 / 30%) 62%, rgb(11 13 16 / 5%) 82%);
+}
+
+.lines {
+  position: absolute;
+  inset: 0 55% 0 0;
+  opacity: 0.12;
+  background: repeating-linear-gradient(115deg, transparent 0 88px, rgb(204 214 222 / 18%) 89px, transparent 90px 178px);
+  mask-image: linear-gradient(90deg, #000, transparent 95%);
+}
+
+.content {
+  position: relative;
+  display: flex;
+  min-height: 420px;
+  align-items: center;
+}
+
+.spacious .content {
+  min-height: 460px;
+}
+
+.content > div {
+  padding-block: 64px;
+}
+
+.content h1 {
+  max-width: 650px;
+  text-wrap: balance;
+}
+
+.content > div > p,
+.content > div > nav {
+  max-width: 560px;
+  color: #d1d5db;
+}
+
+.content > div > p:global(.section-label) {
+  color: #f5a524;
+}
+
+.content :global(.section-label)::before {
+  display: inline-block;
+  width: 24px;
+  height: 2px;
+  margin-right: 12px;
+  vertical-align: middle;
+  background: #f5a524;
+  content: '';
+}
+
+.content nav :global(.text-app) {
+  color: #fff;
+}
+
+.content :global(.chip) {
+  border-color: rgb(255 255 255 / 24%);
+  background: rgb(11 13 16 / 85%);
+  color: #eceff2;
+}
+
+.content :global(.chip):hover {
+  border-color: #f5a524;
+  color: #f5a524;
+}
+
+.content :global(.bg-elevated) {
+  width: fit-content;
+  color: var(--fg);
+}
+
+.content > div > div:has(> a:global(.chip)) {
+  max-width: 650px;
+}
+
+.edge {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(245 165 36 / 65%) 25%, rgb(245 165 36 / 18%) 72%, transparent);
+}
+
+.home .image {
+  width: 100% !important;
+  object-position: center 55%;
+}
+
+@media (width < 1024px) and (width >= 640px) {
+  .shade {
+    background: linear-gradient(90deg, #0b0d10 0%, rgb(11 13 16 / 96%) 25%, rgb(11 13 16 / 82%) 52%, rgb(11 13 16 / 30%));
+  }
+
+  .content h1 {
+    max-width: 78%;
+  }
+}
+
+@media (width < 640px) {
+  .image {
+    top: auto !important;
+    width: 100% !important;
+    height: 235px !important;
+    object-position: center;
+    mask-image: linear-gradient(180deg, transparent, #000 17%);
+  }
+
+  .shade {
+    background: linear-gradient(180deg, #0b0d10 0%, rgb(11 13 16 / 95%) 25%, rgb(11 13 16 / 30%) 60%, rgb(11 13 16 / 5%) 80%, rgb(11 13 16 / 35%));
+  }
+
+  .content,
+  .spacious .content {
+    min-height: 410px;
+    align-items: flex-start;
+  }
+
+  .content > div {
+    padding-top: 36px;
+    padding-bottom: 230px;
+  }
+
+  .content h1 {
+    max-width: 100%;
+    font-size: clamp(1.5rem, 6.4vw, 1.875rem);
+  }
+
+  .content > div > p {
+    max-width: 35ch;
+  }
+
+  .content > div > p:global(.section-label) {
+    max-width: none;
+  }
+
+  .home .image {
+    top: 0 !important;
+    height: 100% !important;
+    object-position: 65% center;
+    mask-image: none;
+  }
+
+  .home .shade {
+    background: linear-gradient(180deg, rgb(11 13 16 / 93%) 0%, rgb(11 13 16 / 85%) 45%, rgb(11 13 16 / 65%));
+  }
+}

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PremiumHero } from '@/components/premium-hero';
 import { Configurator } from '@/components/configurator';
 import { configuratorBaseName } from '@/lib/configurator';
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 export default function ConfiguratorPage() {
   return (
     <>
-      <section className="border-b border-line bg-sunken blueprint">
+      <PremiumHero scene="front">
         <div className="container-app py-12">
           <p className="section-label">Конструктор</p>
           <h1 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
@@ -23,7 +24,7 @@ export default function ConfiguratorPage() {
             совпадают с каталогом, базовая комплектация — {configuratorBaseName}.
           </p>
         </div>
-      </section>
+      </PremiumHero>
 
       <div className="container-app py-10">
         <Configurator />

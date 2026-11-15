@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PremiumHero } from '@/components/premium-hero';
 import { Icon } from '@/components/icons';
 
 export const metadata: Metadata = {
@@ -9,14 +10,14 @@ export const metadata: Metadata = {
 export default function DeliveryPage() {
   return (
     <>
-      <section className="border-b border-line bg-sunken blueprint">
+      <PremiumHero scene="expedition">
         <div className="container-app py-12">
           <p className="section-label">Доставка и оплата</p>
           <h1 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
             Как везём и как считаем
           </h1>
         </div>
-      </section>
+      </PremiumHero>
 
       <div className="container-app max-w-3xl py-12">
         <div className="space-y-8">

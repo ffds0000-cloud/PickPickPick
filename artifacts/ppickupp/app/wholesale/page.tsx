@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PremiumHero } from '@/components/premium-hero';
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
 
@@ -10,14 +11,14 @@ export const metadata: Metadata = {
 export default function WholesalePage() {
   return (
     <>
-      <section className="border-b border-line bg-sunken blueprint">
+      <PremiumHero scene="fleet">
         <div className="container-app py-12">
           <p className="section-label">Оптовым клиентам</p>
           <h1 className="font-display mt-2 max-w-3xl text-3xl leading-tight font-extrabold sm:text-4xl">
             Дилерские условия и поставки
           </h1>
         </div>
-      </section>
+      </PremiumHero>
 
       <div className="container-app grid gap-8 py-12 lg:grid-cols-2">
         <div className="space-y-4">

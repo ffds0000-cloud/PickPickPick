@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import { PremiumHero } from '@/components/premium-hero';
 import { ContactForm } from '@/components/contact-form';
 import { Icon } from '@/components/icons';
-import styles from './contact-page.module.css';
 
 export const metadata: Metadata = {
   title: 'Контакты',
@@ -12,35 +11,18 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
-      <section className={styles.hero}>
-        <picture className={styles.visual}>
-          <source
-            media="(max-width: 639px)"
-            srcSet="/images/contact-pickup-atelier-mobile.webp"
-          />
-          <Image
-            src="/images/contact-pickup-atelier.webp"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className={styles.image}
-          />
-        </picture>
-        <div className={styles.shade} aria-hidden="true" />
-        <div className={styles.contours} aria-hidden="true" />
-        <div className={`container-app ${styles.content}`}>
-          <p className={`section-label ${styles.label}`}>Контакты</p>
+      <PremiumHero scene="contact" spacious>
+        <div className="container-app">
+          <p className="section-label">Контакты</p>
           <h1 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
             Связаться с нами
           </h1>
-          <p className={`mt-5 max-w-md text-sm leading-relaxed sm:text-base ${styles.description}`}>
+          <p className="mt-5 max-w-md text-sm leading-relaxed sm:text-base text-muted">
             Подберём оборудование, посчитаем стоимость и назовём срок
             изготовления.
           </p>
         </div>
-        <div className={styles.edge} aria-hidden="true" />
-      </section>
+      </PremiumHero>
 
       <div className="container-app grid gap-8 py-12 lg:grid-cols-[1fr_1.1fr]">
         <div className="space-y-4">

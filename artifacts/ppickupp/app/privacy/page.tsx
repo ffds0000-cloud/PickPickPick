@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PremiumHero } from '@/components/premium-hero';
 
 export const metadata: Metadata = {
   title: 'Политика конфиденциальности',
@@ -7,14 +8,14 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <>
-      <section className="border-b border-line bg-sunken blueprint">
+      <PremiumHero scene="wheels">
         <div className="container-app py-12">
           <p className="section-label">Документы</p>
           <h1 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
             Политика обработки данных
           </h1>
         </div>
-      </section>
+      </PremiumHero>
 
       <div className="container-app max-w-3xl py-12">
         <div className="space-y-4 text-sm leading-relaxed text-muted">

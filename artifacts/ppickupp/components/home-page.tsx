@@ -7,7 +7,8 @@ import { products, productStats } from '@/lib/products';
 import { projects, reviews, services } from '@/lib/content';
 import { VehicleFinder } from './vehicle-finder';
 import { ProductCard } from './product-card';
-import { PhotoBackdrop, PhotoStrip } from './photo-backdrop';
+import { PhotoStrip } from './photo-backdrop';
+import { PremiumBackdrop } from './premium-hero';
 import { vehicleImages } from '@/lib/vehicle-images';
 import { formatPrice } from '@/lib/utils';
 
@@ -16,21 +17,11 @@ export function HomePage() {
     .filter((p) => p.badges.includes('Топ'))
     .slice(0, 6);
 
-  const heroSlides = vehicleImages.filter((i) =>
-    ['road', 'trail', 'dirt', 'desert'].includes(i.setting),
-  );
-
   return (
     <>
       {/* ================= HERO ================= */}
       <section className="relative overflow-hidden border-b border-line bg-ink-950">
-        {heroSlides.length > 0 ? (
-          <div className="absolute inset-0">
-            <PhotoBackdrop slides={heroSlides} className="h-full" captionTop />
-          </div>
-        ) : (
-          <div className="blueprint absolute inset-0 opacity-70" />
-        )}
+        <PremiumBackdrop scene="front" home />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-ink-950" />
 
         <div className="container-app relative pt-14 pb-10 lg:pt-20">

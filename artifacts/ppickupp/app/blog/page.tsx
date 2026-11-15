@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PremiumHero } from '@/components/premium-hero';
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
 
@@ -67,14 +68,14 @@ const posts = [
 export default function BlogPage() {
   return (
     <>
-      <section className="border-b border-line bg-sunken blueprint">
+      <PremiumHero scene="wheels">
         <div className="container-app py-12">
           <p className="section-label">Блог</p>
           <h1 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
             Разбираемся в деталях
           </h1>
         </div>
-      </section>
+      </PremiumHero>
 
       <div className="container-app py-12">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

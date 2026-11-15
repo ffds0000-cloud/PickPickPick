@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PremiumHero } from '@/components/premium-hero';
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
 import { services, cities } from '@/lib/content';
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 export default function ServicePage() {
   return (
     <>
-      <section className="border-b border-line bg-sunken blueprint">
+      <PremiumHero scene="service">
         <div className="container-app py-12">
           <p className="section-label">Установочный центр</p>
           <h1 className="font-display mt-2 max-w-3xl text-3xl leading-tight font-extrabold sm:text-4xl">
@@ -24,7 +25,7 @@ export default function ServicePage() {
             доступные работы и адрес.
           </p>
         </div>
-      </section>
+      </PremiumHero>
 
       <section id="services" className="container-app scroll-mt-24 py-12">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
