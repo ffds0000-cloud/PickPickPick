@@ -221,6 +221,12 @@ body {
   }
 }
 
+.hero-cta-actions > .btn {
+  inline-size: 13.5rem;
+  block-size: 3rem;
+  max-inline-size: 100%;
+}
+
 .hero-cta-motion {
   transform-origin: center;
   animation: hero-cta-depth 2.8s ease-in-out infinite;
