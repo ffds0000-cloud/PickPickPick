@@ -1,0 +1,27 @@
+{
+  "name": "@workspace/ppickupp",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0 --port ${PORT}",
+    "build": "next build",
+    "serve": "next start --hostname 0.0.0.0 --port ${PORT}",
+    "start": "next start --hostname 0.0.0.0 --port ${PORT}",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^15.5.9",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.13",
+    "@types/node": "22.18.1",
+    "@types/react": "19.1.13",
+    "@types/react-dom": "19.1.9",
+    "@types/three": "^0.187.0",
+    "tailwindcss": "^4.1.13",
+    "typescript": "~5.9.3"
+  }
+}

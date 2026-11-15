@@ -1,0 +1,1 @@
+- [Import constraints](import-constraints.md) — preserve the original Next.js product; avoid unapproved storage or auth migrations.

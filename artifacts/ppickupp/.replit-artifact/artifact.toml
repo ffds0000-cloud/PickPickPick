@@ -1,0 +1,23 @@
+kind = "web"
+previewPath = "/"
+title = "ТАЙГА — оснащение пикапов"
+description = "Сайт ppickupp на Next.js: каталог, конфигуратор, корзина, личный кабинет и заявки."
+version = "1.0.0"
+id = "artifacts/ppickupp"
+router = "path"
+
+[[services]]
+name = "web"
+paths = ["/", "/api/auth", "/api/account", "/api/leads", "/api/orders", "/api/wishlist"]
+localPort = 19840
+
+[services.development]
+run = "pnpm --filter @workspace/ppickupp run dev"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/ppickupp", "run", "build"]
+run = "pnpm --filter @workspace/ppickupp run serve"
+
+[services.env]
+PORT = "19840"
+BASE_PATH = "/"

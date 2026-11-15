@@ -1,45 +1,38 @@
-# [Project name]
+# ТАЙГА — ppickupp
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Imported from https://github.com/ffds0000-cloud/ppickupp.
+Existing pickup-equipment catalog with cart, account, lead forms and a Three.js configurator.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Main application: `artifacts/ppickupp`, package `@workspace/ppickupp`.
+- Managed workflow: `artifacts/ppickupp: web`.
+- Install: `pnpm install` at the workspace root.
+- Build: `pnpm --filter @workspace/ppickupp run build`.
+- Typecheck: `pnpm --filter @workspace/ppickupp run typecheck`.
+- Next.js binds `0.0.0.0` using the workflow's `PORT`.
+- The root preview serves the imported Next.js app, not a Vite rewrite.
+- Next.js also owns `/api/auth`, `/api/account`, `/api/leads`, `/api/orders`, `/api/wishlist`.
+- Template API server retains `/api/healthz`; its more general `/api` prefix must not intercept Next.js API routes.
 
-## Stack
+## Configuration
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- `SESSION_SECRET` is required for signing existing account sessions.
+- `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` enable lead notifications.
+- Without Telegram configuration leads are saved and explicitly marked undelivered.
+- Never print or commit secret values.
 
-## Where things live
+## Storage and scope
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
-
-## Architecture decisions
-
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
-
-## Product
-
-_Describe the high-level user-facing capabilities of this app once they exist._
-
-## User preferences
-
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Keep the imported Next.js architecture, interface, existing authentication and file storage.
+- Do not migrate data storage or authentication providers without user approval.
+- `.data/db.json` stores users, leads, orders and wishlist entries; it is excluded from Git and publishing.
+- Local-file storage is not production-durable; agree on persistence before publishing.
+- Catalog records in the imported repository are example data, not a live external catalog.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Do not reintroduce the Vite scaffold's `src/pages`: Next.js discovers it as Pages Router content.
+- Rebuilding `.next` while Next dev is running can invalidate its chunks; restart the workflow afterward.
+- Original browser QA scripts assume Windows Chrome paths and require adaptation for Linux.
+- Source README in `artifacts/ppickupp/README.md` documents original functionality.
