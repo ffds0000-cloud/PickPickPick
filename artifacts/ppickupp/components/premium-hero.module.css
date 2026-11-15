@@ -1,5 +1,5 @@
 .hero {
-  --accent-text: #bea5ff;
+  --accent-text: #c8aef2;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -88,7 +88,7 @@
 }
 
 .content :global(.chip) {
-  border-color: rgb(190 165 255 / 35%);
+  border-color: rgb(200 174 242 / 35%);
   background: rgb(11 13 16 / 85%);
   color: var(--hero-title);
 }
@@ -111,7 +111,7 @@
   position: absolute;
   inset: auto 0 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(112 70 211 / 65%) 25%, rgb(112 70 211 / 18%) 72%, transparent);
+  background: linear-gradient(90deg, transparent, rgb(76 35 138 / 65%) 25%, rgb(76 35 138 / 18%) 72%, transparent);
 }
 
 .home .image {

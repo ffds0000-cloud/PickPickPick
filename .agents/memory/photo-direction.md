@@ -21,8 +21,8 @@ The user found the muted brass treatment “слишком тускло” and r
 
 **How to apply:** Avoid dull, subdued accents. Keep readable dark text on light surfaces.
 
-The user chose to try “Аметистовый” throughout the site after considering sapphire and asking for a premium purple.
+The user selected “Глубокий фиолетовый” throughout the site after trying the brighter amethyst palette.
 
-**Why:** The user wants a premium appearance without looking dull and explicitly approved trying the proposed amethyst palette.
+**Why:** The user asked for a deeper purple and explicitly approved the proposed royal-violet treatment.
 
-**How to apply:** Keep the current amethyst direction coordinated across the site: saturated violet actions, lighter violet accents over dark photography, and a light lavender header. The user is evaluating this palette, not declaring an immutable brand rule.
+**How to apply:** Coordinate deep violet actions, brighter violet hover states, light lilac accents over dark photography, and a light lavender header. Preserve contrast rather than making every purple element dark.

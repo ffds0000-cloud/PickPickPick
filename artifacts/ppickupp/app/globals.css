@@ -18,9 +18,9 @@
   --color-ink-100: #f0edf6;
   --color-white: #fbf9ff;
 
-  --color-amethyst-accent: #7046d3;
-  --color-amethyst-deep: #5630ac;
-  --color-amethyst-soft: #bea5ff;
+  --color-amethyst-accent: #4c238a;
+  --color-amethyst-deep: #371664;
+  --color-amethyst-soft: #c8aef2;
   --color-steel: #858c8c;
   --color-rust: #a34f40;
   --color-moss: #486a59;
@@ -39,11 +39,11 @@
   --line-strong: #b8aac9;
   --accent: var(--color-amethyst-accent);
   --accent-fg: #ffffff;
-  --accent-text-on-surface: #6339ba;
+  --accent-text-on-surface: #4c238a;
   --accent-text: var(--accent-text-on-surface);
-  --button-highlight: #7a50da;
-  --button-border: #5630ac;
-  --button-shadow: 0 3px 12px rgb(77 43 140 / 18%);
+  --button-highlight: #583096;
+  --button-border: #381963;
+  --button-shadow: 0 3px 12px rgb(54 26 93 / 20%);
   --hero-title: #f8f4ff;
   --hero-copy: #dbd2e6;
   --grid-line: rgba(18, 21, 23, 0.06);
@@ -62,10 +62,10 @@
   --line-strong: var(--color-ink-600);
   --accent: var(--color-amethyst-accent);
   --accent-fg: #ffffff;
-  --accent-text-on-surface: #bea5ff;
+  --accent-text-on-surface: #c8aef2;
   --accent-text: var(--accent-text-on-surface);
-  --button-highlight: #7a50da;
-  --button-border: #9c78ea;
+  --button-highlight: #583096;
+  --button-border: #8b68bb;
   --button-shadow: 0 3px 14px rgb(0 0 0 / 22%);
   --grid-line: rgba(255, 255, 255, 0.04);
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
@@ -84,11 +84,11 @@ body {
   overflow-x: hidden;
 }
 
-/* Light amethyst on photography; deeper violet on light reading surfaces. */
+/* Light lilac on photography; deep royal violet on light reading surfaces. */
 .bg-ink-950,
 .bg-ink-900,
 .bg-ink-850 {
-  --accent-text: #bea5ff;
+  --accent-text: #c8aef2;
 }
 
 :where(a, button, input, select, textarea, summary):focus-visible {
@@ -97,7 +97,7 @@ body {
 }
 
 ::selection {
-  background: #7046d3;
+  background: #4c238a;
   color: #ffffff;
 }
 
@@ -289,9 +289,9 @@ body {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), var(--button-shadow);
 }
 .btn-accent:hover {
-  background: linear-gradient(155deg, #7448d1, #5c33b7);
-  border-color: #502a9e;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 5px 18px rgb(79 40 147 / 25%);
+  background: linear-gradient(155deg, #6335af, #542795);
+  border-color: #4c238a;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 5px 18px rgb(62 29 109 / 25%);
 }
 .btn:disabled {
   opacity: 0.5;
