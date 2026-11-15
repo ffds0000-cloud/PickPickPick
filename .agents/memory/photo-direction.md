@@ -8,3 +8,9 @@ The user wants the premium photographic style from the contacts page across all 
 **Why:** The user explicitly asked for this site-wide direction after refining the contacts background toward a premium automotive studio scene.
 
 **How to apply:** Use varied pickup-tuning subjects appropriate to each section. Keep text legible over the photos and preserve readable surfaces for forms and detailed page content. This visual request does not authorize changing authentication, storage, or functional behavior.
+
+The same premium direction applies across all text and buttons: “Сделай более дорогое сочетание цвета всех надписей, всех кнопок.”
+
+**Why:** The user requested extending the premium presentation beyond the photography to the entire interface.
+
+**How to apply:** Maintain a restrained, coordinated palette throughout the site without sacrificing text contrast, clear action hierarchy, or distinct error and success states.
