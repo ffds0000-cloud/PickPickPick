@@ -212,7 +212,7 @@ body {
 
 /* ---------- components ---------- */
 
-@keyframes hero-cta-depth {
+@keyframes filled-button-depth {
   0%, 100% {
     scale: 1;
   }
@@ -227,14 +227,30 @@ body {
   max-inline-size: 100%;
 }
 
-.hero-cta-motion {
+:where(
+  .btn-accent,
+  :is(button, a, [role='button']):is(.bg-accent, .bg-moss, .bg-rust, .chip[data-active='true']),
+  .filled-button-motion
+) {
   transform-origin: center;
-  animation: hero-cta-depth 2.8s ease-in-out infinite;
+  animation: filled-button-depth 2.8s ease-in-out infinite;
 }
 
-.hero-cta-actions:hover .hero-cta-motion,
-.hero-cta-actions:focus-within .hero-cta-motion {
+:where(
+  .btn-accent,
+  :is(button, a, [role='button']):is(.bg-accent, .bg-moss, .bg-rust, .chip[data-active='true']),
+  .filled-button-motion
+):is(:hover, :focus-visible, :active) {
   animation-play-state: paused;
+}
+
+:where(
+  .btn-accent,
+  :is(button, a, [role='button']):is(.bg-accent, .bg-moss, .bg-rust, .chip[data-active='true']),
+  .filled-button-motion
+):is(:disabled, [aria-disabled='true'], [aria-busy='true']) {
+  animation: none;
+  scale: 1;
 }
 
 @layer components {
@@ -372,7 +388,11 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-cta-motion {
+  :where(
+    .btn-accent,
+    :is(button, a, [role='button']):is(.bg-accent, .bg-moss, .bg-rust, .chip[data-active='true']),
+    .filled-button-motion
+  ) {
     animation: none !important;
     scale: none;
   }

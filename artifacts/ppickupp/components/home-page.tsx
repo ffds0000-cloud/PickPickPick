@@ -49,7 +49,7 @@ export function HomePage() {
               </p>
 
               <div className="hero-cta-actions mt-7 flex flex-wrap gap-4">
-                <Link href="/catalog" className="hero-cta-motion btn btn-accent !px-6 !py-3">
+                <Link href="/catalog" className="btn btn-accent !px-6 !py-3">
                   Открыть каталог
                   <Icon.Arrow className="h-4 w-4" />
                 </Link>

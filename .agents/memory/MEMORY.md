@@ -1,2 +1,3 @@
 - [Import constraints](import-constraints.md) — preserve the original Next.js product; avoid unapproved storage or auth migrations.
 - [Photo direction](photo-direction.md) — diverse premium pickup-tuning backgrounds across the site; readability takes priority over imagery.
+- [Button motion](button-motion.md) — color-filled buttons approach and recede across the site; outline buttons remain stationary.

@@ -45,7 +45,7 @@ function OptionRow({
       aria-pressed={active}
       className={`flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors ${
         active
-          ? 'border-accent bg-accent/[0.07]'
+          ? 'filled-button-motion border-accent bg-accent/[0.07]'
           : 'border-line bg-elevated hover:border-line-strong hover:bg-sunken'
       }`}
     >

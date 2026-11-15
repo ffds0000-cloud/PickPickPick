@@ -51,12 +51,11 @@ export default function LoginPage() {
                   setMode(v);
                   setError('');
                 }}
-                className="flex-1 rounded-md py-2 text-sm font-semibold transition-colors"
-                style={
+                className={`flex-1 rounded-md py-2 text-sm font-semibold transition-colors ${
                   mode === v
-                    ? { background: 'var(--accent)', color: 'var(--accent-fg)' }
-                    : undefined
-                }
+                    ? 'bg-accent text-accent-fg'
+                    : ''
+                }`}
               >
                 {l}
               </button>
