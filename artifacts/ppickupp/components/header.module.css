@@ -1,0 +1,138 @@
+.header {
+  --fg: #242a2d;
+  --fg-muted: #4d534e;
+  --fg-subtle: #586056;
+  --accent-text: #735323;
+  --accent-text-on-surface: #735323;
+  --bg-elevated: #fff9ec;
+  --bg-sunken: #ecdaad;
+  --line: #cfb67f;
+  --line-strong: #a88d5b;
+  color: var(--fg);
+  border-bottom: 2px solid #b9985b;
+  background: linear-gradient(110deg, #f9ebcc 0%, #e9cd95 50%, #f4e2b9 100%);
+  box-shadow: 0 4px 20px rgb(32 28 19 / 12%);
+}
+
+.utility {
+  --fg: #f3ead7;
+  --fg-muted: #d8d0be;
+  --fg-subtle: #c9c2b2;
+  --accent-text: #f1d9aa;
+  color: var(--fg);
+  border-color: #494538;
+  background: #1a1e21;
+  letter-spacing: 0.025em;
+}
+
+.mainBar {
+  max-width: 96rem;
+  min-height: 76px;
+  height: auto;
+  padding-block: 14px;
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+
+.brand {
+  flex-shrink: 0;
+}
+
+.brandMark {
+  width: 42px;
+  height: 42px;
+  background: #242a2d;
+  color: #f5dfab;
+}
+
+.brandWord {
+  font-size: 1.5rem;
+  letter-spacing: 0.055em;
+}
+
+.brandCaption {
+  color: #4d534e;
+}
+
+.menu {
+  order: 3;
+  flex-basis: 100%;
+  justify-content: center;
+  margin-left: 0;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(109 83 39 / 25%);
+}
+
+.menuLink {
+  min-height: 42px;
+  padding-inline: 12px;
+  border: 1px solid transparent;
+  color: #30352e;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.menuLink:hover,
+.menuLink:focus-visible,
+.menuLink[aria-current='page'],
+.menuLink[data-active='true'] {
+  border-color: rgb(109 83 39 / 35%);
+  background: rgb(255 249 233 / 48%);
+  color: #61471e;
+}
+
+.actions {
+  flex-shrink: 0;
+}
+
+.actions > :global(.btn-outline) {
+  background: rgb(255 249 233 / 24%);
+}
+
+.actions > :global(.btn-accent) {
+  --button-highlight: #fff2d3;
+  --accent: #edce8c;
+  --button-border: #9b7b3e;
+}
+
+.mobileDrawer {
+  background: #f7e7c4;
+}
+
+.mobileDrawer a {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  line-height: 1.7;
+}
+
+@media (min-width: 1440px) {
+  .mainBar {
+    min-height: 84px;
+    flex-wrap: nowrap;
+  }
+
+  .menu {
+    order: 0;
+    flex-basis: auto;
+    margin-left: auto;
+    gap: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .brandCaption {
+    display: none;
+  }
+
+  .brandWord {
+    font-size: 1.25rem;
+  }
+}

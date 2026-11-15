@@ -9,6 +9,7 @@ import { useCart } from './cart-provider';
 import { useAccount } from './account-provider';
 import { categories } from '@/lib/catalog-meta';
 import { cn } from '@/lib/utils';
+import styles from './header.module.css';
 
 const topLinks = [
   { href: '/service', label: 'Установочный центр' },
@@ -33,9 +34,9 @@ export function Header() {
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-elevated backdrop-blur-xl">
+    <header className={cn('sticky top-0 z-50', styles.header)}>
       {/* --- utility strip --- */}
-      <div className="hidden border-b border-line bg-sunken lg:block">
+      <div className={cn('hidden border-b lg:block', styles.utility)}>
         <div className="container-app flex h-9 items-center justify-between text-xs">
           <div className="flex items-center gap-5 text-muted">
             <span className="inline-flex items-center gap-1.5">
@@ -61,27 +62,27 @@ export function Header() {
       </div>
 
       {/* --- main bar --- */}
-      <div className="container-app flex h-16 items-center gap-4">
-        <Link href="/" className="group flex items-center gap-2.5">
-          <span className="relative grid h-9 w-9 place-items-center chamfer-sm bg-accent text-accent-fg">
+      <div className={cn('container-app flex items-center gap-4', styles.mainBar)}>
+        <Link href="/" className={cn('group flex items-center gap-2.5', styles.brand)}>
+          <span className={cn('relative grid place-items-center chamfer-sm', styles.brandMark)}>
             <Icon.Car className="h-5 w-5" />
           </span>
           <span className="flex flex-col font-display leading-none">
-            <span className="text-lg font-extrabold tracking-tight">ТАЙГА</span>
-            <span className="mt-1 font-sans text-[9px] font-semibold tracking-[0.18em] whitespace-nowrap text-muted">
+            <span className={cn('font-extrabold', styles.brandWord)}>ТАЙГА</span>
+            <span className={cn('mt-1 font-sans text-[9px] font-semibold tracking-[0.18em] whitespace-nowrap', styles.brandCaption)}>
               ВНЕДОРОЖНОЕ ОСНАЩЕНИЕ
             </span>
           </span>
         </Link>
 
-        <nav className="ml-4 hidden items-center gap-1 xl:flex">
+        <nav aria-label="Основное меню" className={cn('hidden items-center lg:flex', styles.menu)}>
           <div
             className="relative"
             onMouseEnter={() => setCatOpen(true)}
             onMouseLeave={() => setCatOpen(false)}
           >
             <button
-              className="btn btn-ghost"
+              className={cn('btn btn-ghost', styles.menuLink)}
               data-active={catOpen}
               aria-expanded={catOpen}
             >
@@ -128,15 +129,17 @@ export function Header() {
               href={l.href}
               className={cn(
                 'btn btn-ghost',
+                styles.menuLink,
                 pathname.startsWith(l.href) && 'text-accent',
               )}
+              aria-current={pathname.startsWith(l.href) ? 'page' : undefined}
             >
               {l.label}
             </Link>
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1.5">
+        <div className={cn('ml-auto flex items-center gap-1.5', styles.actions)}>
           <button
             className="btn btn-ghost hidden h-10 w-10 !p-0 md:inline-flex"
             onClick={toggle}
@@ -250,7 +253,7 @@ export function Header() {
           )}
 
           <button
-            className="btn btn-ghost h-10 w-10 !p-0 xl:hidden"
+            className="btn btn-ghost h-10 w-10 !p-0 lg:hidden"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Меню"
             aria-expanded={mobileOpen}
@@ -266,7 +269,7 @@ export function Header() {
 
       {/* --- mobile drawer --- */}
       {mobileOpen && (
-        <div className="border-t border-line bg-elevated xl:hidden">
+        <div className={cn('border-t border-line lg:hidden', styles.mobileDrawer)}>
           <div className="container-app max-h-[70vh] overflow-y-auto py-4">
             <p className="section-label mb-2">Каталог</p>
             <div className="grid grid-cols-2 gap-1">
