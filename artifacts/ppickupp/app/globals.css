@@ -18,9 +18,9 @@
   --color-ink-100: #f2f0e9;
   --color-white: #f8f5ee;
 
-  --color-amber-accent: #c4a573;
+  --color-amber-accent: #e3c78e;
   --color-amber-deep: #8b6c3d;
-  --color-amber-soft: #ddc69f;
+  --color-amber-soft: #f4e3bd;
   --color-steel: #858c8c;
   --color-rust: #a34f40;
   --color-moss: #486a59;
@@ -41,11 +41,11 @@
   --accent-fg: #191d20;
   --accent-text-on-surface: #806035;
   --accent-text: var(--accent-text-on-surface);
-  --button-highlight: #d8bf96;
-  --button-border: #aa8b59;
+  --button-highlight: #f5e5bf;
+  --button-border: #c4a56b;
   --button-shadow: 0 3px 10px rgb(53 42 25 / 10%);
   --hero-title: #f4f0e7;
-  --hero-copy: #c9cdc8;
+  --hero-copy: #d9dcd6;
   --grid-line: rgba(18, 21, 23, 0.06);
   --shadow-card: 0 1px 2px rgba(11, 13, 14, 0.05), 0 8px 24px -12px rgba(11, 13, 14, 0.18);
   --shadow-lift: 0 2px 4px rgba(11, 13, 14, 0.06), 0 18px 40px -18px rgba(11, 13, 14, 0.32);
@@ -62,10 +62,10 @@
   --line-strong: var(--color-ink-600);
   --accent: var(--color-amber-accent);
   --accent-fg: #191d20;
-  --accent-text-on-surface: #d6bd91;
+  --accent-text-on-surface: #f0d9aa;
   --accent-text: var(--accent-text-on-surface);
-  --button-highlight: #dfc9a5;
-  --button-border: #c5a675;
+  --button-highlight: #f7e9ca;
+  --button-border: #d9bb81;
   --button-shadow: 0 3px 14px rgb(0 0 0 / 22%);
   --grid-line: rgba(255, 255, 255, 0.04);
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
@@ -88,7 +88,7 @@ body {
 .bg-ink-950,
 .bg-ink-900,
 .bg-ink-850 {
-  --accent-text: #d6bd91;
+  --accent-text: #f0d9aa;
 }
 
 :where(a, button, input, select, textarea, summary):focus-visible {
@@ -97,7 +97,7 @@ body {
 }
 
 ::selection {
-  background: #c4a573;
+  background: #e3c78e;
   color: #191d20;
 }
 
@@ -248,8 +248,8 @@ body {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), var(--button-shadow);
 }
 .btn-accent:hover {
-  background: linear-gradient(155deg, #e5d3b4, #cfb183);
-  border-color: #b99b6b;
+  background: linear-gradient(155deg, #fff0ce, #eed39c);
+  border-color: #d6b77d;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 5px 18px rgb(84 64 32 / 15%);
 }
 .btn:disabled {

@@ -14,3 +14,9 @@ The same premium direction applies across all text and buttons: “Сделай 
 **Why:** The user requested extending the premium presentation beyond the photography to the entire interface.
 
 **How to apply:** Maintain a restrained, coordinated palette throughout the site without sacrificing text contrast, clear action hierarchy, or distinct error and success states.
+
+The user found the muted brass treatment “слишком тускло” and requested a lighter shade.
+
+**Why:** The user corrected the first premium color treatment as too dull.
+
+**How to apply:** Prefer brighter, lighter accents rather than returning to subdued bronze. Keep readable dark text on light surfaces.
