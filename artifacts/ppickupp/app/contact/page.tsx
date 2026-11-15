@@ -13,14 +13,20 @@ export default function ContactPage() {
   return (
     <>
       <section className={styles.hero}>
-        <Image
-          src="/images/contact-workshop-background.webp"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className={styles.image}
-        />
+        <picture className={styles.visual}>
+          <source
+            media="(max-width: 639px)"
+            srcSet="/images/contact-pickup-atelier-mobile.webp"
+          />
+          <Image
+            src="/images/contact-pickup-atelier.webp"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className={styles.image}
+          />
+        </picture>
         <div className={styles.shade} aria-hidden="true" />
         <div className={styles.contours} aria-hidden="true" />
         <div className={`container-app ${styles.content}`}>

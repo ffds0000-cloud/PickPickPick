@@ -2,14 +2,19 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #101b1a;
+  background: #0b0d10;
   color: #fff;
 }
 
-.image {
+.visual {
+  position: absolute;
+  inset: 0;
   z-index: -3;
+}
+
+.image {
   object-fit: cover;
-  object-position: 64% 55%;
+  object-position: center 58%;
 }
 
 .shade {
@@ -17,22 +22,21 @@
   z-index: -2;
   inset: 0;
   background:
-    linear-gradient(0deg, rgb(7 15 15 / 40%), transparent 45%),
-    linear-gradient(90deg, #101b1a 0%, rgb(16 27 26 / 95%) 23%, rgb(16 27 26 / 64%) 47%, rgb(16 27 26 / 6%) 77%);
+    linear-gradient(0deg, rgb(7 9 12 / 55%), transparent 30%, transparent 80%, rgb(7 9 12 / 25%)),
+    linear-gradient(90deg, #0b0d10 0%, rgb(11 13 16 / 96%) 17%, rgb(11 13 16 / 72%) 32%, rgb(11 13 16 / 14%) 57%, transparent 75%);
 }
 
 .contours {
   position: absolute;
   z-index: -1;
-  inset: -45% 50% -90% -35%;
-  opacity: 0.18;
+  inset: 0 55% 0 0;
+  opacity: 0.15;
   pointer-events: none;
-  transform: rotate(-21deg);
-  background: repeating-radial-gradient(
-    ellipse at 28% 65%,
-    transparent 0 38px,
-    rgb(161 191 174 / 48%) 39px 40px,
-    transparent 41px 65px
+  background: repeating-linear-gradient(
+    115deg,
+    transparent 0 88px,
+    rgb(204 214 222 / 18%) 89px,
+    transparent 90px 178px
   );
   mask-image: linear-gradient(90deg, #000, transparent 95%);
 }
@@ -40,8 +44,8 @@
 .content {
   position: relative;
   display: flex;
-  min-height: 420px;
-  padding-block: 76px;
+  min-height: 460px;
+  padding-block: 88px;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
@@ -62,33 +66,36 @@
 }
 
 .description {
-  color: #d8e0dd;
+  color: #c6cbd1;
 }
 
 .edge {
   position: absolute;
   inset: auto 0 0;
-  height: 3px;
-  background: linear-gradient(90deg, #f5a524, #f5a524 15%, rgb(245 165 36 / 12%) 50%, transparent 85%);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(245 165 36 / 65%) 25%, rgb(245 165 36 / 18%) 72%, transparent);
 }
 
 @media (width < 640px) {
   .content {
-    min-height: 390px;
+    min-height: 470px;
     padding-top: 44px;
-    padding-bottom: 140px;
+    padding-bottom: 235px;
   }
 
   .image {
-    object-position: 68% 65%;
+    top: auto !important;
+    height: 295px !important;
+    object-position: center;
+    mask-image: linear-gradient(180deg, transparent, #000 18%);
   }
 
   .shade {
-    background: linear-gradient(180deg, rgb(10 22 20 / 96%), rgb(10 22 20 / 78%) 40%, rgb(10 22 20 / 26%) 78%, rgb(10 22 20 / 50%));
+    background: linear-gradient(180deg, #0b0d10, rgb(11 13 16 / 87%) 28%, rgb(11 13 16 / 15%) 63%, rgb(11 13 16 / 15%) 85%, rgb(11 13 16 / 65%));
   }
 
   .contours {
-    inset: -30% 0 -40% -80%;
+    inset: 0 0 40%;
     opacity: 0.1;
   }
 
