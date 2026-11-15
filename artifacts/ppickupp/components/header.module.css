@@ -1,27 +1,27 @@
 .header {
-  --fg: #2d253b;
-  --fg-muted: #5b4b70;
-  --fg-subtle: #655577;
-  --accent-text: #5c319f;
-  --accent-text-on-surface: #5c319f;
-  --bg-elevated: #faf7ff;
-  --bg-sunken: #e6dcf5;
-  --line: #c9b6e4;
-  --line-strong: #a18abe;
+  --fg: #352832;
+  --fg-muted: #654c5c;
+  --fg-subtle: #705769;
+  --accent-text: #663852;
+  --accent-text-on-surface: #663852;
+  --bg-elevated: #fff8fc;
+  --bg-sunken: #eddee7;
+  --line: #d3b9c9;
+  --line-strong: #b28bA2;
   color: var(--fg);
-  border-bottom: 2px solid #a084ce;
-  background: linear-gradient(110deg, #f5f0fc 0%, #ddd0f4 50%, #ede7fa 100%);
-  box-shadow: 0 4px 20px rgb(63 37 95 / 12%);
+  border-bottom: 2px solid #aa8199;
+  background: linear-gradient(110deg, #f4eaf0 0%, #e5d1dd 50%, #f0e5ed 100%);
+  box-shadow: 0 4px 20px rgb(70 37 56 / 12%);
 }
 
 .utility {
-  --fg: #f4effc;
-  --fg-muted: #d9cfe9;
-  --fg-subtle: #c5b7d7;
-  --accent-text: #bea5ff;
+  --fg: #fbf0f7;
+  --fg-muted: #e0ced8;
+  --fg-subtle: #d0b8c6;
+  --accent-text: #ddb4ce;
   color: var(--fg);
-  border-color: #574b68;
-  background: #211b2d;
+  border-color: #604956;
+  background: #281e26;
   letter-spacing: 0.025em;
 }
 
@@ -41,8 +41,8 @@
 .brandMark {
   width: 42px;
   height: 42px;
-  background: #30223f;
-  color: #d5bdff;
+  background: #3b2835;
+  color: #e7c3d9;
 }
 
 .brandWord {
@@ -51,7 +51,7 @@
 }
 
 .brandCaption {
-  color: #5b4b70;
+  color: #654c5c;
 }
 
 .menu {
@@ -61,14 +61,14 @@
   margin-left: 0;
   gap: 6px;
   padding-top: 10px;
-  border-top: 1px solid rgb(95 62 139 / 25%);
+  border-top: 1px solid rgb(103 60 86 / 25%);
 }
 
 .menuLink {
   min-height: 42px;
   padding-inline: 12px;
   border: 1px solid transparent;
-  color: #3d2d50;
+  color: #432d3b;
   font-family: var(--font-display);
   font-size: 11px;
   font-weight: 600;
@@ -80,9 +80,9 @@
 .menuLink:focus-visible,
 .menuLink[aria-current='page'],
 .menuLink[data-active='true'] {
-  border-color: rgb(95 62 139 / 35%);
-  background: rgb(250 247 255 / 58%);
-  color: #5c319f;
+  border-color: rgb(103 60 86 / 35%);
+  background: rgb(255 248 252 / 58%);
+  color: #663852;
 }
 
 .actions {
@@ -90,11 +90,11 @@
 }
 
 .actions > :global(.btn-outline) {
-  background: rgb(250 247 255 / 32%);
+  background: rgb(255 248 252 / 32%);
 }
 
 .mobileDrawer {
-  background: #ede7fa;
+  background: #f0e5ed;
 }
 
 .mobileDrawer a {
