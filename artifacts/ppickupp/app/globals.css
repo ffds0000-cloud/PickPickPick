@@ -212,17 +212,18 @@ body {
 
 /* ---------- components ---------- */
 
-@keyframes hero-cta-forward-back {
+@keyframes hero-cta-depth {
   0%, 100% {
-    translate: 0 0;
+    scale: 1;
   }
   50% {
-    translate: 7px 0;
+    scale: 1.045;
   }
 }
 
 .hero-cta-motion {
-  animation: hero-cta-forward-back 2.8s ease-in-out infinite;
+  transform-origin: center;
+  animation: hero-cta-depth 2.8s ease-in-out infinite;
 }
 
 .hero-cta-actions:hover .hero-cta-motion,
@@ -367,7 +368,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hero-cta-motion {
     animation: none !important;
-    translate: none;
+    scale: none;
   }
 
   *,
