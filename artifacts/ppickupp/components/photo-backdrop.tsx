@@ -123,7 +123,7 @@ export function PhotoBackdrop({
       {/* подпись с автором */}
       {slides[index] && (
         <div
-          className={`absolute right-5 z-10 max-w-xs rounded bg-ink-950/55 px-1.5 py-1 text-right text-[10px] leading-relaxed text-white/55 backdrop-blur-sm ${
+          className={`absolute right-5 z-10 max-w-xs rounded bg-ink-950/85 px-1.5 py-1 text-right text-[11px] leading-relaxed text-white backdrop-blur-sm ${
             captionTop
               ? 'top-12 max-sm:top-auto max-sm:bottom-3'
               : 'bottom-12'
@@ -138,7 +138,7 @@ export function PhotoBackdrop({
 
       {!ready && (
         <div className="absolute inset-0 z-20 grid place-items-center bg-ink-950">
-          <span className="font-display text-xs tracking-[0.2em] text-white/40 uppercase">
+          <span className="font-display text-xs tracking-[0.2em] text-white uppercase">
             Загрузка
           </span>
         </div>

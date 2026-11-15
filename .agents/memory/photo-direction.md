@@ -26,3 +26,9 @@ The user requested “благородный сливовый” throughout the 
 **Why:** The user is refining the premium palette and requested plum as the next direction.
 
 **How to apply:** Coordinate warm plum actions, brighter plum hover states, soft rose-lilac accents over dark photography, and a light coordinating header. Preserve contrast and treat the color as subject to the user's visual review.
+
+The user reported that text throughout the site was hard to see and requested brighter, more readable text.
+
+**Why:** Decorative low-emphasis typography was not readable enough for this user, despite passing basic contrast checks.
+
+**How to apply:** Prioritize clearly visible body text and small labels over muted styling. Use strong dark text on light surfaces and bright text on dark surfaces; avoid low-opacity captions over photographs.

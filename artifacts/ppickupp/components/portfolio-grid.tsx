@@ -74,7 +74,7 @@ export function PortfolioGrid() {
                 {p.year}
               </span>
               {p.imageCredit && (
-                <span className="absolute right-3 bottom-2 max-w-[70%] text-right text-[10px] leading-tight text-white/45">
+                <span className="absolute right-3 bottom-2 max-w-[70%] rounded bg-ink-950/85 px-2 py-1 text-right text-[11px] leading-relaxed text-white backdrop-blur-sm">
                   {p.imageCredit} · {p.imageLicense}
                 </span>
               )}

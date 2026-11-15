@@ -69,7 +69,7 @@ export function Header() {
           </span>
           <span className="flex flex-col font-display leading-none">
             <span className={cn('font-extrabold', styles.brandWord)}>ТАЙГА</span>
-            <span className={cn('mt-1 font-sans text-[9px] font-semibold tracking-[0.18em] whitespace-nowrap', styles.brandCaption)}>
+            <span className={cn('mt-1 font-sans text-[10px] font-semibold tracking-[0.1em] whitespace-nowrap', styles.brandCaption)}>
               ВНЕДОРОЖНОЕ ОСНАЩЕНИЕ
             </span>
           </span>

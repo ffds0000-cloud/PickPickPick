@@ -1,7 +1,7 @@
 .header {
-  --fg: #352832;
-  --fg-muted: #654c5c;
-  --fg-subtle: #705769;
+  --fg: #241c23;
+  --fg-muted: #42313d;
+  --fg-subtle: #503d4b;
   --accent-text: #663852;
   --accent-text-on-surface: #663852;
   --bg-elevated: #fff8fc;
@@ -15,10 +15,10 @@
 }
 
 .utility {
-  --fg: #fbf0f7;
-  --fg-muted: #e0ced8;
-  --fg-subtle: #d0b8c6;
-  --accent-text: #ddb4ce;
+  --fg: #ffffff;
+  --fg-muted: #f2e8ed;
+  --fg-subtle: #e4d4de;
+  --accent-text: #efcee3;
   color: var(--fg);
   border-color: #604956;
   background: #281e26;
@@ -51,7 +51,7 @@
 }
 
 .brandCaption {
-  color: #654c5c;
+  color: #42313d;
 }
 
 .menu {
@@ -68,7 +68,7 @@
   min-height: 42px;
   padding-inline: 12px;
   border: 1px solid transparent;
-  color: #432d3b;
+  color: #2d1d28;
   font-family: var(--font-display);
   font-size: 11px;
   font-weight: 600;
