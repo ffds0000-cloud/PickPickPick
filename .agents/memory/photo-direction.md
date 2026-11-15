@@ -19,4 +19,10 @@ The user found the muted brass treatment “слишком тускло” and r
 
 **Why:** The user corrected the first premium color treatment as too dull.
 
-**How to apply:** Prefer brighter, lighter accents rather than returning to subdued bronze. Keep readable dark text on light surfaces.
+**How to apply:** Avoid dull, subdued accents. Keep readable dark text on light surfaces.
+
+The user subsequently chose “Сапфировый синий” to replace the orange/gold accent palette throughout the site.
+
+**Why:** The user wanted a premium appearance without looking dull and selected sapphire over emerald.
+
+**How to apply:** Preserve the sapphire direction, with brighter blue actions, lighter blue accents over dark photography, and a coordinating light blue header. Do not return to orange, brass, or champagne without the user's request.

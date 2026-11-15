@@ -248,7 +248,7 @@ export function HomePage() {
               },
             ].map((s) => (
               <div key={s.n} className="bg-ink-950 p-7">
-                <span className="font-display text-4xl font-extrabold text-amber-accent/30">
+                <span className="font-display text-4xl font-extrabold text-sapphire-accent/30">
                   {s.n}
                 </span>
                 <h3 className="font-display mt-3 text-lg font-bold">{s.t}</h3>
@@ -296,7 +296,7 @@ export function HomePage() {
                 </div>
               )}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-950/95 to-transparent p-4">
-                <p className="text-[11px] font-bold tracking-wider text-amber-accent uppercase">
+                <p className="text-[11px] font-bold tracking-wider text-sapphire-soft uppercase">
                   {p.brand} {p.model}
                 </p>
                 <h3 className="mt-1 text-sm font-semibold text-white">
