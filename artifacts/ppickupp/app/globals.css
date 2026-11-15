@@ -33,12 +33,13 @@
 }
 
 :root {
+  color-scheme: light;
   --bg: #f7f4f6;
   --bg-elevated: #ffffff;
   --bg-sunken: #f0e9ed;
   --fg: #18161b;
   --fg-muted: #3e3540;
-  --fg-subtle: #4b424c;
+  --fg-subtle: #423a43;
   --line: #e3d7de;
   --line-strong: #c4aebc;
   --accent: var(--color-plum-accent);
@@ -56,14 +57,15 @@
 }
 
 [data-theme='dark'] {
-  --bg: var(--color-ink-950);
-  --bg-elevated: var(--color-ink-900);
-  --bg-sunken: #15191b;
+  color-scheme: dark;
+  --bg: #111014;
+  --bg-elevated: #1e1920;
+  --bg-sunken: #171419;
   --fg: #ffffff;
   --fg-muted: #e9e0e6;
   --fg-subtle: #d6c8d1;
-  --line: var(--color-ink-700);
-  --line-strong: var(--color-ink-600);
+  --line: #40333e;
+  --line-strong: #635061;
   --accent: var(--color-plum-accent);
   --accent-fg: #ffffff;
   --accent-text-on-surface: #efcee3;
@@ -71,9 +73,9 @@
   --button-highlight: #7c4868;
   --button-border: #aa7c98;
   --button-shadow: 0 3px 14px rgb(0 0 0 / 22%);
-  --grid-line: rgba(255, 255, 255, 0.04);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
-  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.5), 0 20px 44px -18px rgba(0, 0, 0, 0.85);
+  --grid-line: rgb(239 206 227 / 5%);
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 4%), 0 10px 28px -14px rgb(0 0 0 / 45%);
+  --shadow-lift: 0 1px 0 rgb(239 206 227 / 8%), 0 18px 40px -14px rgb(0 0 0 / 55%);
 }
 
 html {
@@ -88,6 +90,16 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+
+[data-theme='dark'] body {
+  background-image:
+    radial-gradient(ellipse 850px 600px at 95% 850px, rgb(126 64 99 / 14%), transparent 75%),
+    radial-gradient(ellipse 750px 650px at 0% 1800px, rgb(98 52 82 / 12%), transparent 75%),
+    linear-gradient(rgb(239 206 227 / 2%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(239 206 227 / 2%) 1px, transparent 1px);
+  background-size: auto, auto, 88px 88px, 88px 88px;
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
 }
 
 /* Soft plum on photography; deep plum on light reading surfaces. */

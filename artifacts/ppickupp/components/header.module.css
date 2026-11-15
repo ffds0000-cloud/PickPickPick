@@ -8,6 +8,10 @@
   --bg-sunken: #eddee7;
   --line: #d3b9c9;
   --line-strong: #b28bA2;
+  --header-menu-ink: #2d1d28;
+  --header-menu-line: rgb(103 60 86 / 35%);
+  --header-menu-hover: rgb(255 248 252 / 58%);
+  --header-control-bg: rgb(255 248 252 / 32%);
   color: var(--fg);
   border-bottom: 2px solid #aa8199;
   background: linear-gradient(110deg, #f4eaf0 0%, #e5d1dd 50%, #f0e5ed 100%);
@@ -51,7 +55,7 @@
 }
 
 .brandCaption {
-  color: #42313d;
+  color: var(--fg-muted);
 }
 
 .menu {
@@ -68,7 +72,7 @@
   min-height: 42px;
   padding-inline: 12px;
   border: 1px solid transparent;
-  color: #2d1d28;
+  color: var(--header-menu-ink);
   font-family: var(--font-display);
   font-size: 11px;
   font-weight: 600;
@@ -80,9 +84,9 @@
 .menuLink:focus-visible,
 .menuLink[aria-current='page'],
 .menuLink[data-active='true'] {
-  border-color: rgb(103 60 86 / 35%);
-  background: rgb(255 248 252 / 58%);
-  color: #663852;
+  border-color: var(--header-menu-line);
+  background: var(--header-menu-hover);
+  color: var(--accent-text);
 }
 
 .actions {
@@ -90,7 +94,7 @@
 }
 
 .actions > :global(.btn-outline) {
-  background: rgb(255 248 252 / 32%);
+  background: var(--header-control-bg);
 }
 
 .mobileDrawer {
@@ -103,6 +107,43 @@
   font-weight: 600;
   letter-spacing: 0.025em;
   line-height: 1.7;
+}
+
+:global([data-theme='dark']) .header {
+  --fg: #fff7fc;
+  --fg-muted: #f0e3ec;
+  --fg-subtle: #ddcbd7;
+  --accent-text: #efcee3;
+  --accent-text-on-surface: #efcee3;
+  --bg-elevated: #241c25;
+  --bg-sunken: #30232e;
+  --line: #503b49;
+  --line-strong: #8a657c;
+  --header-menu-ink: #f6eaf2;
+  --header-menu-line: #805b73;
+  --header-menu-hover: rgb(239 206 227 / 9%);
+  --header-control-bg: rgb(239 206 227 / 5%);
+  border-bottom-color: #654657;
+  background: linear-gradient(110deg, #231c24 0%, #34222e 50%, #261e28 100%);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 25%);
+}
+
+:global([data-theme='dark']) .utility {
+  border-color: #40313c;
+  background: #171218;
+}
+
+:global([data-theme='dark']) .brandMark {
+  background: #efd5e5;
+  color: #543446;
+}
+
+:global([data-theme='dark']) .menu {
+  border-top-color: #503b49;
+}
+
+:global([data-theme='dark']) .mobileDrawer {
+  background: #1e1821;
 }
 
 @media (min-width: 1440px) {

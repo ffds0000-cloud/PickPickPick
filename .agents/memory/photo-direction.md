@@ -32,3 +32,15 @@ The user reported that text throughout the site was hard to see and requested br
 **Why:** Decorative low-emphasis typography was not readable enough for this user, despite passing basic contrast checks.
 
 **How to apply:** Prioritize clearly visible body text and small labels over muted styling. Use strong dark text on light surfaces and bright text on dark surfaces; avoid low-opacity captions over photographs.
+
+The user asked to remove background inconsistencies in night mode and make it less boring.
+
+**Why:** The light plum header and its fixed light surfaces were not appropriate in the night theme.
+
+**How to apply:** Keep the light plum treatment for day mode only. Night-mode backgrounds and navigation should stay graphite/plum, with restrained decorative detail that does not compete with text.
+
+The user requested that every page background transition from white into the selected plum in a premium, interesting sequence.
+
+**Why:** The user wants a coordinated color progression across each complete page, not isolated flat background blocks.
+
+**How to apply:** Progress from white through pearl and light plum into saturated plum toward the footer. Keep text and forms readable; preserve the analogous graphite-to-plum treatment in night mode.

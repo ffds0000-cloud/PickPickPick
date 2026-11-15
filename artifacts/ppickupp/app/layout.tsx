@@ -8,6 +8,7 @@ import { CartProvider } from '@/components/cart-provider';
 import { CartDrawer } from '@/components/cart-drawer';
 import { AccountProvider } from '@/components/account-provider';
 import { ThemeProvider } from '@/components/theme-provider';
+import pageBackground from '@/components/page-background.module.css';
 
 const inter = Inter({
   subsets: ['latin', 'cyrillic'],
@@ -64,7 +65,7 @@ export default function RootLayout({
           <AccountProvider>
             <CartProvider>
               <Header />
-              <main>{children}</main>
+              <main className={pageBackground.main}>{children}</main>
               <Footer />
               <CartDrawer />
             </CartProvider>

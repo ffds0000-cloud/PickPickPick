@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Icon } from './icons';
 import { categories } from '@/lib/catalog-meta';
 import { cityNames } from '@/lib/content';
+import pageBackground from './page-background.module.css';
 
 const columns = [
   {
@@ -30,10 +31,10 @@ const columns = [
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-line bg-sunken">
+    <footer className={pageBackground.footer}>
       {/* CTA strip */}
       <div className="border-b border-line">
-        <div className="container-app grid gap-6 py-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+        <div className={`container-app grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-center ${pageBackground.invite}`}>
           <div>
             <p className="section-label">Подбор за 1 час</p>
             <h2 className="font-display mt-2 text-2xl leading-tight font-extrabold sm:text-3xl">
