@@ -136,7 +136,7 @@ export function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="section-label">Каталог</p>
-              <h2 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
+              <h2 className="font-display mt-2 text-[2rem] leading-tight font-extrabold sm:text-[2.5rem]">
                 Категории оборудования
               </h2>
             </div>
@@ -147,7 +147,7 @@ export function HomePage() {
           </div>
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map((c, i) => (
+            {categories.map((c) => (
               <Link
                 key={c.slug}
                 href={`/catalog/${c.slug}`}
@@ -155,10 +155,7 @@ export function HomePage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold tracking-[0.16em] text-subtle uppercase">
-                      {String(i + 1).padStart(2, '0')}
-                    </p>
-                    <h3 className="font-display mt-1.5 text-base font-bold transition-colors group-hover:text-accent">
+                    <h3 className="font-display text-xl leading-snug font-bold transition-colors group-hover:text-accent sm:text-[1.375rem]">
                       {c.title}
                     </h3>
                     <p className="mt-1.5 text-xs leading-relaxed text-muted">
