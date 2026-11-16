@@ -4,6 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { disposePoer, loadPoer, type PoerModel } from './poer-model';
+import { buildRoller } from './roller-model';
+import { buildCanopy, buildDoubleGan, buildSectionCover } from './bed-models';
+import { buildDetailedWheels } from './wheel-model';
+import { buildDetailedEquipment } from './equipment-models';
 import styles from './studio.module.css';
 import {
   configuratorOptionMap,
@@ -13,20 +17,6 @@ import {
 /* ------------------------------------------------------------------ */
 /*  Константы геометрии                                                */
 /* ------------------------------------------------------------------ */
-
-const BODY_W = 1.86;
-const BED_FRONT = -0.88;
-const BED_BACK = -2.55;
-const BED_LEN = BED_FRONT - BED_BACK;
-const BED_CENTER = (BED_FRONT + BED_BACK) / 2;
-
-const FLOOR_Y = 0.85;
-const WALL_TOP = 1.28;
-
-const WHEEL_R = 0.352;
-const AXLE_FRONT = 1.747;
-const AXLE_REAR = -1.494;
-const TRACK = 0.9;
 
 export type ConfiguratorCanvasProps = {
   /** id выбранных позиций каталога. */
@@ -53,6 +43,7 @@ type Mats = {
   amber: THREE.MeshStandardMaterial;
   amberGlow: THREE.MeshStandardMaterial;
   lamp: THREE.MeshStandardMaterial;
+  stop: THREE.MeshStandardMaterial;
   lightBody: THREE.MeshStandardMaterial;
 };
 
@@ -137,131 +128,21 @@ function createMats(paintColor: string): Mats {
       metalness: 0.62,
       envMapIntensity: 1.1,
     }),
+    stop: new THREE.MeshStandardMaterial({
+      color: '#ac152c',
+      emissive: '#70091b',
+      emissiveIntensity: 0.4,
+      roughness: 0.2,
+    }),
   };
-}
-
-/* ------------------------------------------------------------------ */
-/*  Хелперы геометрии                                                   */
-/* ------------------------------------------------------------------ */
-
-type Vec3 = [number, number, number];
-
-function mesh(
-  parent: THREE.Object3D,
-  geo: THREE.BufferGeometry,
-  mat: THREE.Material,
-  pos: Vec3 = [0, 0, 0],
-  rot: Vec3 = [0, 0, 0],
-) {
-  const m = new THREE.Mesh(geo, mat);
-  m.position.set(pos[0], pos[1], pos[2]);
-  m.rotation.set(rot[0], rot[1], rot[2]);
-  parent.add(m);
-  return m;
-}
-
-function box(
-  parent: THREE.Object3D,
-  w: number,
-  h: number,
-  d: number,
-  mat: THREE.Material,
-  pos: Vec3 = [0, 0, 0],
-  rot: Vec3 = [0, 0, 0],
-) {
-  return mesh(parent, new THREE.BoxGeometry(w, h, d), mat, pos, rot);
-}
-
-/** Цилиндр с осью вдоль Z. */
-function tubeZ(
-  parent: THREE.Object3D,
-  rTop: number,
-  rBottom: number,
-  len: number,
-  seg: number,
-  mat: THREE.Material,
-  pos: Vec3 = [0, 0, 0],
-) {
-  const g = new THREE.CylinderGeometry(rTop, rBottom, len, seg);
-  g.rotateX(Math.PI / 2);
-  return mesh(parent, g, mat, pos);
-}
-
-/** Цилиндр с осью вдоль X. */
-function tubeX(
-  parent: THREE.Object3D,
-  rTop: number,
-  rBottom: number,
-  len: number,
-  seg: number,
-  mat: THREE.Material,
-  pos: Vec3 = [0, 0, 0],
-  rot: Vec3 = [0, 0, 0],
-) {
-  const g = new THREE.CylinderGeometry(rTop, rBottom, len, seg);
-  g.rotateZ(Math.PI / 2);
-  return mesh(parent, g, mat, pos, rot);
 }
 
 /* ------------------------------------------------------------------ */
 /*  Колёса                                                             */
 /* ------------------------------------------------------------------ */
 
-function buildWheel(mats: Mats, style: ConfiguratorGeometry) {
-  const g = new THREE.Group();
-  const offroad = style === 'wheel-offroad';
-  const rimRadius = offroad ? 0.224 : 0.26;
-  const profile = [
-    [rimRadius, -0.14], [0.29, -0.165], [0.33, -0.13],
-    [WHEEL_R, -0.085], [WHEEL_R, 0.085], [0.33, 0.13],
-    [0.29, 0.165], [rimRadius, 0.14], [rimRadius, -0.14],
-  ].map(([r, y]) => new THREE.Vector2(r, y));
-  const tire = new THREE.LatheGeometry(profile, 48);
-  tire.rotateX(Math.PI / 2);
-  mesh(g, tire, mats.rubber);
-  // An open tyre profile leaves the spokes visible rather than covering
-  // the wheel face with a solid cylinder.
-  for (let i = 0; i < 36; i++) {
-    const a = (i / 36) * Math.PI * 2;
-    box(g, offroad ? 0.045 : 0.028, 0.016, 0.25, mats.darker, [
-      Math.cos(a) * (WHEEL_R - 0.01),
-      Math.sin(a) * (WHEEL_R - 0.01),
-      0,
-    ]).rotation.z = a - Math.PI / 2;
-  }
-  const metal = offroad ? mats.alloy : mats.chrome;
-  for (const side of [-1, 1]) {
-    mesh(g, new THREE.TorusGeometry(rimRadius, 0.014, 8, 48), metal, [0, 0, side * 0.15]);
-    tubeZ(g, rimRadius * 0.78, rimRadius * 0.78, 0.018, 32, mats.darker, [0, 0, side * 0.105]);
-    const count = offroad ? 6 : 10;
-    for (let i = 0; i < count; i++) {
-      const angle = i / count * Math.PI * 2;
-      const radius = (rimRadius + 0.05) / 2;
-      box(g, offroad ? 0.06 : 0.026, rimRadius - 0.04, 0.035, metal,
-        [Math.cos(angle) * radius, Math.sin(angle) * radius, side * 0.15],
-        [0, 0, angle - Math.PI / 2]);
-    }
-    tubeZ(g, 0.06, 0.06, 0.035, 20, metal, [0, 0, side * 0.17]);
-    for (let i = 0; i < 6; i++) {
-      const angle = i / 6 * Math.PI * 2;
-      tubeZ(g, 0.008, 0.008, 0.012, 6, mats.chrome,
-        [Math.cos(angle) * 0.041, Math.sin(angle) * 0.041, side * 0.193]);
-    }
-  }
-
-  return g;
-}
-
 function buildWheels(mats: Mats, style: ConfiguratorGeometry) {
-  const g = new THREE.Group();
-  for (const ax of [AXLE_FRONT, AXLE_REAR]) {
-    for (const side of [1, -1]) {
-      const w = buildWheel(mats, style);
-      w.position.set(ax, WHEEL_R, side * TRACK);
-      g.add(w);
-    }
-  }
-  return g;
+  return buildDetailedWheels(mats, style === 'wheel-offroad');
 }
 
 /* ------------------------------------------------------------------ */
@@ -273,102 +154,16 @@ function buildBedAttachment(mats: Mats, kind: ConfiguratorGeometry | null) {
   if (!kind) return g;
 
   if (kind === 'roller-electric' || kind === 'roller-mech') {
-    const electric = kind === 'roller-electric';
-    // Roller cassette sits against the cab; closed slats run across the bed.
-    box(g, 0.22, 0.12, BODY_W - 0.18, electric ? mats.alloy : mats.dark, [
-      BED_FRONT - 0.1,
-      WALL_TOP + 0.04,
-      0,
-    ]);
-    const slats = electric ? 24 : 20;
-    const step = (BED_LEN - 0.12) / slats;
-    for (let i = 0; i < slats; i++) {
-      box(g, step - 0.006, 0.035, BODY_W - 0.2, electric ? mats.alloy : mats.dark, [
-        BED_BACK + 0.06 + step * (i + 0.5),
-        WALL_TOP + 0.025,
-        0,
-      ]);
-    }
-    if (electric) {
-      box(g, 0.04, 0.02, 0.12, mats.lamp, [BED_FRONT - 0.24, WALL_TOP + 0.055, 0.62]);
-    }
+    g.add(buildRoller(mats, kind === 'roller-electric'));
   } else if (kind === 'canopy-exp' || kind === 'canopy-tour') {
-    const exp = kind === 'canopy-exp';
-    const h = exp ? 0.69 : 0.56;
-    const bodyMat = exp ? mats.body : mats.steel;
-
-    // корпус кунга
-    box(g, BED_LEN - 0.06, h, BODY_W + 0.08, bodyMat, [
-      BED_CENTER,
-      WALL_TOP + h / 2,
-      0,
-    ]);
-    // скат крыши
-    box(g, BED_LEN - 0.04, 0.06, BODY_W - 0.04, bodyMat, [
-      BED_CENTER,
-      WALL_TOP + h + 0.01,
-      0,
-    ]);
-    // окна по бортам
-    for (const side of [1, -1]) {
-      box(g, BED_LEN - 0.44, exp ? 0.44 : 0.34, 0.05, mats.glass, [
-        BED_CENTER,
-        WALL_TOP + h * 0.56,
-        side * 0.97,
-      ]);
-    }
-    // заднее окно
-    box(g, 0.05, exp ? 0.42 : 0.32, BODY_W - 0.5, mats.glass, [
-      BED_BACK + 0.02,
-      WALL_TOP + h * 0.56,
-      0,
-    ]);
-    if (exp) {
-      // люк и рейлинг
-      box(g, 0.74, 0.07, 0.74, mats.dark, [BED_CENTER + 0.2, WALL_TOP + h + 0.07, 0]);
-      box(g, BED_LEN - 0.12, 0.05, 0.06, mats.steel, [
-        BED_CENTER,
-        WALL_TOP + h + 0.12,
-        0.62,
-      ]);
-      box(g, BED_LEN - 0.12, 0.05, 0.06, mats.steel, [
-        BED_CENTER,
-        WALL_TOP + h + 0.12,
-        -0.62,
-      ]);
-      // прожектор на кунге
-      tubeZ(g, 0.09, 0.09, 0.1, 14, mats.lamp, [
-        BED_BACK + 0.12,
-        WALL_TOP + h + 0.16,
-        0.32,
-      ]);
-    }
+    g.add(buildCanopy(mats, kind === 'canopy-exp'));
   } else if (
     kind === 'cover-3' ||
     kind === 'cover-4' ||
     kind === 'cover-5'
   ) {
     const sections = kind === 'cover-3' ? 3 : kind === 'cover-4' ? 4 : 5;
-    const segLen = (BED_LEN - 0.12) / sections;
-    for (let i = 0; i < sections; i++) {
-      const x = BED_BACK + 0.06 + segLen * (i + 0.5);
-      // секция
-      box(g, segLen - 0.04, 0.08, BODY_W + 0.06, mats.alloy, [
-        x,
-        WALL_TOP + 0.05,
-        0,
-      ]);
-      // вставка
-      box(g, segLen - 0.12, 0.05, BODY_W - 0.34, mats.chrome, [
-        x,
-        WALL_TOP + 0.11,
-        0,
-      ]);
-      // запор
-      box(g, 0.06, 0.05, 0.1, mats.amber, [x, WALL_TOP + 0.01, 0.72]);
-    }
-    // продольная балка
-    box(g, BED_LEN - 0.24, 0.04, 0.08, mats.steel, [BED_CENTER, WALL_TOP + 0.12, 0]);
+    g.add(buildSectionCover(mats, sections));
   }
 
   return g;
@@ -379,46 +174,7 @@ function buildBedAttachment(mats: Mats, kind: ConfiguratorGeometry | null) {
 /* ------------------------------------------------------------------ */
 
 function buildBar(mats: Mats, kind: ConfiguratorGeometry | null) {
-  const g = new THREE.Group();
-  if (!kind) return g;
-
-  const exp = kind === 'bar-exp';
-  const r = exp ? 0.07 : 0.055;
-  const mat = exp ? mats.steel : mats.chrome;
-  const top = exp ? 1.99 : 1.88;
-  const base = 1.0;
-
-  for (const side of [1, -1]) {
-    // стойка
-    const post = new THREE.CylinderGeometry(r, r, top - base, 14);
-    mesh(g, post, mat, [BED_FRONT - 0.12, (top + base) / 2, side * 0.72]);
-    // раскос к полу кузова
-    tubeX(g, r * 0.75, r * 0.75, 0.75, 10, mat, [BED_FRONT - 0.38, 1.5, side * 0.72], [0, 0, 0.52]);
-  }
-  // верхняя поперечина
-  tubeZ(g, r, r, 1.44, 14, mat, [BED_FRONT - 0.12, top, 0]);
-
-  if (exp) {
-    // площадка под ящики
-    box(g, 0.8, 0.06, 1.5, mats.steel, [BED_FRONT - 0.35, top + 0.05, 0]);
-    // прожекторы
-    for (const side of [1, -1]) {
-      const lamp = new THREE.CylinderGeometry(0.11, 0.13, 0.16, 16);
-      mesh(g, lamp, mats.dark, [BED_FRONT - 0.12, top + 0.16, side * 0.48]);
-      const lens = new THREE.CylinderGeometry(0.1, 0.1, 0.03, 16);
-      mesh(g, lens, mats.lamp, [BED_FRONT - 0.12, top + 0.25, side * 0.48]);
-    }
-    // растяжки назад
-    for (const side of [1, -1]) {
-      tubeX(g, r * 0.55, r * 0.55, 0.8, 8, mat, [BED_FRONT - 0.55, 1.5, side * 0.68], [0, 0, -0.48]);
-    }
-  } else {
-    // хромированная дуга с поперечкой
-    box(g, 0.06, 0.06, 1.4, mat, [BED_FRONT - 0.12, top - 0.2, 0]);
-    box(g, 0.6, 0.05, 0.05, mat, [BED_FRONT - 0.35, top - 0.02, 0]);
-  }
-
-  return g;
+  return kind ? buildDoubleGan(mats) : new THREE.Group();
 }
 
 /* ------------------------------------------------------------------ */
@@ -426,51 +182,7 @@ function buildBar(mats: Mats, kind: ConfiguratorGeometry | null) {
 /* ------------------------------------------------------------------ */
 
 function buildEquipment(mats: Mats, keys: Set<ConfiguratorGeometry>) {
-  const g = new THREE.Group();
-
-  if (keys.has('winch')) {
-    // лебёдка на переднем бампере
-    tubeZ(g, 0.12, 0.12, 0.54, 20, mats.darker, [2.7, 0.56, 0]);
-    tubeZ(g, 0.08, 0.08, 0.58, 16, mats.steel, [2.73, 0.56, 0]);
-    box(g, 0.12, 0.16, 0.16, mats.amber, [2.73, 0.56, 0.36]);
-    box(g, 0.16, 0.1, 0.52, mats.dark, [2.72, 0.45, 0]);
-  }
-
-  if (keys.has('lightbar')) {
-    // балка на крышу кабины
-    box(g, 0.16, 0.11, 1.42, mats.lightBody, [0.64, 1.91, 0]);
-    box(g, 0.03, 0.07, 1.32, mats.lamp, [0.73, 1.92, 0]);
-    for (const side of [1, -1]) {
-      box(g, 0.07, 0.12, 0.07, mats.dark, [0.64, 1.85, side * 0.44]);
-    }
-  }
-
-  if (keys.has('steps')) {
-    // боковые пороги
-    for (const side of [1, -1]) {
-      box(g, 2.0, 0.08, 0.22, mats.dark, [0.2, 0.36, side * 0.98]);
-      box(g, 2.0, 0.025, 0.16, mats.steel, [0.2, 0.41, side * 0.98]);
-      for (const x of [-0.55, 0.95]) {
-        box(g, 0.08, 0.15, 0.18, mats.dark, [x, 0.43, side * 0.94]);
-      }
-    }
-  }
-
-  if (keys.has('skid')) {
-    // защита днища
-    box(g, 1.05, 0.04, 1.42, mats.alloy, [1.8, 0.28, 0]);
-    box(g, 0.75, 0.04, 1.42, mats.alloy, [-1.5, 0.28, 0]);
-  }
-
-  if (keys.has('towbar')) {
-    // фаркоп
-    box(g, 0.44, 0.09, 0.09, mats.dark, [-2.7, 0.42, 0]);
-    const ball = new THREE.SphereGeometry(0.075, 14, 10);
-    mesh(g, ball, mats.chrome, [-2.9, 0.48, 0]);
-    box(g, 0.1, 0.14, 0.1, mats.dark, [-2.88, 0.4, 0]);
-  }
-
-  return g;
+  return buildDetailedEquipment(mats, keys);
 }
 
 /* ------------------------------------------------------------------ */
@@ -483,6 +195,7 @@ function clearGroup(host: THREE.Group) {
     child.traverse((obj) => {
       const m = obj as THREE.Mesh;
       if (m.geometry) m.geometry.dispose();
+      if (obj instanceof THREE.InstancedMesh) obj.dispose();
     });
     host.remove(child);
   }
@@ -1044,6 +757,7 @@ export function ConfiguratorCanvas({
       scene.traverse((obj) => {
         const m = obj as THREE.Mesh;
         if (m.geometry) m.geometry.dispose();
+        if (obj instanceof THREE.InstancedMesh) obj.dispose();
         if (m.material) {
           (Array.isArray(m.material) ? m.material : [m.material]).forEach((material) => allMaterials.add(material));
         }
@@ -1113,15 +827,17 @@ export function ConfiguratorCanvas({
         : null;
     clearGroup(h.barHost);
     // A canopy and a roll bar occupy the same physical space.
-    const canopy = bedKind === 'canopy-exp' || bedKind === 'canopy-tour';
-    h.model?.stockBar.forEach((part) => { part.visible = !barKind && !bedKind; });
-    if (!canopy) h.barHost.add(buildBar(h.mats, barKind));
+    const roller = bedKind === 'roller-electric' || bedKind === 'roller-mech';
+    // Only the user-selected DOUBLE GAN is offered, never the source model's bar.
+    h.model?.stockBar.forEach((part) => { part.visible = false; });
+    if (roller) h.barHost.add(buildBar(h.mats, barKind));
 
     // оборудование
     const equip = new Set<ConfiguratorGeometry>();
-    for (const k of ['winch', 'lightbar', 'steps', 'skid', 'towbar'] as const) {
+    for (const k of ['winch', 'lightbar', 'steps', 'skid', 'towbar', 'pickupbox-left', 'pickupbox-right', 'pickupbox-both'] as const) {
       if (kinds.has(k)) equip.add(k);
     }
+    h.model?.stockSteps.forEach((part) => { part.visible = kinds.has('steps'); });
     clearGroup(h.equipHost);
     h.equipHost.add(buildEquipment(h.mats, equip));
     // оснащение меняет габариты — пересчитываем посадку камеры

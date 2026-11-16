@@ -12,8 +12,8 @@ import s from './configurator.module.css';
 
 const PRESETS: { id: string; name: string; meta: string; ids: string[] }[] = [
   { id: 'city', name: 'Город', meta: 'Роллета, пороги', ids: ['paint-steel', 'wheel-sport', 'roller-electric', 'steps'] },
-  { id: 'work', name: 'Работа', meta: 'Крышка, фаркоп, защита', ids: ['paint-white', 'wheel-stock', 'cover-4', 'towbar', 'skid'] },
-  { id: 'travel', name: 'Путешествие', meta: 'Туристический кунг', ids: ['paint-moss', 'wheel-offroad', 'canopy-tour', 'lightbar', 'steps'] },
+  { id: 'work', name: 'Работа', meta: 'Крышка, фаркоп, защита', ids: ['paint-white', 'wheel-stock', 'cover-3', 'towbar', 'skid'] },
+  { id: 'travel', name: 'Путешествие', meta: 'Стеклопластиковый кунг', ids: ['paint-moss', 'wheel-offroad', 'canopy-tour', 'lightbar', 'steps'] },
   { id: 'expedition', name: 'Экспедиция', meta: 'Полный комплект', ids: ['paint-bronze', 'wheel-offroad', 'canopy-exp', 'winch', 'lightbar', 'skid', 'towbar'] },
 ];
 

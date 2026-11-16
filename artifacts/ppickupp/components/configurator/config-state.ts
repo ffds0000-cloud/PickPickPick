@@ -4,7 +4,7 @@ import {
   configuratorOptionMap,
   isExclusiveGroup,
   type ConfiguratorOption,
-} from '@/lib/configurator';
+} from '../../lib/configurator.ts';
 
 export const DEFAULT_IDS = [configuratorDefaultPaint, configuratorDefaultWheel];
 
@@ -24,21 +24,17 @@ export function normalizeIds(input: readonly string[]): string[] {
       if (prev) order.splice(order.indexOf(prev), 1);
       byGroup.set(o.group, id);
     }
-    // Canopies and roll bars overlap physically; the last requested wins.
-    const isCanopy = o.geometry === 'canopy-exp' || o.geometry === 'canopy-tour';
-    for (let i = order.length - 1; i >= 0; i--) {
-      const other = configuratorOptionMap[order[i]];
-      if ((isCanopy && other.group === 'dugi') ||
-          (o.group === 'dugi' && (other.geometry === 'canopy-exp' || other.geometry === 'canopy-tour'))) {
-        byGroup.delete(other.group);
-        order.splice(i, 1);
-      }
-    }
     order.push(id);
   }
   if (!byGroup.has('paint')) order.unshift(configuratorDefaultPaint);
   if (!byGroup.has('diski')) order.splice(1, 0, configuratorDefaultWheel);
-  return order;
+  // DOUBLE GAN requires an existing roller. This applies equally to shared
+  // links, presets, toggles and legacy IDs; invalid bars are never charged.
+  const hasRoller = order.some((id) => {
+    const geometry = configuratorOptionMap[id].geometry;
+    return geometry === 'roller-mech' || geometry === 'roller-electric';
+  });
+  return hasRoller ? order : order.filter((id) => configuratorOptionMap[id].group !== 'dugi');
 }
 
 export function parseOpts(raw: string | null): string[] {
@@ -52,7 +48,7 @@ export function toggleId(prev: readonly string[], option: ConfiguratorOption): s
     if (has) return [...prev];
     return normalizeIds([...prev.filter((id) => configuratorOptionMap[id]?.group !== option.group), option.id]);
   }
-  if (has) return prev.filter((id) => id !== option.id);
+  if (has) return normalizeIds(prev.filter((id) => id !== option.id));
   if (isExclusiveGroup(option.group)) {
     return normalizeIds([...prev.filter((id) => configuratorOptionMap[id]?.group !== option.group), option.id]);
   }

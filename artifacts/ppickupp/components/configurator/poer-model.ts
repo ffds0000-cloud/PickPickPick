@@ -5,6 +5,7 @@ export type PoerModel = {
   root: THREE.Group;
   stockWheels: THREE.Mesh[];
   stockBar: THREE.Mesh[];
+  stockSteps: THREE.Mesh[];
 };
 
 type VehicleMaterials = {
@@ -32,6 +33,7 @@ export function loadPoer(
         root.name = 'Great Wall Poer';
         const stockWheels: THREE.Mesh[] = [];
         const stockBar: THREE.Mesh[] = [];
+        const stockSteps: THREE.Mesh[] = [];
         const replaced = new Set<THREE.Material>();
         const rearLamp = new THREE.MeshPhysicalMaterial({
           color: '#a51127',
@@ -73,9 +75,12 @@ export function loadPoer(
           object.receiveShadow = true;
           if (/^(19_|20_|21_|22_|23_)/.test(name)) stockWheels.push(object);
           if (/^47_/.test(name)) stockBar.push(object);
-          // The source includes running boards; make them opt-in in the
-          // configurator, which has its own equipment geometry.
-          if (/^46_/.test(name)) object.visible = false;
+          // Reuse the detailed, licensed running boards at their exact
+          // source mounts instead of replacing them with rectangular boxes.
+          if (/^46_/.test(name)) {
+            stockSteps.push(object);
+            object.visible = false;
+          }
         });
         replaced.forEach((material) => material.dispose());
 
@@ -88,7 +93,7 @@ export function loadPoer(
         root.position.y -= bounds.min.y;
         root.position.x -= (bounds.min.x + bounds.max.x) / 2;
         root.position.z -= (bounds.min.z + bounds.max.z) / 2;
-        resolve({ root, stockWheels, stockBar });
+        resolve({ root, stockWheels, stockBar, stockSteps });
       },
       (event) => {
         if (event.total > 0) onProgress(Math.round((event.loaded / event.total) * 100));

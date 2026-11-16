@@ -13,6 +13,7 @@ export type ConfiguratorCategory =
   | 'kungi'
   | 'dugi'
   | 'kryshki'
+  | 'yashchiki'
   | 'oborudovanie';
 
 export type ConfiguratorGeometry =
@@ -33,7 +34,10 @@ export type ConfiguratorGeometry =
   | 'lightbar'
   | 'steps'
   | 'skid'
-  | 'towbar';
+  | 'towbar'
+  | 'pickupbox-left'
+  | 'pickupbox-right'
+  | 'pickupbox-both';
 
 export type ConfiguratorOption = {
   id: string;
@@ -50,6 +54,8 @@ export type ConfiguratorOption = {
   group: string;
   /** Цвет покрытия — только для категории покраски. */
   color?: string;
+  /** Historical options still resolve shared links but are not offered anew. */
+  legacy?: boolean;
 };
 
 export const configuratorCategoryLabels: Record<
@@ -62,6 +68,7 @@ export const configuratorCategoryLabels: Record<
   kungi: 'Кунги',
   dugi: 'Дуги',
   kryshki: 'Крышки кузова',
+  yashchiki: 'Ящики',
   oborudovanie: 'Оборудование',
 };
 
@@ -186,11 +193,11 @@ export const configuratorOptions: ConfiguratorOption[] = [
   },
   {
     id: 'roller-mech',
-    name: 'Роллета механическая T-Premium',
+    name: 'Роллета механическая сдвижная',
     category: 'rollety',
     price: 62000,
     description:
-      'Тросовый механизм с усиленными направляющими T-профиля. Не требует электропитания.',
+      'Чёрное ламельное полотно, короб у кабины, направляющие и ручка с замком. Собственная иллюстративная модель по фото; совместимость реального изделия с Poer уточняется отдельно.',
     geometry: 'roller-mech',
     group: 'bed',
   },
@@ -198,21 +205,21 @@ export const configuratorOptions: ConfiguratorOption[] = [
   /* ---------------- Кунги ---------------- */
   {
     id: 'canopy-exp',
-    name: 'Кунг экспедиционный',
+    name: 'Кунг алюминиевый, 3 двери',
     category: 'kungi',
     price: 268000,
     description:
-      'Стеклопакет 4 стекла, дизельная печь 2 кВт, стенки 50 мм. Спальное место в сложенном виде.',
+      'Чёрный алюминиевый кунг по референсу для Poer. Задняя и две боковые двери поднимаются вверх на газлифтах. Иллюстративная модель без остекления.',
     geometry: 'canopy-exp',
     group: 'bed',
   },
   {
     id: 'canopy-tour',
-    name: 'Кунг туристический',
+    name: 'Кунг стеклопластиковый СКАТ',
     category: 'kungi',
     price: 174000,
     description:
-      'Лёгкий кунг на 2 стекла, стенки 30 мм, вес 95 кг. Быстро ставится и снимается.',
+      'Стеклопластиковый кузов в цвет автомобиля. Только задняя дверь поднимается вверх на газлифтах; боковые стенки глухие. Референс СКАТ СТОК без замков.',
     geometry: 'canopy-tour',
     group: 'bed',
   },
@@ -220,33 +227,34 @@ export const configuratorOptions: ConfiguratorOption[] = [
   /* ---------------- Дуги ---------------- */
   {
     id: 'bar-sport',
-    name: 'Дуга безопасности, хром',
+    name: 'Дуга DOUBLE GAN',
     category: 'dugi',
     price: 92000,
     description:
-      'Стальная дуга 3 мм с хромированным покрытием и интегрированными противоскользящими подножками.',
+      'Двойная чёрная трубчатая дуга с боковыми накладками. В конфигураторе устанавливается только вместе с механической или электрической роллетой.',
     geometry: 'bar-sport',
     group: 'dugi',
   },
   {
     id: 'bar-exp',
-    name: 'Дуга экспедиционная',
+    name: 'Дуга DOUBLE GAN — прежняя опция',
     category: 'dugi',
     price: 118000,
     description:
-      'Усиленная рама с площадкой под ящики до 120 кг и двумя прожекторами. Нагрузка 250 кг.',
+      'Сохранена для старых ссылок и расчётов. Показывает ту же дугу DOUBLE GAN; требуется роллета.',
     geometry: 'bar-exp',
     group: 'dugi',
+    legacy: true,
   },
 
   /* ---------------- Крышки кузова ---------------- */
   {
     id: 'cover-3',
-    name: 'Крышка кузова, 3 секции',
+    name: 'Крышка NORD, 3 секции',
     category: 'kryshki',
     price: 58000,
     description:
-      'Компактная трёхсекционная алюминиевая крышка для стандартной длины кузова.',
+      'Три жёсткие чёрные секции с уплотнителями и шарнирами. Две секции складываются на третью у кабины.',
     geometry: 'cover-3',
     group: 'bed',
   },
@@ -259,6 +267,7 @@ export const configuratorOptions: ConfiguratorOption[] = [
       'Алюминиевая секционная крышка с герметичным прилеганием и замками в комплекте.',
     geometry: 'cover-4',
     group: 'bed',
+    legacy: true,
   },
   {
     id: 'cover-5',
@@ -269,9 +278,37 @@ export const configuratorOptions: ConfiguratorOption[] = [
       'Пятисекционная крышка для длинного кузова: максимальная жёсткость рамы и герметичность.',
     geometry: 'cover-5',
     group: 'bed',
+    legacy: true,
   },
 
   /* ---------------- Оборудование ---------------- */
+  {
+    id: 'pickupbox-left',
+    name: 'Ящик PICKUPBOX — левый',
+    category: 'yashchiki',
+    price: 17000,
+    description: 'Один ящик PICKUPBOX слева. Отдельные крышка, кронштейн и вертикальный шарнир для поворота почти на 180°.',
+    geometry: 'pickupbox-left',
+    group: 'pickupbox',
+  },
+  {
+    id: 'pickupbox-right',
+    name: 'Ящик PICKUPBOX — правый',
+    category: 'yashchiki',
+    price: 17000,
+    description: 'Один ящик PICKUPBOX справа. Устанавливается под бортом, совместно с роллетой, крышкой или кунгом.',
+    geometry: 'pickupbox-right',
+    group: 'pickupbox',
+  },
+  {
+    id: 'pickupbox-both',
+    name: 'Два ящика PICKUPBOX',
+    category: 'yashchiki',
+    price: 34000,
+    description: 'Комплект из двух ящиков: слева и справа одновременно. У каждого своя крышка и поворотный механизм. Цена за пару.',
+    geometry: 'pickupbox-both',
+    group: 'pickupbox',
+  },
   {
     id: 'winch',
     name: 'Лебёдка 3500 кг',
@@ -330,7 +367,7 @@ export const configuratorOptionMap: Record<string, ConfiguratorOption> =
   ) as Record<string, ConfiguratorOption>;
 
 /** Группы, где активна только одна позиция. */
-export const configuratorExclusiveGroups = ['paint', 'diski', 'bed', 'dugi'];
+export const configuratorExclusiveGroups = ['paint', 'diski', 'bed', 'dugi', 'pickupbox'];
 
 export function isExclusiveGroup(group: string) {
   return configuratorExclusiveGroups.includes(group);

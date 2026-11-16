@@ -17,15 +17,16 @@ export type ConfiguratorOptionsProps = {
   onToggle: (option: ConfiguratorOption) => void;
 };
 
-const CATEGORY_ORDER: ConfiguratorCategory[] = ['paint', 'diski', 'rollety', 'kungi', 'kryshki', 'dugi', 'oborudovanie'];
+const CATEGORY_ORDER: ConfiguratorCategory[] = ['paint', 'diski', 'rollety', 'kungi', 'kryshki', 'dugi', 'yashchiki', 'oborudovanie'];
 
 const HINTS: Partial<Record<ConfiguratorCategory, string>> = {
   diski: 'Один комплект дисков всегда установлен.',
   rollety: 'Роллета, кунг и крышка занимают кузов — выбирается одно.',
   kungi: 'Кунг заменяет роллету или крышку. Выбранная дуга снимается: она занимает то же место.',
   kryshki: 'Роллета, кунг и крышка занимают кузов — выбирается одно.',
-  dugi: 'Можно выбрать одну дугу или обойтись без неё. При установке дуги кунг снимается.',
-  oborudovanie: 'Позиции включаются независимо друг от друга.',
+  dugi: 'Доступна только DOUBLE GAN. Сначала выберите роллету; без роллеты, с кунгом или складной крышкой дуга не устанавливается.',
+  yashchiki: 'Выберите левый, правый или два ящика одновременно. Повторное нажатие снимает выбранный вариант.',
+  oborudovanie: 'Дополнительное оборудование включается независимо. Ящики выбираются в отдельном разделе «Ящики».',
 };
 
 const price = (p: number) => (p === 0 ? 'Включено' : '+' + formatPrice(p));
@@ -33,13 +34,14 @@ const price = (p: number) => (p === 0 ? 'Включено' : '+' + formatPrice(p
 export function ConfiguratorOptions({ selectedIds, onToggle }: ConfiguratorOptionsProps) {
   const grouped = useMemo(
     () =>
-      CATEGORY_ORDER.map((c) => ({ category: c, options: configuratorOptions.filter((o) => o.category === c) })).filter(
+      CATEGORY_ORDER.map((c) => ({ category: c, options: configuratorOptions.filter((o) => o.category === c && !o.legacy) })).filter(
         (g) => g.options.length > 0,
       ),
     [],
   );
   const [active, setActive] = useState<ConfiguratorCategory>('paint');
   const selected = new Set(selectedIds);
+  const hasRoller = selected.has('roller-mech') || selected.has('roller-electric');
   const current = grouped.find((g) => g.category === active) ?? grouped[0];
   const paint = configuratorOptions.find((o) => o.category === 'paint' && selected.has(o.id));
 
@@ -88,8 +90,9 @@ export function ConfiguratorOptions({ selectedIds, onToggle }: ConfiguratorOptio
             {current.options.map((o) => {
               const on = selected.has(o.id);
               const radio = isExclusiveGroup(o.group);
+              const disabled = o.group === 'dugi' && !hasRoller;
               return (
-                <button key={o.id} type="button" aria-pressed={on} className={s.row} onClick={() => onToggle(o)} data-testid={'option-' + o.id}>
+                <button key={o.id} type="button" aria-pressed={on} disabled={disabled} className={s.row + ' disabled:cursor-not-allowed disabled:opacity-50'} onClick={() => onToggle(o)} data-testid={'option-' + o.id}>
                   <span className={s.mark + ' ' + (radio ? s.radio : s.check)} aria-hidden>
                     {on ? <Icon.Check className="h-3.5 w-3.5" /> : null}
                   </span>
