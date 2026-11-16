@@ -1,57 +1,53 @@
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
+import { Readable } from 'node:stream';
+import { findPoerModel } from '@/lib/poer-storage';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
-// The original upload remains the source until App Storage can be provisioned.
-const archiveName = 'gwm-great-wall-pao-ute_1794841421140.zip';
-const entryName = 'source/GWM Great Wall Pao Ute.glb';
-let modelPromise: Promise<Buffer> | undefined;
-
-async function readModel() {
-  const archive = await readFile(
-    path.resolve(process.cwd(), '../../attached_assets', archiveName),
-  );
-  if (archive.length < 30 || archive.readUInt32LE(0) !== 0x04034b50) {
-    throw new Error('Invalid vehicle archive');
-  }
-  const method = archive.readUInt16LE(8);
-  const length = archive.readUInt32LE(18);
-  const nameLength = archive.readUInt16LE(26);
-  const extraLength = archive.readUInt16LE(28);
-  const name = archive.subarray(30, 30 + nameLength).toString('utf8');
-  const start = 30 + nameLength + extraLength;
-  // This approved archive has a single stored GLB; never extract arbitrary
-  // paths or accept a client-supplied filename.
-  if (method !== 0 || name !== entryName || length < 12 || start + length > archive.length) {
-    throw new Error('Unexpected vehicle archive contents');
-  }
-  const data = archive.subarray(start, start + length);
-  if (data.toString('ascii', 0, 4) !== 'glTF' || data.readUInt32LE(8) !== length) {
-    throw new Error('Invalid vehicle model');
-  }
-  return data;
-}
-
-export async function GET() {
+async function serveModel(request: Request, headOnly = false) {
   try {
-    modelPromise ??= readModel().catch((error: unknown) => {
-      modelPromise = undefined;
-      throw error;
+    const { file, metadata } = await findPoerModel();
+    if (!Number.isSafeInteger(Number(metadata.size)) || Number(metadata.size) < 12) {
+      throw new Error('Invalid model size');
+    }
+    const headers = new Headers({
+      'Content-Type': 'model/gltf-binary',
+      'Content-Length': String(metadata.size),
+      // The route is stable, so revalidate daily rather than marking immutable.
+      'Cache-Control': 'public, max-age=86400',
+      'X-Content-Type-Options': 'nosniff',
     });
-    const data = await modelPromise;
-    return new Response(new Uint8Array(data), {
-      headers: {
-        'Content-Type': 'model/gltf-binary',
-        'Content-Length': String(data.length),
-        'Cache-Control': 'public, max-age=86400',
-        'X-Content-Type-Options': 'nosniff',
-      },
-    });
+    if (metadata.etag) {
+      const etag = `"${metadata.etag.replaceAll('"', '')}"`;
+      headers.set('ETag', etag);
+      const matches = request.headers.get('if-none-match')?.split(',')
+        .some((value) => value.trim().replace(/^W\//, '') === etag || value.trim() === '*');
+      if (matches) {
+        headers.delete('Content-Length');
+        return new Response(null, { status: 304, headers });
+      }
+    }
+    if (headOnly) return new Response(null, { headers });
+
+    // Pin the generation described by the metadata so headers match the bytes.
+    const stream = file.bucket.file(file.name, { generation: metadata.generation }).createReadStream();
+    request.signal.addEventListener('abort', abort, { once: true });
+    stream.once('close', () => request.signal.removeEventListener('abort', abort));
+    function abort() { stream.destroy(); }
+    if (request.signal.aborted) abort();
+    return new Response(Readable.toWeb(stream) as ReadableStream<Uint8Array>, { headers });
   } catch {
     return Response.json(
       { error: 'Модель автомобиля временно недоступна. Попробуйте загрузить её снова.' },
-      { status: 503 },
+      { status: 503, headers: { 'Cache-Control': 'no-store' } },
     );
   }
+}
+
+export function GET(request: Request) {
+  return serveModel(request);
+}
+
+export function HEAD(request: Request) {
+  return serveModel(request, true);
 }

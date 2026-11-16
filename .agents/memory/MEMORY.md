@@ -2,3 +2,4 @@
 - [Photo direction](photo-direction.md) — diverse premium pickup-tuning backgrounds across the site; readability takes priority over imagery.
 - [Button motion](button-motion.md) — color-filled buttons approach and recede across the site; outline buttons remain stationary.
 - [Configurator direction](configurator-direction.md) — Great Wall Poer is the requested base; MBM is an external reference, not a user-owned asset source.
+- [App Storage compatibility](app-storage-compatibility.md) — verify SDK major upgrades against Replit sidecar authentication; v9 failed where v7 worked.
