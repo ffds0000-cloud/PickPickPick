@@ -15,6 +15,12 @@ The MBM configurator is an external example, not owned by the user.
 
 **How to apply:** Recreate the relevant interface and behavior with original code and appropriately licensed models; do not treat the reference site's model files or source code as user-provided assets.
 
+Use independently created equivalents of MBM equipment, not exact copies of their model files. The equipment must support client-controlled opening and closing where its construction permits.
+
+**Why:** After requesting identical equipment and open/close behavior, the user explicitly chose “Сделать собственные аналоги” when offered the source-and-permission alternatives.
+
+**How to apply:** Build original canopies, sectional covers and roller shutters with separate moving parts and suitable mechanisms. Do not reopen the question of permission to copy MBM files unless the user changes this direction.
+
 Rebuilding the uploaded Poer's materials is an approved approach; a fully textured replacement is not a prerequisite for the configurator update.
 
 **Why:** The user approved proceeding after being told the uploaded model had no textures and needed separate paint, glass, rubber and metal materials.
