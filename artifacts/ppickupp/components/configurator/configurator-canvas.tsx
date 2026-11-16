@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { disposePoer, loadPoer, type PoerModel } from './poer-model';
+import styles from './studio.module.css';
 import {
   configuratorOptionMap,
   type ConfiguratorGeometry,
@@ -13,31 +15,18 @@ import {
 /* ------------------------------------------------------------------ */
 
 const BODY_W = 1.86;
-const BODY_HALF = BODY_W / 2;
-
-const BED_FRONT = 0;
+const BED_FRONT = -0.88;
 const BED_BACK = -2.55;
 const BED_LEN = BED_FRONT - BED_BACK;
 const BED_CENTER = (BED_FRONT + BED_BACK) / 2;
 
-const FLOOR_Y = 0.98;
-const WALL_TOP = 1.45;
+const FLOOR_Y = 0.85;
+const WALL_TOP = 1.28;
 
-const WHEEL_R = 0.42;
-const AXLE_FRONT = 1.86;
-const AXLE_REAR = -1.86;
+const WHEEL_R = 0.352;
+const AXLE_FRONT = 1.747;
+const AXLE_REAR = -1.494;
 const TRACK = 0.9;
-
-/** Профиль кузова (вид сбоку): [x, y] */
-const CAB_PROFILE: Array<[number, number]> = [
-  [0, 0.66],
-  [2.78, 0.66],
-  [2.78, 1.18],
-  [2.58, 1.34],
-  [2.0, 1.45],
-  [1.34, 1.99],
-  [0, 1.99],
-];
 
 export type ConfiguratorCanvasProps = {
   /** id выбранных позиций каталога. */
@@ -71,8 +60,8 @@ function createMats(paintColor: string): Mats {
   return {
     body: new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(paintColor),
-      roughness: 0.34,
-      metalness: 0.55,
+      roughness: 0.26,
+      metalness: 0.48,
       clearcoat: 0.85,
       clearcoatRoughness: 0.12,
       envMapIntensity: 1.15,
@@ -96,12 +85,12 @@ function createMats(paintColor: string): Mats {
       envMapIntensity: 0.6,
     }),
     glass: new THREE.MeshPhysicalMaterial({
-      color: 0x16232b,
+      color: 0x17232c,
       roughness: 0.06,
       metalness: 0.1,
       transparent: true,
-      opacity: 0.74,
-      transmission: 0.35,
+      opacity: 0.87,
+      transmission: 0.12,
       envMapIntensity: 1.6,
     }),
     chrome: new THREE.MeshStandardMaterial({
@@ -123,7 +112,7 @@ function createMats(paintColor: string): Mats {
       envMapIntensity: 1.15,
     }),
     amber: new THREE.MeshStandardMaterial({
-      color: 0xf5a524,
+      color: 0x8c526f,
       roughness: 0.3,
       metalness: 0.35,
       envMapIntensity: 1.2,
@@ -138,7 +127,7 @@ function createMats(paintColor: string): Mats {
     lamp: new THREE.MeshStandardMaterial({
       color: 0xfff3dc,
       emissive: 0xffe6b0,
-      emissiveIntensity: 1.3,
+      emissiveIntensity: 0.18,
       roughness: 0.12,
       metalness: 0.1,
     }),
@@ -214,211 +203,50 @@ function tubeX(
   return mesh(parent, g, mat, pos, rot);
 }
 
-/** Полуокружность-арка в плоскости XY. */
-function arch(
-  parent: THREE.Object3D,
-  radius: number,
-  tube: number,
-  mat: THREE.Material,
-  pos: Vec3,
-) {
-  const g = new THREE.TorusGeometry(radius, tube, 8, 22, Math.PI);
-  return mesh(parent, g, mat, pos);
-}
-
-/* ------------------------------------------------------------------ */
-/*  Кузов: кабина + капот (экструзия бокового профиля)                 */
-/* ------------------------------------------------------------------ */
-
-function buildBody(mats: Mats) {
-  const g = new THREE.Group();
-
-  /* --- экструзия бокового профиля --- */
-  const shape = new THREE.Shape();
-  shape.moveTo(CAB_PROFILE[0][0], CAB_PROFILE[0][1]);
-  for (let i = 1; i < CAB_PROFILE.length; i++) {
-    shape.lineTo(CAB_PROFILE[i][0], CAB_PROFILE[i][1]);
-  }
-  shape.closePath();
-
-  const cab = new THREE.ExtrudeGeometry(shape, {
-    depth: BODY_W,
-    bevelEnabled: true,
-    bevelThickness: 0.012,
-    bevelSize: 0.012,
-    bevelSegments: 1,
-    curveSegments: 4,
-  });
-  cab.translate(0, 0, -BODY_HALF);
-  mesh(g, cab, mats.body);
-
-  /* --- рама, пороги, днище --- */
-  box(g, 5.3, 0.16, 1.4, mats.darker, [-0.05, 0.6, 0]);
-  box(g, 2.9, 0.14, 1.5, mats.darker, [1.0, 0.63, 0]);
-  // пороги вдоль борта
-  for (const side of [1, -1]) {
-    box(g, 3.1, 0.12, 0.14, mats.dark, [1.2, 0.58, side * 0.86]);
-  }
-
-  /* --- крыша --- */
-  box(g, 1.3, 0.05, BODY_W + 0.02, mats.body, [0.67, 2.0, 0]);
-
-  /* --- лобовое стекло --- */
-  // скат: (1.34, 1.99) → (2.0, 1.45)
-  box(g, 0.88, 0.04, 1.58, mats.glass, [1.68, 1.73, 0], [0, 0, -0.686]);
-
-  /* --- боковые окна (двойная кабина) --- */
-  for (const side of [1, -1]) {
-    box(g, 0.68, 0.4, 0.04, mats.glass, [0.94, 1.7, side * 0.945]);
-    box(g, 0.48, 0.4, 0.04, mats.glass, [0.29, 1.68, side * 0.945]);
-    // заднее стекло кабины
-    box(g, 0.05, 0.38, 1.2, mats.glass, [-0.02, 1.7, 0]);
-    // ручки дверей
-    box(g, 0.16, 0.04, 0.04, mats.dark, [0.78, 1.4, side * 0.955]);
-    box(g, 0.16, 0.04, 0.04, mats.dark, [0.16, 1.4, side * 0.955]);
-    // зеркала
-    box(g, 0.08, 0.1, 0.18, mats.darker, [1.98, 1.5, side * 1.0]);
-    box(g, 0.08, 0.07, 0.14, mats.darker, [2.04, 1.5, side * 0.93]);
-  }
-
-  /* --- передок --- */
-  box(g, 0.22, 0.26, 1.9, mats.dark, [2.86, 0.72, 0]); // бампер
-  box(g, 0.1, 0.36, 1.1, mats.darker, [2.76, 0.98, 0]); // решётка
-  for (let i = 0; i < 4; i++) {
-    box(g, 0.05, 0.035, 1.06, mats.steel, [2.82, 0.87 + i * 0.075, 0]);
-  }
-  // фары
-  for (const side of [1, -1]) {
-    box(g, 0.12, 0.22, 0.3, mats.lamp, [2.72, 1.04, side * 0.62]);
-    box(g, 0.07, 0.24, 0.32, mats.dark, [2.66, 1.04, side * 0.62]);
-  }
-
-  /* --- задок --- */
-  box(g, 0.2, 0.24, 1.9, mats.dark, [-2.63, 0.7, 0]);
-  for (const side of [1, -1]) {
-    box(g, 0.08, 0.2, 0.16, mats.amberGlow, [-2.56, 1.02, side * 0.72]);
-  }
-
-  /* --- акцентная полоса по всему борту --- */
-  for (const side of [1, -1]) {
-    box(g, 5.1, 0.05, 0.025, mats.amber, [-0.05, 1.3, side * 0.945]);
-  }
-
-  /* --- арки колёс --- */
-  for (const ax of [AXLE_FRONT, AXLE_REAR]) {
-    for (const side of [1, -1]) {
-      arch(g, 0.53, 0.06, mats.darker, [ax, WHEEL_R - 0.02, side * 0.93]);
-    }
-  }
-
-  return g;
-}
-
-/* ------------------------------------------------------------------ */
-/*  Кузов: платформа и борта                                           */
-/* ------------------------------------------------------------------ */
-
-function buildBedFrame(mats: Mats) {
-  const g = new THREE.Group();
-
-  // пол
-  box(g, BED_LEN, 0.1, BODY_W, mats.dark, [BED_CENTER, FLOOR_Y, 0]);
-  // рёбра жёсткости пола
-  for (let i = 0; i < 7; i++) {
-    box(
-      g,
-      0.05,
-      0.025,
-      BODY_W - 0.18,
-      mats.steel,
-      [BED_BACK + 0.2 + i * ((BED_LEN - 0.4) / 6), FLOOR_Y + 0.06, 0],
-    );
-  }
-  // борта
-  const wallH = WALL_TOP - FLOOR_Y;
-  for (const side of [1, -1]) {
-    box(g, BED_LEN, wallH, 0.09, mats.body, [BED_CENTER, FLOOR_Y + wallH / 2, side * 0.885]);
-    // верхний кант
-    box(g, BED_LEN, 0.06, 0.14, mats.dark, [BED_CENTER, WALL_TOP, side * 0.885]);
-    // продольное ребро жёсткости
-    box(g, BED_LEN - 0.1, 0.04, 0.05, mats.dark, [BED_CENTER, FLOOR_Y + wallH * 0.45, side * 0.935]);
-  }
-  // передний борт (перегородка кабины)
-  box(g, 0.09, wallH + 0.06, BODY_W, mats.body, [BED_FRONT, FLOOR_Y + wallH / 2, 0]);
-  // задний борт (открывающаяся дверь)
-  box(g, 0.09, wallH, BODY_W, mats.body, [BED_BACK, FLOOR_Y + wallH / 2, 0]);
-  box(g, 0.05, 0.06, BODY_W, mats.dark, [BED_BACK, WALL_TOP, 0]);
-  for (const side of [1, -1]) {
-    box(g, 0.06, 0.12, 0.05, mats.dark, [BED_BACK - 0.06, FLOOR_Y + wallH * 0.6, side * 0.4]);
-  }
-
-  return g;
-}
-
 /* ------------------------------------------------------------------ */
 /*  Колёса                                                             */
 /* ------------------------------------------------------------------ */
 
 function buildWheel(mats: Mats, style: ConfiguratorGeometry) {
   const g = new THREE.Group();
-
-  // покрышка
-  tubeZ(g, WHEEL_R, WHEEL_R, 0.34, 30, mats.rubber);
-  // боковины
-  for (const side of [1, -1]) {
-    const t = new THREE.TorusGeometry(0.33, 0.09, 8, 26);
-    mesh(g, t, mats.rubber, [0, 0, side * 0.15]);
-  }
-  // протектор
-  for (let i = 0; i < 18; i++) {
-    const a = (i / 18) * Math.PI * 2;
-    box(g, 0.07, 0.05, 0.3, mats.darker, [
+  const offroad = style === 'wheel-offroad';
+  const rimRadius = offroad ? 0.224 : 0.26;
+  const profile = [
+    [rimRadius, -0.14], [0.29, -0.165], [0.33, -0.13],
+    [WHEEL_R, -0.085], [WHEEL_R, 0.085], [0.33, 0.13],
+    [0.29, 0.165], [rimRadius, 0.14], [rimRadius, -0.14],
+  ].map(([r, y]) => new THREE.Vector2(r, y));
+  const tire = new THREE.LatheGeometry(profile, 48);
+  tire.rotateX(Math.PI / 2);
+  mesh(g, tire, mats.rubber);
+  // An open tyre profile leaves the spokes visible rather than covering
+  // the wheel face with a solid cylinder.
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * Math.PI * 2;
+    box(g, offroad ? 0.045 : 0.028, 0.016, 0.25, mats.darker, [
       Math.cos(a) * (WHEEL_R - 0.01),
       Math.sin(a) * (WHEEL_R - 0.01),
       0,
-    ]).rotation.z = a;
+    ]).rotation.z = a - Math.PI / 2;
   }
-
-  if (style === 'wheel-offroad') {
-    // оффроид: 6 массивных спиц, чёрный диск
-    tubeZ(g, 0.27, 0.27, 0.3, 24, mats.darker);
+  const metal = offroad ? mats.alloy : mats.chrome;
+  for (const side of [-1, 1]) {
+    mesh(g, new THREE.TorusGeometry(rimRadius, 0.014, 8, 48), metal, [0, 0, side * 0.15]);
+    tubeZ(g, rimRadius * 0.78, rimRadius * 0.78, 0.018, 32, mats.darker, [0, 0, side * 0.105]);
+    const count = offroad ? 6 : 10;
+    for (let i = 0; i < count; i++) {
+      const angle = i / count * Math.PI * 2;
+      const radius = (rimRadius + 0.05) / 2;
+      box(g, offroad ? 0.06 : 0.026, rimRadius - 0.04, 0.035, metal,
+        [Math.cos(angle) * radius, Math.sin(angle) * radius, side * 0.15],
+        [0, 0, angle - Math.PI / 2]);
+    }
+    tubeZ(g, 0.06, 0.06, 0.035, 20, metal, [0, 0, side * 0.17]);
     for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      const spoke = box(g, 0.11, 0.25, 0.32, mats.dark, [
-        Math.cos(a) * 0.15,
-        Math.sin(a) * 0.15,
-        0,
-      ]);
-      spoke.rotation.z = a;
+      const angle = i / 6 * Math.PI * 2;
+      tubeZ(g, 0.008, 0.008, 0.012, 6, mats.chrome,
+        [Math.cos(angle) * 0.041, Math.sin(angle) * 0.041, side * 0.193]);
     }
-    tubeZ(g, 0.09, 0.09, 0.36, 16, mats.amber, [0, 0, 0]);
-  } else if (style === 'wheel-sport') {
-    // спорт: 5 машинных спиц, светлый металл
-    tubeZ(g, 0.29, 0.29, 0.28, 26, mats.chrome);
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2;
-      for (const off of [-0.08, 0.08]) {
-        const spoke = box(g, 0.04, 0.25, 0.3, mats.chrome, [
-          Math.cos(a + off) * 0.17,
-          Math.sin(a + off) * 0.17,
-          0,
-        ]);
-        spoke.rotation.z = a + off;
-      }
-    }
-    tubeZ(g, 0.08, 0.08, 0.36, 16, mats.amber, [0, 0, 0]);
-  } else {
-    // штатные: стальной диск с заглушками
-    tubeZ(g, 0.27, 0.27, 0.3, 24, mats.steel);
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2 + 0.3;
-      tubeZ(g, 0.05, 0.05, 0.34, 12, mats.darker, [
-        Math.cos(a) * 0.16,
-        Math.sin(a) * 0.16,
-        0,
-      ]);
-    }
-    tubeZ(g, 0.1, 0.1, 0.35, 18, mats.dark, [0, 0, 0]);
   }
 
   return g;
@@ -446,34 +274,27 @@ function buildBedAttachment(mats: Mats, kind: ConfiguratorGeometry | null) {
 
   if (kind === 'roller-electric' || kind === 'roller-mech') {
     const electric = kind === 'roller-electric';
-    // корпус роллеты над задним бортом
-    box(g, 0.28, 0.24, BODY_W + 0.06, electric ? mats.alloy : mats.dark, [
-      BED_BACK + 0.02,
-      WALL_TOP + 0.1,
+    // Roller cassette sits against the cab; closed slats run across the bed.
+    box(g, 0.22, 0.12, BODY_W - 0.18, electric ? mats.alloy : mats.dark, [
+      BED_FRONT - 0.1,
+      WALL_TOP + 0.04,
       0,
     ]);
-    // барабан
-    tubeZ(g, 0.13, 0.13, BODY_W + 0.08, 18, electric ? mats.steel : mats.darker, [
-      BED_BACK + 0.02,
-      WALL_TOP + 0.1,
-      0,
-    ]);
-    // ламели, свёрнутые в рулон
-    const slats = electric ? 5 : 4;
+    const slats = electric ? 24 : 20;
+    const step = (BED_LEN - 0.12) / slats;
     for (let i = 0; i < slats; i++) {
-      box(g, BED_LEN - 0.1, 0.04, BODY_W - 0.08, electric ? mats.alloy : mats.dark, [
-        BED_CENTER,
-        WALL_TOP + 0.03 + i * 0.05,
+      box(g, step - 0.006, 0.035, BODY_W - 0.2, electric ? mats.alloy : mats.dark, [
+        BED_BACK + 0.06 + step * (i + 0.5),
+        WALL_TOP + 0.025,
         0,
       ]);
     }
     if (electric) {
-      box(g, 0.05, 0.05, 0.16, mats.amberGlow, [BED_BACK + 0.18, WALL_TOP + 0.12, 0.72]);
-      box(g, 0.1, 0.08, 0.1, mats.dark, [BED_BACK + 0.18, WALL_TOP + 0.12, -0.72]);
+      box(g, 0.04, 0.02, 0.12, mats.lamp, [BED_FRONT - 0.24, WALL_TOP + 0.055, 0.62]);
     }
   } else if (kind === 'canopy-exp' || kind === 'canopy-tour') {
     const exp = kind === 'canopy-exp';
-    const h = exp ? 0.98 : 0.76;
+    const h = exp ? 0.69 : 0.56;
     const bodyMat = exp ? mats.body : mats.steel;
 
     // корпус кунга
@@ -564,37 +385,37 @@ function buildBar(mats: Mats, kind: ConfiguratorGeometry | null) {
   const exp = kind === 'bar-exp';
   const r = exp ? 0.07 : 0.055;
   const mat = exp ? mats.steel : mats.chrome;
-  const top = exp ? 2.34 : 2.24;
+  const top = exp ? 1.99 : 1.88;
   const base = 1.0;
 
   for (const side of [1, -1]) {
     // стойка
     const post = new THREE.CylinderGeometry(r, r, top - base, 14);
-    mesh(g, post, mat, [0.2, (top + base) / 2, side * 0.6]);
+    mesh(g, post, mat, [BED_FRONT - 0.12, (top + base) / 2, side * 0.72]);
     // раскос к полу кузова
-    tubeX(g, r * 0.75, r * 0.75, 0.95, 10, mat, [0.48, 1.18, side * 0.6], [0, 0, 0.52]);
+    tubeX(g, r * 0.75, r * 0.75, 0.75, 10, mat, [BED_FRONT - 0.38, 1.5, side * 0.72], [0, 0, 0.52]);
   }
   // верхняя поперечина
-  tubeZ(g, r, r, 1.3, 14, mat, [0.2, top, 0]);
+  tubeZ(g, r, r, 1.44, 14, mat, [BED_FRONT - 0.12, top, 0]);
 
   if (exp) {
     // площадка под ящики
-    box(g, 1.24, 0.06, 0.74, mats.steel, [0.2, top + 0.05, 0]);
+    box(g, 0.8, 0.06, 1.5, mats.steel, [BED_FRONT - 0.35, top + 0.05, 0]);
     // прожекторы
     for (const side of [1, -1]) {
       const lamp = new THREE.CylinderGeometry(0.11, 0.13, 0.16, 16);
-      mesh(g, lamp, mats.dark, [0.2, top + 0.16, side * 0.48]);
+      mesh(g, lamp, mats.dark, [BED_FRONT - 0.12, top + 0.16, side * 0.48]);
       const lens = new THREE.CylinderGeometry(0.1, 0.1, 0.03, 16);
-      mesh(g, lens, mats.lamp, [0.2, top + 0.25, side * 0.48]);
+      mesh(g, lens, mats.lamp, [BED_FRONT - 0.12, top + 0.25, side * 0.48]);
     }
     // растяжки назад
     for (const side of [1, -1]) {
-      tubeX(g, r * 0.55, r * 0.55, 1.05, 8, mat, [-0.16, 1.3, side * 0.68], [0, 0, -0.48]);
+      tubeX(g, r * 0.55, r * 0.55, 0.8, 8, mat, [BED_FRONT - 0.55, 1.5, side * 0.68], [0, 0, -0.48]);
     }
   } else {
     // хромированная дуга с поперечкой
-    box(g, 0.06, 0.06, 1.16, mat, [0.2, top - 0.2, 0]);
-    box(g, 0.6, 0.05, 0.05, mat, [0.2, top - 0.02, 0]);
+    box(g, 0.06, 0.06, 1.4, mat, [BED_FRONT - 0.12, top - 0.2, 0]);
+    box(g, 0.6, 0.05, 0.05, mat, [BED_FRONT - 0.35, top - 0.02, 0]);
   }
 
   return g;
@@ -609,44 +430,44 @@ function buildEquipment(mats: Mats, keys: Set<ConfiguratorGeometry>) {
 
   if (keys.has('winch')) {
     // лебёдка на переднем бампере
-    tubeZ(g, 0.15, 0.15, 0.54, 20, mats.darker, [2.86, 0.94, 0]);
-    tubeZ(g, 0.1, 0.1, 0.58, 16, mats.steel, [2.88, 0.94, 0]);
-    box(g, 0.12, 0.18, 0.16, mats.amber, [2.92, 0.94, 0.36]);
-    box(g, 0.16, 0.14, 0.52, mats.dark, [2.94, 0.8, 0]);
+    tubeZ(g, 0.12, 0.12, 0.54, 20, mats.darker, [2.7, 0.56, 0]);
+    tubeZ(g, 0.08, 0.08, 0.58, 16, mats.steel, [2.73, 0.56, 0]);
+    box(g, 0.12, 0.16, 0.16, mats.amber, [2.73, 0.56, 0.36]);
+    box(g, 0.16, 0.1, 0.52, mats.dark, [2.72, 0.45, 0]);
   }
 
   if (keys.has('lightbar')) {
     // балка на крышу кабины
-    box(g, 1.46, 0.11, 0.22, mats.lightBody, [0.67, 2.13, 0]);
-    box(g, 1.34, 0.05, 0.15, mats.amberGlow, [0.67, 2.07, 0]);
+    box(g, 0.16, 0.11, 1.42, mats.lightBody, [0.64, 1.91, 0]);
+    box(g, 0.03, 0.07, 1.32, mats.lamp, [0.73, 1.92, 0]);
     for (const side of [1, -1]) {
-      box(g, 0.07, 0.12, 0.07, mats.dark, [0.67, 2.06, side * 0.44]);
+      box(g, 0.07, 0.12, 0.07, mats.dark, [0.64, 1.85, side * 0.44]);
     }
   }
 
   if (keys.has('steps')) {
     // боковые пороги
     for (const side of [1, -1]) {
-      box(g, 2.0, 0.1, 0.22, mats.dark, [0.9, 0.52, side * 0.98]);
-      box(g, 2.0, 0.035, 0.16, mats.steel, [0.9, 0.58, side * 0.98]);
-      for (const x of [0.2, 1.55]) {
-        box(g, 0.08, 0.24, 0.18, mats.dark, [x, 0.66, side * 0.94]);
+      box(g, 2.0, 0.08, 0.22, mats.dark, [0.2, 0.36, side * 0.98]);
+      box(g, 2.0, 0.025, 0.16, mats.steel, [0.2, 0.41, side * 0.98]);
+      for (const x of [-0.55, 0.95]) {
+        box(g, 0.08, 0.15, 0.18, mats.dark, [x, 0.43, side * 0.94]);
       }
     }
   }
 
   if (keys.has('skid')) {
     // защита днища
-    box(g, 1.05, 0.06, 1.42, mats.alloy, [1.9, 0.47, 0]);
-    box(g, 0.75, 0.06, 1.42, mats.alloy, [-1.9, 0.47, 0]);
+    box(g, 1.05, 0.04, 1.42, mats.alloy, [1.8, 0.28, 0]);
+    box(g, 0.75, 0.04, 1.42, mats.alloy, [-1.5, 0.28, 0]);
   }
 
   if (keys.has('towbar')) {
     // фаркоп
-    box(g, 0.58, 0.09, 0.09, mats.dark, [-2.96, 0.6, 0]);
+    box(g, 0.44, 0.09, 0.09, mats.dark, [-2.7, 0.42, 0]);
     const ball = new THREE.SphereGeometry(0.075, 14, 10);
-    mesh(g, ball, mats.chrome, [-3.22, 0.66, 0]);
-    box(g, 0.1, 0.14, 0.1, mats.dark, [-3.16, 0.54, 0]);
+    mesh(g, ball, mats.chrome, [-2.9, 0.48, 0]);
+    box(g, 0.1, 0.14, 0.1, mats.dark, [-2.88, 0.4, 0]);
   }
 
   return g;
@@ -732,6 +553,11 @@ type SceneHandle = {
   equipHost: THREE.Group;
   resetView: () => void;
   refreshBounds: () => void;
+  model?: PoerModel;
+  setView: (az: number, el: number) => void;
+  zoom: (amount: number) => void;
+  setRotating: (value: boolean) => void;
+  setLighting: (dark: boolean) => void;
 };
 
 export function ConfiguratorCanvas({
@@ -741,26 +567,46 @@ export function ConfiguratorCanvas({
 }: ConfiguratorCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const handleRef = useRef<SceneHandle | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const [rotating, setRotating] = useState(false);
+  const [darkStudio, setDarkStudio] = useState(false);
+  const [activeView, setActiveView] = useState('Обзор');
 
   /* ---------- создание сцены ---------- */
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
+    let disposed = false;
+    setLoaded(false);
+    setError('');
+    setProgress(0);
+    setRotating(false);
+    setDarkStudio(false);
+    setActiveView('Обзор');
 
     const scene = new THREE.Scene();
     // тёмная студия: сцена не должна «светиться» на фоне страницы
-    const BACKDROP = 0x0e1113;
+    const BACKDROP = 0xebe6eb;
     scene.background = new THREE.Color(BACKDROP);
     // Туман подбирает цвет фона: дальние участки пола растворяются в
     // заднике, поэтому линии горизонта (края пола) не видно.
     scene.fog = new THREE.Fog(BACKDROP, 12, 34);
 
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 200);
-    const renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      alpha: true,
-      powerPreference: 'high-performance',
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      setError('3D не поддерживается в этом браузере. Включите аппаратное ускорение или откройте страницу в другом браузере.');
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -782,7 +628,9 @@ export function ConfiguratorCanvas({
        фотостудия с отражающими панелями. */
     const pmrem = new THREE.PMREMGenerator(renderer);
     pmrem.compileEquirectangularShader();
-    const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    const room = new RoomEnvironment();
+    const envRT = pmrem.fromScene(room, 0.04);
+    room.dispose();
     scene.environment = envRT.texture;
     scene.environmentIntensity = 0.85;
     pmrem.dispose();
@@ -823,7 +671,7 @@ export function ConfiguratorCanvas({
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(120, 120),
       new THREE.MeshStandardMaterial({
-        color: 0x14181c,
+        color: 0xe3dce3,
         roughness: 0.74,
         metalness: 0.12,
       }),
@@ -853,9 +701,9 @@ export function ConfiguratorCanvas({
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(0.965, 1, 96),
       new THREE.MeshBasicMaterial({
-        color: 0xf5a524,
+        color: 0x8c607c,
         transparent: true,
-        opacity: 0.5,
+        opacity: 0.3,
         side: THREE.DoubleSide,
         depthWrite: false,
       }),
@@ -867,8 +715,6 @@ export function ConfiguratorCanvas({
     /* ---------- пикап ---------- */
     const mats = createMats(paintColor);
     const truck = new THREE.Group();
-    truck.add(buildBody(mats));
-    truck.add(buildBedFrame(mats));
 
     const wheelHost = new THREE.Group();
     const bedHost = new THREE.Group();
@@ -888,6 +734,7 @@ export function ConfiguratorCanvas({
       zoomTarget: initial.r,
       lastInput: 0,
       dragging: false,
+      rotating: false,
     };
     /**
      * Точка обзора — центр габаритов модели. Считается динамически, чтобы
@@ -956,7 +803,7 @@ export function ConfiguratorCanvas({
       ).normalize();
 
       // доля кадра, которую занимает модель
-      const FILL = 0.92;
+      const FILL = 0.82;
 
       let d = 10;
       for (let iter = 0; iter < 4; iter++) {
@@ -994,6 +841,7 @@ export function ConfiguratorCanvas({
       view.elTarget = 0.26;
       view.zoomTarget = 1;
       view.lastInput = performance.now();
+      setActiveView('Обзор');
     };
 
     const applyCamera = () => {
@@ -1012,9 +860,18 @@ export function ConfiguratorCanvas({
     const el = renderer.domElement;
     let lastX = 0;
     let lastY = 0;
+    const pointers = new Map<number, { x: number; y: number }>();
+    let pinchDistance = 0;
 
     const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinchDistance = Math.hypot(a.x - b.x, a.y - b.y);
+      }
       view.dragging = true;
+      setActiveView('');
       view.lastInput = performance.now();
       lastX = e.clientX;
       lastY = e.clientY;
@@ -1023,6 +880,19 @@ export function ConfiguratorCanvas({
     };
     const onPointerMove = (e: PointerEvent) => {
       if (!view.dragging) return;
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        const distance = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinchDistance > 0 && distance > 0) {
+          view.zoomTarget = Math.max(0.55, Math.min(2.4, view.zoomTarget * pinchDistance / distance));
+        }
+        pinchDistance = distance;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        return;
+      }
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
       lastX = e.clientX;
@@ -1035,7 +905,14 @@ export function ConfiguratorCanvas({
       view.lastInput = performance.now();
     };
     const onPointerUp = (e: PointerEvent) => {
-      view.dragging = false;
+      pointers.delete(e.pointerId);
+      pinchDistance = 0;
+      view.dragging = pointers.size > 0;
+      const remaining = [...pointers.values()][0];
+      if (remaining) {
+        lastX = remaining.x;
+        lastY = remaining.y;
+      }
       el.style.cursor = 'grab';
       if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
     };
@@ -1070,8 +947,8 @@ export function ConfiguratorCanvas({
       const now = performance.now();
 
       // плавное автоповоротное вращение в простое
-      if (!view.dragging && now - view.lastInput > 2600) {
-        view.azTarget += 0.0032;
+      if (view.rotating && !view.dragging && now - view.lastInput > 600) {
+        view.azTarget += 0.0025;
       }
 
       view.az += (view.azTarget - view.az) * 0.12;
@@ -1093,7 +970,43 @@ export function ConfiguratorCanvas({
       equipHost,
       resetView,
       refreshBounds: refreshBoundsSoon,
+      setView: (az, el) => {
+        view.azTarget = az;
+        view.elTarget = el;
+        view.zoomTarget = 1;
+        view.rotating = false;
+        view.lastInput = performance.now();
+        setRotating(false);
+      },
+      zoom: (amount) => {
+        view.zoomTarget = Math.max(0.55, Math.min(2.4, view.zoomTarget + amount));
+        view.lastInput = performance.now();
+      },
+      setRotating: (value) => { view.rotating = value; },
+      setLighting: (dark) => {
+        const color = dark ? 0x211b25 : BACKDROP;
+        scene.background = new THREE.Color(color);
+        (scene.fog as THREE.Fog).color.set(color);
+        (floor.material as THREE.MeshStandardMaterial).color.set(dark ? 0x302733 : 0xe3dce3);
+        scene.environmentIntensity = dark ? 1.1 : 0.85;
+        renderer.toneMappingExposure = dark ? 1.05 : 1.16;
+      },
     };
+
+    loadPoer(mats, (value) => { if (!disposed) setProgress(value); })
+      .then((model) => {
+        if (disposed) {
+          disposePoer(model);
+          return;
+        }
+        truck.add(model.root);
+        if (handleRef.current) handleRef.current.model = model;
+        refreshBoundsSoon();
+        setLoaded(true);
+      })
+      .catch(() => {
+        if (!disposed) setError('Не удалось загрузить модель Poer. Проверьте соединение и повторите попытку.');
+      });
 
     // Отладочный доступ: позволяет измерить камеру и габариты модели
     // из консоли или из CDP-скриптов проверки вёрстки.
@@ -1118,6 +1031,8 @@ export function ConfiguratorCanvas({
     };
 
     return () => {
+      disposed = true;
+      const allMaterials = new Set<THREE.Material>();
       handleRef.current = null;
       cancelAnimationFrame(raf);
       ro.disconnect();
@@ -1129,7 +1044,13 @@ export function ConfiguratorCanvas({
       scene.traverse((obj) => {
         const m = obj as THREE.Mesh;
         if (m.geometry) m.geometry.dispose();
+        if (m.material) {
+          (Array.isArray(m.material) ? m.material : [m.material]).forEach((material) => allMaterials.add(material));
+        }
       });
+      Object.values(mats).forEach((material) => allMaterials.add(material));
+      allMaterials.forEach((material) => material.dispose());
+      delete (window as unknown as Record<string, unknown>).__configurator;
       blobTex.dispose();
       floor.geometry.dispose();
       (floor.material as THREE.Material).dispose();
@@ -1142,7 +1063,7 @@ export function ConfiguratorCanvas({
       if (el.parentNode) el.parentNode.removeChild(el);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [attempt]);
 
   /* ---------- реакция на выбор опций ---------- */
   useEffect(() => {
@@ -1162,7 +1083,8 @@ export function ConfiguratorCanvas({
         ? 'wheel-offroad'
         : 'wheel-stock';
     clearGroup(h.wheelHost);
-    h.wheelHost.add(buildWheels(h.mats, wheelStyle));
+    h.model?.stockWheels.forEach((wheel) => { wheel.visible = wheelStyle === 'wheel-stock'; });
+    if (wheelStyle !== 'wheel-stock') h.wheelHost.add(buildWheels(h.mats, wheelStyle));
 
     // оснащение кузова (роллета / кунг / крышка) — только одно
     const bedKind: ConfiguratorGeometry | null = kinds.has('canopy-exp')
@@ -1190,7 +1112,10 @@ export function ConfiguratorCanvas({
         ? 'bar-sport'
         : null;
     clearGroup(h.barHost);
-    h.barHost.add(buildBar(h.mats, barKind));
+    // A canopy and a roll bar occupy the same physical space.
+    const canopy = bedKind === 'canopy-exp' || bedKind === 'canopy-tour';
+    h.model?.stockBar.forEach((part) => { part.visible = !barKind && !bedKind; });
+    if (!canopy) h.barHost.add(buildBar(h.mats, barKind));
 
     // оборудование
     const equip = new Set<ConfiguratorGeometry>();
@@ -1202,7 +1127,7 @@ export function ConfiguratorCanvas({
     // оснащение меняет габариты — пересчитываем посадку камеры
     h.refreshBounds();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedIds]);
+  }, [selectedIds, loaded]);
 
   /* ---------- реакция на цвет покраски ---------- */
   useEffect(() => {
@@ -1210,7 +1135,7 @@ export function ConfiguratorCanvas({
     if (!h) return;
     h.mats.body.color.set(paintColor);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paintColor]);
+  }, [paintColor, loaded]);
 
   /* ---------- сброс ракурса ---------- */
   useEffect(() => {
@@ -1220,13 +1145,61 @@ export function ConfiguratorCanvas({
   }, [resetSignal]);
 
   return (
-    <div className="relative h-full w-full overflow-hidden">
+    <div className={styles.studio} data-dark={darkStudio || undefined} data-loaded={loaded || undefined}>
       <div ref={mountRef} className="h-full w-full" />
-
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
-        <div className="rounded-lg border border-white/15 bg-ink-950/80 px-3 py-2 text-[11px] text-ink-300 backdrop-blur">
-          <span className="text-accent">●</span> Перетащите для вращения · колесо —
-          приближение
+      <div className={styles.label}>
+        <span>ТАЙГА / 3D СТУДИЯ</span>
+        <strong>Great Wall Poer</strong>
+        <small>Ваш автомобиль. Ваш характер.</small>
+      </div>
+      {(!loaded || error) && (
+        <div className={styles.loading} role="status" aria-live="polite">
+          {error ? (
+            <>
+              <strong>Не удалось открыть 3D</strong>
+              <p>{error}</p>
+              <button type="button" className="btn btn-accent" onClick={() => setAttempt((value) => value + 1)}>Повторить загрузку</button>
+            </>
+          ) : (
+            <>
+              <span className={styles.spinner} />
+              <strong>Готовим ваш Poer</strong>
+              <p>{progress < 100 ? `Загрузка модели · ${progress}%` : 'Настраиваем материалы и освещение…'}</p>
+            </>
+          )}
+        </div>
+      )}
+      <div className={styles.tools} aria-label="Управление 3D-сценой">
+        <button type="button" title="Приблизить" aria-label="Приблизить" disabled={!loaded} onClick={() => handleRef.current?.zoom(-0.15)}>+</button>
+        <button type="button" title="Отдалить" aria-label="Отдалить" disabled={!loaded} onClick={() => handleRef.current?.zoom(0.15)}>−</button>
+        <button type="button" title="Вписать автомобиль в кадр" aria-label="Вписать автомобиль в кадр" disabled={!loaded} onClick={() => handleRef.current?.resetView()}>⛶</button>
+        <button type="button" title="Тёмная студия" aria-label="Тёмная студия" aria-pressed={darkStudio} disabled={!loaded} onClick={() => {
+          handleRef.current?.setLighting(!darkStudio);
+          setDarkStudio(!darkStudio);
+        }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+      </div>
+      <div className={styles.bottom}>
+        <div className={styles.views} aria-label="Ракурсы автомобиля">
+          {[
+            { label: 'Обзор', az: 0.85, el: 0.24 },
+            { label: 'Спереди', az: Math.PI / 2, el: 0.13 },
+            { label: 'Сбоку', az: 0, el: 0.13 },
+            { label: 'Сзади', az: -Math.PI / 2, el: 0.2 },
+            { label: 'Сверху', az: 0, el: 1.49 },
+          ].map((preset) => (
+            <button type="button" key={preset.label} aria-pressed={activeView === preset.label} disabled={!loaded} onClick={() => {
+              handleRef.current?.setView(preset.az, preset.el);
+              setActiveView(preset.label);
+            }}>{preset.label}</button>
+          ))}
+        </div>
+        <div className={styles.hints}>
+          <span>Вращение — перетаскиванием · масштаб — колесом или двумя пальцами</span>
+          <button type="button" aria-pressed={rotating} disabled={!loaded} onClick={() => {
+            handleRef.current?.setRotating(!rotating);
+            setRotating(!rotating);
+            setActiveView('');
+          }}>{rotating ? 'Остановить' : 'Вращать 360°'}</button>
         </div>
       </div>
     </div>

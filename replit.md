@@ -29,6 +29,7 @@ Existing pickup-equipment catalog with cart, account, lead forms and a Three.js 
 - `.data/db.json` stores users, leads, orders and wishlist entries; it is excluded from Git and publishing.
 - Local-file storage is not production-durable; agree on persistence before publishing.
 - Catalog records in the imported repository are example data, not a live external catalog.
+- The Poer model is currently served from the original uploaded archive. App Storage provisioning was unavailable during integration; verify durable asset delivery before publishing. Do not delete the uploaded archive while this source is in use.
 
 ## Gotchas
 

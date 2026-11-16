@@ -14,3 +14,9 @@ The MBM configurator is an external example, not owned by the user.
 **Why:** The user confirmed “Нет, это только пример” when asked about ownership.
 
 **How to apply:** Recreate the relevant interface and behavior with original code and appropriately licensed models; do not treat the reference site's model files or source code as user-provided assets.
+
+Rebuilding the uploaded Poer's materials is an approved approach; a fully textured replacement is not a prerequisite for the configurator update.
+
+**Why:** The user approved proceeding after being told the uploaded model had no textures and needed separate paint, glass, rubber and metal materials.
+
+**How to apply:** Continue improving this licensed model rather than switching vehicles or delaying all work to find another asset. Explain remaining limits in accessory detail honestly.

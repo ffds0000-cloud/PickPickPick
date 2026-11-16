@@ -67,7 +67,7 @@ export const configuratorCategoryLabels: Record<
 
 /** Базовая комплектация пикапа, к которой собирается оснащение. */
 export const configuratorBaseName =
-  'ТАЙГА 2.0 — двойная кабина, турбо 2.4, полный привод';
+  'Great Wall Poer — двойная кабина';
 
 export const configuratorDefaultPaint = 'paint-graphite';
 export const configuratorDefaultWheel = 'wheel-stock';
@@ -87,7 +87,7 @@ export const configuratorOptions: ConfiguratorOption[] = [
   },
   {
     id: 'paint-black',
-    name: 'Чёрный мусор',
+    name: 'Чёрный металлик',
     category: 'paint',
     price: 24000,
     description:
@@ -154,7 +154,7 @@ export const configuratorOptions: ConfiguratorOption[] = [
   },
   {
     id: 'wheel-offroad',
-    name: 'Оффроид 18″',
+    name: 'Внедорожные 18″',
     category: 'diski',
     price: 104000,
     description:
