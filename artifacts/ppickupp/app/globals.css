@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './readable-text.css';
 
 @theme {
   --font-display: 'Unbounded', 'Impact', 'Haettenschweiler', 'Arial Narrow Bold', sans-serif;
@@ -240,8 +241,8 @@ body {
 }
 
 .hero-cta-actions > .btn {
-  inline-size: 13.5rem;
-  block-size: 3rem;
+  inline-size: 15rem;
+  min-block-size: 3rem;
   max-inline-size: 100%;
 }
 
@@ -280,8 +281,8 @@ body {
   border-radius: 10px;
   padding: 0.7rem 1.15rem;
   font-weight: 600;
-  font-size: 0.9375rem;
-  line-height: 1;
+  font-size: 1rem;
+  line-height: 1.4;
   letter-spacing: 0.015em;
   transition:
     transform 0.15s ease,
@@ -290,7 +291,8 @@ body {
     color 0.15s ease,
     box-shadow 0.15s ease;
   cursor: pointer;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
 }
 .btn:active {
   transform: translateY(1px);
@@ -342,12 +344,14 @@ body {
 
 .field {
   width: 100%;
+  min-width: 0;
   border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--bg-elevated);
   color: var(--fg);
   padding: 0.65rem 0.85rem;
-  font-size: 0.9375rem;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 .field:focus {
   outline: none;
@@ -366,7 +370,8 @@ body {
   border-radius: 999px;
   border: 1px solid var(--line);
   padding: 0.3rem 0.7rem;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
   color: var(--fg-muted);
   background: var(--bg-elevated);
   cursor: pointer;

@@ -60,7 +60,7 @@ export function Footer() {
       <div className="container-app grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-5">
         {/* brand */}
         <div className="lg:col-span-2">
-          <div className="flex items-center gap-2.5">
+          <div data-typography="brand" className="flex items-center gap-2.5">
             <span className="grid h-9 w-9 place-items-center chamfer-sm bg-accent text-accent-fg">
               <Icon.Car className="h-5 w-5" />
             </span>

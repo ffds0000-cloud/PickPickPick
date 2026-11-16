@@ -1,0 +1,58 @@
+/*
+ * Enlarge reading/UI text, not the shared Tailwind tokens: those tokens also
+ * size small headings. Excluding entire heading/brand subtrees preserves
+ * nested links and spans as well as the heading elements themselves.
+ * Keep the root size unchanged so rem-based layout dimensions do not grow.
+ */
+:is(.text-xs, .text-\[10px\], .text-\[11px\]):not(:where(
+  h1, h2, h3, h4, h5, h6,
+  h1 *, h2 *, h3 *, h4 *, h5 *, h6 *,
+  [data-typography='brand'], [data-typography='brand'] *
+)) {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+:is(.text-sm, .text-base):not(:where(
+  h1, h2, h3, h4, h5, h6,
+  h1 *, h2 *, h3 *, h4 *, h5 *, h6 *,
+  [data-typography='brand'], [data-typography='brand'] *
+)) {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Paragraphs and reading lists use 18px; captions remain secondary at 15–16px. */
+:is(p.text-sm, p.text-base, ul.text-sm, li.text-sm, .text-sm > p):not(:where(
+  .section-label, .font-display, .text-xs, .text-\[10px\], .text-\[11px\],
+  h1 *, h2 *, h3 *, h4 *, h5 *, h6 *,
+  [data-typography='brand'], [data-typography='brand'] *
+)) {
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+p.text-xs:not(:where(
+  .section-label, .font-display,
+  h1 *, h2 *, h3 *, h4 *, h5 *, h6 *,
+  [data-typography='brand'], [data-typography='brand'] *
+)) {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+/*
+ * Existing compact buttons/selects deliberately use important utilities.
+ * Stay in the same layer and add specificity to override only these UI sizes,
+ * rather than altering the utilities for headings elsewhere.
+ */
+@layer utilities {
+  body :is(.\!text-xs, .\!text-\[11px\]):not(:where(
+    h1, h2, h3, h4, h5, h6,
+    h1 *, h2 *, h3 *, h4 *, h5 *, h6 *,
+    [data-typography='brand'], [data-typography='brand'] *
+  )) {
+    font-size: 1rem !important;
+    line-height: 1.5 !important;
+  }
+}

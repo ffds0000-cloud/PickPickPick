@@ -152,7 +152,7 @@ export function ContactForm() {
           <label className="mb-1.5 block text-xs font-semibold">
             Способ связи
           </label>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid gap-2 min-[400px]:grid-cols-3">
             {(
               [
                 ['phone', 'Телефон'],

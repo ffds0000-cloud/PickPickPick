@@ -68,7 +68,7 @@ export function HomePage() {
                   { v: String(productStats.models), l: 'моделей авто' },
                   { v: '32', l: 'города' },
                 ].map((s) => (
-                  <div key={s.l} className="bg-ink-950/75 px-4 py-3.5 backdrop-blur-sm">
+                  <div key={s.l} className="bg-ink-950/75 px-3 py-3.5 backdrop-blur-sm sm:px-4">
                     <dt className="font-display text-2xl font-extrabold text-white">
                       {s.v}
                     </dt>

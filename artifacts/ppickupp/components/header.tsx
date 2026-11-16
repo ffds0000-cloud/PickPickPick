@@ -63,7 +63,7 @@ export function Header() {
 
       {/* --- main bar --- */}
       <div className={cn('container-app flex items-center gap-4', styles.mainBar)}>
-        <Link href="/" className={cn('group flex items-center gap-2.5', styles.brand)}>
+        <Link href="/" data-typography="brand" className={cn('group flex items-center gap-2.5', styles.brand)}>
           <span className={cn('relative grid place-items-center chamfer-sm', styles.brandMark)}>
             <Icon.Car className="h-5 w-5" />
           </span>
@@ -74,6 +74,15 @@ export function Header() {
             </span>
           </span>
         </Link>
+
+        <div className={styles.requestsNotice}>
+          <span className={styles.requestsLabel}>
+            ПРИЕМ ЗАЯВОК КРУГЛОСУТОЧНО
+          </span>
+          <a href="tel:+79778112450" className={styles.requestsPhone}>
+            +79778112450
+          </a>
+        </div>
 
         <nav aria-label="Основное меню" className={cn('hidden items-center lg:flex', styles.menu)}>
           <div
@@ -272,7 +281,7 @@ export function Header() {
         <div className={cn('border-t border-line lg:hidden', styles.mobileDrawer)}>
           <div className="container-app max-h-[70vh] overflow-y-auto py-4">
             <p className="section-label mb-2">Каталог</p>
-            <div className="grid grid-cols-2 gap-1">
+            <div className="grid gap-1 min-[420px]:grid-cols-2">
               {categories.map((c) => (
                 <Link
                   key={c.slug}

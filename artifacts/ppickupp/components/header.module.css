@@ -58,9 +58,54 @@
   color: var(--fg-muted);
 }
 
+.requestsNotice {
+  order: 2;
+  display: flex;
+  flex: 1 0 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.requestsLabel {
+  color: var(--fg-muted);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-wrap: balance;
+}
+
+.requestsPhone {
+  color: var(--accent-text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.requestsPhone:hover {
+  color: var(--fg);
+}
+
+@media (min-width: 1024px) {
+  .requestsNotice {
+    order: 0;
+    flex: 1 1 0;
+    padding-top: 0;
+    border-top: none;
+  }
+}
+
 .menu {
   order: 3;
   flex-basis: 100%;
+  flex-wrap: wrap;
   justify-content: center;
   margin-left: 0;
   gap: 6px;
@@ -74,9 +119,10 @@
   border: 1px solid transparent;
   color: var(--header-menu-ink);
   font-family: var(--font-display);
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.035em;
+  line-height: 1.5;
   text-transform: uppercase;
 }
 
@@ -103,7 +149,7 @@
 
 .mobileDrawer a {
   font-family: var(--font-display);
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.025em;
   line-height: 1.7;
@@ -149,16 +195,6 @@
 @media (min-width: 1440px) {
   .mainBar {
     min-height: 84px;
-    flex-wrap: nowrap;
-  }
-
-  .menu {
-    order: 0;
-    flex-basis: auto;
-    margin-left: auto;
-    gap: 0;
-    padding-top: 0;
-    border-top: none;
   }
 }
 

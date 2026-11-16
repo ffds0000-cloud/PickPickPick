@@ -34,7 +34,7 @@ export function ProductCard({ product }: { product: Product }) {
         </div>
 
         {product.badges.length > 0 && (
-          <div className="absolute top-3 left-3 flex flex-wrap gap-1">
+          <div className="absolute top-3 left-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1">
             {product.badges.map((b) => (
               <span
                 key={b}
@@ -46,7 +46,7 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
         )}
 
-        <div className="absolute top-3 right-3 flex items-center gap-1 rounded-md bg-elevated/90 px-1.5 py-1 text-[11px] font-semibold backdrop-blur">
+        <div className="absolute right-3 bottom-14 flex items-center gap-1 rounded-md bg-elevated/90 px-1.5 py-1 text-[11px] font-semibold backdrop-blur">
           <Icon.Star className="h-3 w-3 text-accent" />
           {product.rating}
           <span className="font-normal text-subtle">({product.reviews})</span>
@@ -95,7 +95,7 @@ export function ProductCard({ product }: { product: Product }) {
           </Link>
         </h3>
 
-        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted">
+        <p className="mt-2 text-xs leading-relaxed text-muted">
           {product.summary}
         </p>
 
@@ -116,7 +116,7 @@ export function ProductCard({ product }: { product: Product }) {
         </div>
 
         <div className="mt-auto pt-4">
-          <div className="flex items-end justify-between gap-2">
+          <div className="flex flex-wrap items-end justify-between gap-2">
             <div>
               {product.oldPrice && (
                 <p className="text-xs text-subtle line-through">

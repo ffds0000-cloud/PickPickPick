@@ -67,7 +67,7 @@ export function CartDrawer() {
                       <Link
                         href={`/product/${i.slug}`}
                         onClick={() => setOpen(false)}
-                        className="line-clamp-2 text-sm leading-snug font-medium text-app hover:text-accent"
+                        className="text-sm leading-snug font-medium text-app hover:text-accent"
                       >
                         {i.title}
                       </Link>

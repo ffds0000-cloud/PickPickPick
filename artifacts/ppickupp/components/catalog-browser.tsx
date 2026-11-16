@@ -77,7 +77,7 @@ export function CatalogBrowser({
           {plural(filtered.length, ['товар', 'товара', 'товаров'])}
         </p>
 
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <button
             onClick={() => setPanelOpen((v) => !v)}
             className="btn btn-outline lg:hidden"

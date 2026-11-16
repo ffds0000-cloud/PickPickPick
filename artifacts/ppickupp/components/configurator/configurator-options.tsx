@@ -76,7 +76,7 @@ function OptionRow({
       )}
 
       <span className="min-w-0 flex-1">
-        <span className="flex items-baseline justify-between gap-3">
+        <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <span className="text-sm leading-tight font-semibold text-app">
             {option.name}
           </span>
@@ -159,7 +159,7 @@ export function ConfiguratorOptions({
               {configuratorCategoryLabels[g.category]}
               {count > 0 && (
                 <span
-                  className={`grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] ${
+                  className={`grid min-h-6 min-w-6 place-items-center rounded-full px-1 text-[10px] ${
                     active
                       ? 'bg-accent-fg/25 text-accent-fg'
                       : 'bg-accent/20 text-accent'

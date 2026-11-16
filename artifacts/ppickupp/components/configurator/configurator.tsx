@@ -101,7 +101,7 @@ export function Configurator() {
       {/* min-w-0 обязателен: иначе grid-элемент не сжимается ниже
           содержимого, и на мобильном вся сцена уезжает за экран. */}
       <div className="min-w-0 overflow-hidden rounded-card border border-line bg-ink-950 shadow-card">
-        <div className="flex items-center justify-between gap-3 border-b border-line bg-elevated px-4 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-elevated px-4 py-2.5">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-accent" />
             <span className="font-display text-[11px] tracking-wider uppercase">
@@ -180,10 +180,10 @@ export function Configurator() {
                 selected.map((o) => (
                   <li
                     key={o.id}
-                    className="flex items-baseline justify-between gap-3 text-sm"
+                    className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm"
                   >
-                    <span className="truncate text-muted">{o.name}</span>
-                    <span className="font-semibold">
+                    <span className="min-w-0 break-words text-muted">{o.name}</span>
+                    <span className="shrink-0 font-semibold">
                       {o.price === 0 ? '—' : formatPrice(o.price)}
                     </span>
                   </li>
@@ -191,7 +191,7 @@ export function Configurator() {
               )}
             </ul>
 
-            <div className="mt-4 flex items-end justify-between gap-3 border-t border-line pt-3">
+            <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-line pt-3">
               <div>
                 <p className="text-xs text-muted">Стоимость оснащения</p>
                 <p className="mt-1 text-[11px] text-subtle">
