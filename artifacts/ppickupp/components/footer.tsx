@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Icon } from './icons';
+import { PickupKingMark } from './pickup-king-mark';
 import { categories } from '@/lib/catalog-meta';
 import { cityNames } from '@/lib/content';
 import pageBackground from './page-background.module.css';
@@ -61,11 +62,9 @@ export function Footer() {
         {/* brand */}
         <div className="lg:col-span-2">
           <div data-typography="brand" className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center chamfer-sm bg-accent text-accent-fg">
-              <Icon.Car className="h-5 w-5" />
-            </span>
+            <PickupKingMark />
             <span className="font-display text-lg leading-none font-extrabold">
-              ТАЙГА
+              Pickup King
             </span>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
@@ -135,7 +134,7 @@ export function Footer() {
 
       <div className="border-t border-line">
         <div className="container-app flex flex-col gap-3 py-5 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} ТАЙГА. Не является публичной офертой.</p>
+          <p>© {new Date().getFullYear()} Pickup King. Не является публичной офертой.</p>
           <div className="flex flex-wrap gap-4">
             <Link href="/privacy" className="hover:text-accent">
               Политика обработки данных

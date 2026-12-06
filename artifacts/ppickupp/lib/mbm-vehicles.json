@@ -1,0 +1,352 @@
+[
+  {
+    "brand": "УАЗ",
+    "model": "Пикап",
+    "label": "УАЗ Пикап"
+  },
+  {
+    "brand": "Ambertruck",
+    "model": "Work",
+    "label": "Ambertruck Work"
+  },
+  {
+    "brand": "Ambertruck",
+    "model": "Work NF",
+    "label": "Ambertruck Work NF"
+  },
+  {
+    "brand": "BAW",
+    "model": "212 P01 Pickup",
+    "label": "BAW 212 P01 Pickup"
+  },
+  {
+    "brand": "Changan",
+    "model": "Hunter Plus",
+    "label": "Changan Hunter Plus"
+  },
+  {
+    "brand": "Chevrolet",
+    "model": "Colorado",
+    "label": "Chevrolet Colorado"
+  },
+  {
+    "brand": "Chevrolet",
+    "model": "Silverado",
+    "label": "Chevrolet Silverado"
+  },
+  {
+    "brand": "Dodge",
+    "model": "Ram",
+    "label": "Dodge Ram"
+  },
+  {
+    "brand": "Dodge",
+    "model": "Ram 1500",
+    "label": "Dodge Ram 1500"
+  },
+  {
+    "brand": "Dodge",
+    "model": "RAM 1500/TRX/RHO",
+    "label": "Dodge RAM 1500/TRX/RHO"
+  },
+  {
+    "brand": "Dodge",
+    "model": "Ram Ram Box",
+    "label": "Dodge Ram Ram Box"
+  },
+  {
+    "brand": "Dodge",
+    "model": "RAM RAMBOX",
+    "label": "Dodge RAM RAMBOX"
+  },
+  {
+    "brand": "Dongfeng",
+    "model": "DF6",
+    "label": "Dongfeng DF6"
+  },
+  {
+    "brand": "Dongfeng",
+    "model": "Rich 7",
+    "label": "Dongfeng Rich 7"
+  },
+  {
+    "brand": "Dongfeng",
+    "model": "Z9",
+    "label": "Dongfeng Z9"
+  },
+  {
+    "brand": "Fiat",
+    "model": "Fullback",
+    "label": "Fiat Fullback"
+  },
+  {
+    "brand": "Ford",
+    "model": "F-150",
+    "label": "Ford F-150"
+  },
+  {
+    "brand": "Ford",
+    "model": "F-150 5.5 FT",
+    "label": "Ford F-150 5.5 FT"
+  },
+  {
+    "brand": "Ford",
+    "model": "F-150 6.5 FT",
+    "label": "Ford F-150 6.5 FT"
+  },
+  {
+    "brand": "Ford",
+    "model": "Ranger",
+    "label": "Ford Ranger"
+  },
+  {
+    "brand": "Ford",
+    "model": "Ranger T6",
+    "label": "Ford Ranger T6"
+  },
+  {
+    "brand": "Ford",
+    "model": "Ranger Wild Track",
+    "label": "Ford Ranger Wild Track"
+  },
+  {
+    "brand": "Ford",
+    "model": "Ranger Wildtrak",
+    "label": "Ford Ranger Wildtrak"
+  },
+  {
+    "brand": "Foton",
+    "model": "Tunland G7",
+    "label": "Foton Tunland G7"
+  },
+  {
+    "brand": "Foton",
+    "model": "Tunland G9",
+    "label": "Foton Tunland G9"
+  },
+  {
+    "brand": "Foton",
+    "model": "Tunland V7",
+    "label": "Foton Tunland V7"
+  },
+  {
+    "brand": "Foton",
+    "model": "Tunland V7/V9",
+    "label": "Foton Tunland V7/V9"
+  },
+  {
+    "brand": "Foton",
+    "model": "Tunland V9",
+    "label": "Foton Tunland V9"
+  },
+  {
+    "brand": "GMC",
+    "model": "Sierra",
+    "label": "GMC Sierra"
+  },
+  {
+    "brand": "Great Wall",
+    "model": "Poer",
+    "label": "Great Wall Poer"
+  },
+  {
+    "brand": "Great Wall",
+    "model": "Poer King Kong",
+    "label": "Great Wall Poer King Kong"
+  },
+  {
+    "brand": "Great Wall",
+    "model": "Wingle 5",
+    "label": "Great Wall Wingle 5"
+  },
+  {
+    "brand": "Great Wall",
+    "model": "Wingle 7",
+    "label": "Great Wall Wingle 7"
+  },
+  {
+    "brand": "Honda",
+    "model": "Ridgeline",
+    "label": "Honda Ridgeline"
+  },
+  {
+    "brand": "HuangHai",
+    "model": "N7",
+    "label": "HuangHai N7"
+  },
+  {
+    "brand": "Hyundai",
+    "model": "Santa Cruz",
+    "label": "Hyundai Santa Cruz"
+  },
+  {
+    "brand": "Isuzu",
+    "model": "D-Max",
+    "label": "Isuzu D-Max"
+  },
+  {
+    "brand": "JAC",
+    "model": "T6",
+    "label": "JAC T6"
+  },
+  {
+    "brand": "JAC",
+    "model": "T8",
+    "label": "JAC T8"
+  },
+  {
+    "brand": "JAC",
+    "model": "T8 Pro",
+    "label": "JAC T8 Pro"
+  },
+  {
+    "brand": "JAC",
+    "model": "T9",
+    "label": "JAC T9"
+  },
+  {
+    "brand": "Jeep",
+    "model": "Gladiator",
+    "label": "Jeep Gladiator"
+  },
+  {
+    "brand": "JMC",
+    "model": "Dadao",
+    "label": "JMC Dadao"
+  },
+  {
+    "brand": "JMC",
+    "model": "Vigus Work",
+    "label": "JMC Vigus Work"
+  },
+  {
+    "brand": "Kia",
+    "model": "Tasman",
+    "label": "Kia Tasman"
+  },
+  {
+    "brand": "Mazda",
+    "model": "BT-50",
+    "label": "Mazda BT-50"
+  },
+  {
+    "brand": "Mercedes-Benz",
+    "model": "X-Class",
+    "label": "Mercedes-Benz X-Class"
+  },
+  {
+    "brand": "Mitsubishi",
+    "model": "L200",
+    "label": "Mitsubishi L200"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Frontier",
+    "label": "Nissan Frontier"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Frontier Pro",
+    "label": "Nissan Frontier Pro"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Navara d23",
+    "label": "Nissan Navara d23"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Navara D23",
+    "label": "Nissan Navara D23"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Navara d40",
+    "label": "Nissan Navara d40"
+  },
+  {
+    "brand": "Nissan",
+    "model": "Navara D40",
+    "label": "Nissan Navara D40"
+  },
+  {
+    "brand": "Sollers",
+    "model": "ST6",
+    "label": "Sollers ST6"
+  },
+  {
+    "brand": "Sollers",
+    "model": "ST6/ST8",
+    "label": "Sollers ST6/ST8"
+  },
+  {
+    "brand": "Sollers",
+    "model": "ST8",
+    "label": "Sollers ST8"
+  },
+  {
+    "brand": "Sollers",
+    "model": "ST9",
+    "label": "Sollers ST9"
+  },
+  {
+    "brand": "SsangYong",
+    "model": "Actyon Sports",
+    "label": "SsangYong Actyon Sports"
+  },
+  {
+    "brand": "SsangYong",
+    "model": "Khan",
+    "label": "SsangYong Khan"
+  },
+  {
+    "brand": "SsangYong",
+    "model": "Musso",
+    "label": "SsangYong Musso"
+  },
+  {
+    "brand": "SsangYong",
+    "model": "Rexton Sports Khan",
+    "label": "SsangYong Rexton Sports Khan"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Hilux",
+    "label": "Toyota Hilux"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Land Cruiser 79",
+    "label": "Toyota Land Cruiser 79"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Tacoma",
+    "label": "Toyota Tacoma"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Tundra",
+    "label": "Toyota Tundra"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Tundra Crew Max 5.5 FT (1.7м)",
+    "label": "Toyota Tundra Crew Max 5.5 FT (1.7м)"
+  },
+  {
+    "brand": "Toyota",
+    "model": "Tundra Double Cab 6.5 FT (2м)",
+    "label": "Toyota Tundra Double Cab 6.5 FT (2м)"
+  },
+  {
+    "brand": "Volkswagen",
+    "model": "Amarok",
+    "label": "Volkswagen Amarok"
+  },
+  {
+    "brand": "ZX AUTO",
+    "model": "Terralord",
+    "label": "ZX AUTO Terralord"
+  }
+]

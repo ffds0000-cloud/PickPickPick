@@ -19,7 +19,10 @@ export type Product = {
   subcategory: string;
   brand: string;
   compatible: string[];
+  vehicleBrands?: string[];
+  universal?: boolean;
   price: number;
+  priceOnRequest?: boolean;
   oldPrice?: number;
   unit: string;
   rating: number;

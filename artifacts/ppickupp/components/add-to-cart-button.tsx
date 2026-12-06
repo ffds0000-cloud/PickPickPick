@@ -17,7 +17,7 @@ export function AddToCartButton({ product }: { product: Product }) {
           slug: product.slug,
           title: product.title,
           price: product.price,
-          image: '',
+          image: product.images[0] ?? '',
         });
         setAdded(true);
         setTimeout(() => setAdded(false), 1800);

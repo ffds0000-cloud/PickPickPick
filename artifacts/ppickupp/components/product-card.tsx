@@ -1,6 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
+import { usePhotoDrag } from './use-photo-drag';
+import { PhotoDots } from './photo-dots';
+import { ProductPhoto } from './product-photo';
 import type { Product } from '@/lib/types';
 import { Icon } from './icons';
 import { formatPrice } from '@/lib/utils';
@@ -11,11 +15,32 @@ export function ProductCard({ product }: { product: Product }) {
   const { add } = useCart();
   const { user, isWishlisted, toggleWishlist } = useAccount();
   const liked = isWishlisted(product.id);
+  const [selectedPhoto, setSelectedPhoto] = useState(0);
+  const photoCount = product.images.length;
+  const photo = product.images[selectedPhoto] ?? product.images[0];
+  const drag = usePhotoDrag(photoCount, (direction) => {
+    setSelectedPhoto((index) => (index + direction + photoCount) % photoCount);
+  });
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-elevated shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lift">
       {/* visual */}
-      <div className="relative aspect-[4/3] overflow-hidden border-b border-line bg-sunken blueprint">
+      <div className="relative aspect-[4/3] overflow-hidden border-b border-line bg-sunken">
+        {photo ? (
+          <Link
+            href={`/product/${product.slug}`}
+            tabIndex={-1}
+            draggable={false}
+            className={`absolute inset-0 z-[11] touch-pan-y select-none ${photoCount > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
+            {...drag}
+          >
+            <ProductPhoto
+              src={photo}
+              alt={product.title}
+              sizes="(min-width: 1280px) 25vw, (min-width: 640px) 45vw, 100vw"
+            />
+          </Link>
+        ) : (
         <div className="absolute inset-0 flex items-center justify-center">
           <svg
             viewBox="0 0 200 110"
@@ -32,6 +57,9 @@ export function ProductCard({ product }: { product: Product }) {
             <path d="M24 62h152v-9H24z" />
           </svg>
         </div>
+        )}
+
+        <PhotoDots count={product.images.length} selected={selectedPhoto} onSelect={setSelectedPhoto} />
 
         {product.badges.length > 0 && (
           <div className="absolute top-3 left-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1">
@@ -46,18 +74,18 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
         )}
 
-        <div className="absolute right-3 bottom-14 flex items-center gap-1 rounded-md bg-elevated/90 px-1.5 py-1 text-[11px] font-semibold backdrop-blur">
+        {product.reviews > 0 && <div className="absolute right-3 bottom-14 flex items-center gap-1 rounded-md bg-elevated/90 px-1.5 py-1 text-[11px] font-semibold backdrop-blur">
           <Icon.Star className="h-3 w-3 text-accent" />
           {product.rating}
           <span className="font-normal text-subtle">({product.reviews})</span>
-        </div>
+        </div>}
 
         {user && (
           <button
             onClick={() => toggleWishlist(product.id)}
             aria-label={liked ? 'Убрать из избранного' : 'В избранное'}
             title={liked ? 'Убрать из избранного' : 'В избранное'}
-            className={`absolute right-3 bottom-3 grid h-8 w-8 place-items-center rounded-md border transition-colors ${
+            className={`absolute right-3 bottom-3 z-20 grid h-8 w-8 place-items-center rounded-md border transition-colors ${
               liked
                 ? 'border-accent bg-accent text-accent-fg'
                 : 'border-line bg-elevated/90 text-muted backdrop-blur hover:border-accent hover:text-accent'
@@ -77,7 +105,7 @@ export function ProductCard({ product }: { product: Product }) {
           </button>
         )}
 
-        {product.stock <= 5 && (
+        {!product.vehicleBrands && product.stock > 0 && product.stock <= 5 && (
           <div className="absolute bottom-3 left-3 rounded-md bg-rust px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase">
             Осталось {product.stock}
           </div>
@@ -89,8 +117,8 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="text-[11px] font-semibold tracking-wider text-accent uppercase">
           {product.subcategory}
         </p>
-        <h3 className="mt-1.5 line-clamp-2 text-sm leading-snug font-semibold text-app">
-          <Link href={`/product/${product.slug}`} className="hover:text-accent">
+        <h3 className="mt-1.5 break-words text-sm leading-snug font-semibold text-app">
+          <Link href={`/product/${product.slug}`} className="after:absolute after:inset-0 after:z-10 after:content-[''] group-hover:text-accent focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-accent">
             {product.title}
           </Link>
         </h3>
@@ -98,22 +126,6 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="mt-2 text-xs leading-relaxed text-muted">
           {product.summary}
         </p>
-
-        <div className="mt-3 flex flex-wrap gap-1">
-          {product.compatible.slice(0, 3).map((c) => (
-            <span
-              key={c}
-              className="rounded border border-line px-1.5 py-0.5 text-[10px] text-muted"
-            >
-              {c}
-            </span>
-          ))}
-          {product.compatible.length > 3 && (
-            <span className="rounded border border-line px-1.5 py-0.5 text-[10px] text-subtle">
-              +{product.compatible.length - 3}
-            </span>
-          )}
-        </div>
 
         <div className="mt-auto pt-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
@@ -124,7 +136,7 @@ export function ProductCard({ product }: { product: Product }) {
                 </p>
               )}
               <p className="font-display text-lg leading-none font-extrabold">
-                {formatPrice(product.price)}
+                {product.priceOnRequest ? 'Цена по запросу' : formatPrice(product.price)}
               </p>
             </div>
             <span className="text-[11px] text-muted">
@@ -133,6 +145,9 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
 
           <div className="mt-3 flex gap-1.5">
+            {product.priceOnRequest ? (
+              <Link href="/contact" className="btn btn-accent relative z-20 flex-1 !py-2.5 !text-xs">Уточнить цену</Link>
+            ) : (
             <button
               onClick={() =>
                 add({
@@ -140,17 +155,18 @@ export function ProductCard({ product }: { product: Product }) {
                   slug: product.slug,
                   title: product.title,
                   price: product.price,
-                  image: '',
+                  image: product.images[0] ?? '',
                 })
               }
-              className="btn btn-accent flex-1 !py-2.5 !text-xs"
+              className="btn btn-accent relative z-20 flex-1 !py-2.5 !text-xs"
             >
               <Icon.Cart className="h-3.5 w-3.5" />
               В корзину
             </button>
+            )}
             <Link
               href={`/product/${product.slug}`}
-              className="btn btn-outline !px-3 !py-2.5"
+              className="btn btn-outline relative z-20 !px-3 !py-2.5"
               aria-label="Подробнее"
             >
               <Icon.Arrow className="h-4 w-4" />

@@ -5,6 +5,7 @@ import { CatalogBrowser } from '@/components/catalog-browser';
 import { VehicleFinder } from '@/components/vehicle-finder';
 import { Icon } from '@/components/icons';
 import { categories } from '@/lib/catalog-meta';
+import { catalogBrandName, catalogBrands, catalogVehicles } from '@/lib/products';
 
 export const metadata: Metadata = {
   title: 'Каталог оборудования',
@@ -12,7 +13,17 @@ export const metadata: Metadata = {
     'Роллеты, кунги, крышки кузова, дуги, диски и экспедиционное оборудование для пикапов. Подбор по марке и модели.',
 };
 
-export default function CatalogPage() {
+export default async function CatalogPage({ searchParams }: {
+  searchParams: Promise<{ brand?: string; vehicle?: string }>;
+}) {
+  const query = await searchParams;
+  const vehicleQuery = typeof query.vehicle === 'string' ? query.vehicle.replace(/^RAM /i, 'Dodge ') : undefined;
+  const legacyMatches = typeof vehicleQuery === 'string'
+    ? catalogVehicles.filter((entry) => entry.label.startsWith(vehicleQuery + ' '))
+    : [];
+  const vehicle = catalogVehicles.find((entry) => entry.label === vehicleQuery) ??
+    (legacyMatches.length === 1 ? legacyMatches[0] : undefined);
+  const brand = vehicle?.brand ?? catalogBrands.find((entry) => entry === query.brand || catalogBrandName(entry) === query.brand) ?? '';
   return (
     <>
       <PremiumHero scene="installation">
@@ -46,7 +57,7 @@ export default function CatalogPage() {
         </div>
       </PremiumHero>
 
-      <CatalogBrowser showCategoryFilter />
+      <CatalogBrowser key={brand + vehicle?.label} initialBrand={brand} initialVehicle={vehicle?.label} />
 
       <section className="container-app pb-14">
         <div className="mx-auto max-w-3xl">

@@ -864,7 +864,7 @@ export function ConfiguratorCanvas({
     <div className={styles.studio} data-dark={darkStudio || undefined} data-loaded={loaded || undefined}>
       <div ref={mountRef} className="h-full w-full" />
       <div className={styles.label}>
-        <span>ТАЙГА / 3D СТУДИЯ</span>
+        <span>Pickup King / 3D-студия</span>
         <strong>Great Wall Poer</strong>
         <small>Ваш автомобиль. Ваш характер.</small>
       </div>

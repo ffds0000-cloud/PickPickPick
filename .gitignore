@@ -55,4 +55,6 @@ Thumbs.db
 .local/
 /imported-ppickupp/
 **/.data/
+/artifacts/ppickupp/.env.local
+/artifacts/ppickupp/public/local-models/
 /generated-artifacts/

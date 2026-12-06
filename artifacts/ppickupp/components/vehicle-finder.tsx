@@ -2,9 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { vehicles, vehicleLookup } from '@/lib/catalog-meta';
-import { products } from '@/lib/products';
-import { recommend } from '@/lib/filters';
+import { catalogBrandName, catalogBrands, catalogVehicles, products } from '@/lib/products';
+import { applyFilters } from '@/lib/filters';
 import { ProductCard } from './product-card';
 import { Icon } from './icons';
 import { cn, plural } from '@/lib/utils';
@@ -16,17 +15,16 @@ export function VehicleFinder({ compact = false }: { compact?: boolean }) {
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
 
-  const brandList = useMemo(
-    () => Array.from(new Set(vehicles.map((v) => v.brand))).sort(),
-    [],
-  );
+  const brandList = catalogBrands;
   const models = useMemo(
-    () => vehicleLookup.filter((v) => v.brand === brand),
+    () => catalogVehicles.filter((v) => v.brand === brand),
     [brand],
   );
 
-  const { exact, byBrand } = useMemo(
-    () => (brand ? recommend(products, brand, model) : { exact: [], byBrand: [], others: [] }),
+  const modelName = models.find((entry) => entry.label === model)?.name;
+
+  const matches = useMemo(
+    () => brand ? applyFilters(products, { brand, vehicle: model || undefined }) : [],
     [brand, model],
   );
 
@@ -36,7 +34,7 @@ export function VehicleFinder({ compact = false }: { compact?: boolean }) {
     setModel('');
   };
 
-  const total = exact.length + byBrand.length;
+  const catalogHref = model ? `/catalog?vehicle=${encodeURIComponent(model)}` : `/catalog?brand=${encodeURIComponent(brand)}`;
 
   if (compact) {
     return (
@@ -54,7 +52,7 @@ export function VehicleFinder({ compact = false }: { compact?: boolean }) {
             <option value="">Марка</option>
             {brandList.map((b) => (
               <option key={b} value={b}>
-                {b}
+                {catalogBrandName(b)}
               </option>
             ))}
           </select>
@@ -67,19 +65,17 @@ export function VehicleFinder({ compact = false }: { compact?: boolean }) {
             <option value="">Модель</option>
             {models.map((m) => (
               <option key={m.label} value={m.label}>
-                {m.model}
+                {m.name}
               </option>
             ))}
           </select>
         </div>
         {brand && (
           <Link
-            href={`/catalog?vehicle=${encodeURIComponent(
-              model || `${brand} ${models[0]?.model ?? ''}`.trim(),
-            )}`}
+            href={catalogHref}
             className="btn btn-accent mt-3 w-full"
           >
-            Показать {total} совместимых
+            Показать товары ({matches.length})
           </Link>
         )}
       </div>
@@ -137,12 +133,13 @@ export function VehicleFinder({ compact = false }: { compact?: boolean }) {
                   key={b}
                   onClick={() => {
                     setBrand(b);
+                    setModel('');
                     setStep(2);
                   }}
                   className="chip"
                   data-active={brand === b}
                 >
-                  {b}
+                  {catalogBrandName(b)}
                 </button>
               ))}
             </div>
@@ -152,20 +149,19 @@ export function VehicleFinder({ compact = false }: { compact?: boolean }) {
         {step === 2 && (
           <>
             <h3 className="font-display text-lg font-extrabold">
-              Модель {brand}
+              Модель {catalogBrandName(brand)}
             </h3>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               {models.map((m) => (
                 <button
                   key={m.label}
                   onClick={() => {
-                    setModel(m.model);
+                    setModel(m.label);
                     setStep(3);
                   }}
                   className="flex items-center justify-between rounded-lg border border-line px-3.5 py-3 text-left transition-colors hover:border-accent"
                 >
-                  <span className="text-sm font-medium text-app">{m.model}</span>
-                  <span className="text-xs text-subtle">{m.years}</span>
+                  <span className="text-sm font-medium text-app">{m.name}</span>
                 </button>
               ))}
             </div>
@@ -183,12 +179,10 @@ export function VehicleFinder({ compact = false }: { compact?: boolean }) {
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h3 className="font-display text-lg font-extrabold">
-                  {brand} {model}
+                  {modelName}
                 </h3>
                 <p className="mt-1 text-sm text-muted">
-                  {exact.length > 0
-                    ? `Точное совпадение: ${exact.length} ${plural(exact.length, ['позиция', 'позиции', 'позиций'])}`
-                    : 'Точных позиций нет — показываем совместимые по марке.'}
+                  Найдено {matches.length} {plural(matches.length, ['товар', 'товара', 'товаров'])}
                 </p>
               </div>
               <button onClick={reset} className="btn btn-outline !text-xs">
@@ -196,31 +190,22 @@ export function VehicleFinder({ compact = false }: { compact?: boolean }) {
               </button>
             </div>
 
-            {exact.length > 0 && (
+            {matches.length > 0 && (
               <>
-                <p className="section-label mt-5 mb-2">Подходит напрямую</p>
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {exact.map((p) => (
+                <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {matches.slice(0, 6).map((p) => (
                     <ProductCard key={p.id} product={p} />
                   ))}
                 </div>
+                {matches.length > 6 && (
+                  <Link href={catalogHref} className="btn btn-outline mt-4">
+                    Все товары для {modelName}
+                  </Link>
+                )}
               </>
             )}
 
-            {byBrand.length > 0 && (
-              <>
-                <p className="section-label mt-6 mb-2">
-                  Совместимо по платформе {brand}
-                </p>
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {byBrand.map((p) => (
-                    <ProductCard key={p.id} product={p} />
-                  ))}
-                </div>
-              </>
-            )}
-
-            {exact.length === 0 && byBrand.length === 0 && (
+            {matches.length === 0 && (
               <div className="mt-6 rounded-card border border-dashed border-line-strong py-14 text-center">
                 <p className="text-sm text-muted">
                   По этой модели пока нет оборудования в каталоге. Оставьте

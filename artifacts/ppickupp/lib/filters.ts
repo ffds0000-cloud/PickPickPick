@@ -12,13 +12,19 @@ export type Filters = {
   sort?: SortKey;
 };
 
-export const priceBounds = { min: 0, max: 300000 };
+export function matchesVehicleBrand(product: Product, brand: string) {
+  if (product.universal) return true;
+  return product.vehicleBrands
+    ? product.vehicleBrands.includes(brand)
+    : product.compatible.some((vehicle) => vehicle.startsWith(`${brand} `));
+}
 
 export function applyFilters(products: Product[], f: Filters): Product[] {
   let out = products.filter((p) => {
     if (f.category && p.category !== f.category) return false;
-    if (f.brand && !p.compatible.some((c) => c.startsWith(f.brand!))) return false;
-    if (f.vehicle && !p.compatible.includes(f.vehicle!)) return false;
+    if (f.brand && !matchesVehicleBrand(p, f.brand)) return false;
+    if (f.vehicle && !p.universal && !p.compatible.includes(f.vehicle)) return false;
+    if (p.priceOnRequest && (f.minPrice != null || f.maxPrice != null)) return false;
     if (f.minPrice != null && p.price < f.minPrice) return false;
     if (f.maxPrice != null && p.price > f.maxPrice) return false;
     if (f.inStock && p.stock <= 0) return false;
@@ -27,10 +33,10 @@ export function applyFilters(products: Product[], f: Filters): Product[] {
 
   switch (f.sort) {
     case 'price-asc':
-      out = out.slice().sort((a, b) => a.price - b.price);
+      out = out.sort((a, b) => Number(!!a.priceOnRequest) - Number(!!b.priceOnRequest) || a.price - b.price);
       break;
     case 'price-desc':
-      out = out.slice().sort((a, b) => b.price - a.price);
+      out = out.sort((a, b) => Number(!!a.priceOnRequest) - Number(!!b.priceOnRequest) || b.price - a.price);
       break;
     case 'rating':
       out = out.slice().sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
@@ -40,23 +46,6 @@ export function applyFilters(products: Product[], f: Filters): Product[] {
   }
 
   return out;
-}
-
-/** Подбор оборудования под конкретный автомобиль: сначала точное совпадение
- *  по модели, затем — по бренду (совместимость между платформами). */
-export function recommend(
-  products: Product[],
-  brand: string,
-  model: string,
-): { exact: Product[]; byBrand: Product[]; others: Product[] } {
-  const exact = products.filter((p) => p.compatible.includes(`${brand} ${model}`));
-  const byBrand = products.filter(
-    (p) =>
-      !exact.includes(p) &&
-      p.compatible.some((c) => c.startsWith(`${brand} `)),
-  );
-  const others = products.filter((p) => !exact.includes(p) && !byBrand.includes(p));
-  return { exact, byBrand, others };
 }
 
 export function countActiveFilters(f: Filters): number {

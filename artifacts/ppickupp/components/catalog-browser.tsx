@@ -1,9 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { products } from '@/lib/products';
-import { brands, vehicleLookup } from '@/lib/catalog-meta';
-import { applyFilters, priceBounds, countActiveFilters } from '@/lib/filters';
+import { useEffect, useMemo, useState } from 'react';
+import { catalogBrandName, catalogBrands, catalogPriceMax, catalogVehicles, getCatalogCategoryProducts, products } from '@/lib/products';
+import { applyFilters, countActiveFilters, matchesVehicleBrand } from '@/lib/filters';
 import type { SortKey } from '@/lib/filters';
 import { ProductCard } from './product-card';
 import { Icon } from './icons';
@@ -13,48 +12,52 @@ const sortOptions: Array<{ value: SortKey; label: string }> = [
   { value: 'default', label: 'По умолчанию' },
   { value: 'price-asc', label: 'Сначала дешевле' },
   { value: 'price-desc', label: 'Сначала дороже' },
-  { value: 'rating', label: 'По рейтингу' },
 ];
 
 export function CatalogBrowser({
   lockedCategory,
-  showCategoryFilter = false,
+  initialBrand = '',
+  initialVehicle = '',
 }: {
   lockedCategory?: string;
-  showCategoryFilter?: boolean;
+  initialBrand?: string;
+  initialVehicle?: string;
 }) {
-  const [brand, setBrand] = useState('');
-  const [vehicle, setVehicle] = useState('');
-  const [maxPrice, setMaxPrice] = useState(priceBounds.max);
+  const [brand, setBrand] = useState(initialBrand);
+  const [vehicle, setVehicle] = useState(initialVehicle);
+  const [maxPrice, setMaxPrice] = useState(catalogPriceMax);
   const [minPrice, setMinPrice] = useState(0);
   const [inStock, setInStock] = useState(false);
   const [sort, setSort] = useState<SortKey>('default');
   const [panelOpen, setPanelOpen] = useState(false);
 
-  const modelsForBrand = useMemo(() => {
-    if (!brand) return [];
-    return vehicleLookup.filter((v) => v.brand === brand);
-  }, [brand]);
+  const [visible, setVisible] = useState(24);
+  const categoryProducts = useMemo(() => lockedCategory
+    ? getCatalogCategoryProducts(lockedCategory)
+    : products, [lockedCategory]);
+  const brands = catalogBrands.filter((make) => categoryProducts.some((p) => matchesVehicleBrand(p, make)));
+  const modelsForBrand = catalogVehicles.filter((vehicle) => vehicle.brand === brand);
 
   const filtered = useMemo(
     () =>
-      applyFilters(products, {
-        category: lockedCategory,
+      applyFilters(categoryProducts, {
         brand: brand || undefined,
         vehicle: vehicle || undefined,
         minPrice: minPrice || undefined,
-        maxPrice: maxPrice >= priceBounds.max ? undefined : maxPrice,
+        maxPrice: maxPrice >= catalogPriceMax ? undefined : maxPrice,
         inStock: inStock || undefined,
         sort,
       }),
-    [lockedCategory, brand, vehicle, minPrice, maxPrice, inStock, sort],
+    [categoryProducts, brand, vehicle, minPrice, maxPrice, inStock, sort],
   );
+
+  useEffect(() => setVisible(24), [filtered]);
 
   const active = countActiveFilters({
     brand: brand || undefined,
     vehicle: vehicle || undefined,
     minPrice: minPrice || undefined,
-    maxPrice: maxPrice >= priceBounds.max ? undefined : maxPrice,
+    maxPrice: maxPrice >= catalogPriceMax ? undefined : maxPrice,
     inStock: inStock || undefined,
   });
 
@@ -62,7 +65,7 @@ export function CatalogBrowser({
     setBrand('');
     setVehicle('');
     setMinPrice(0);
-    setMaxPrice(priceBounds.max);
+    setMaxPrice(catalogPriceMax);
     setInStock(false);
   };
 
@@ -142,10 +145,10 @@ export function CatalogBrowser({
                 }}
                 className="field"
               >
-                <option value="">Все марки</option>
+                <option value="">Выберите марку</option>
                 {brands.map((b) => (
                   <option key={b} value={b}>
-                    {b}
+                    {catalogBrandName(b)}
                   </option>
                 ))}
               </select>
@@ -163,11 +166,11 @@ export function CatalogBrowser({
                 className="field disabled:opacity-50"
               >
                 <option value="">
-                  {brand ? 'Сначала марка' : 'Сначала марка'}
+                  {brand ? 'Выберите модель' : 'Сначала марку'}
                 </option>
                 {modelsForBrand.map((m) => (
                   <option key={m.label} value={m.label}>
-                    {m.model}
+                    {m.name}
                   </option>
                 ))}
               </select>
@@ -183,7 +186,7 @@ export function CatalogBrowser({
                   type="number"
                   value={minPrice || ''}
                   min={0}
-                  max={priceBounds.max}
+                  max={catalogPriceMax}
                   placeholder="от"
                   onChange={(e) =>
                     setMinPrice(Math.max(0, Number(e.target.value) || 0))
@@ -193,13 +196,13 @@ export function CatalogBrowser({
                 <span className="text-subtle">—</span>
                 <input
                   type="number"
-                  value={maxPrice >= priceBounds.max ? '' : maxPrice}
+                  value={maxPrice >= catalogPriceMax ? '' : maxPrice}
                   min={0}
-                  max={priceBounds.max}
+                  max={catalogPriceMax}
                   placeholder="до"
                   onChange={(e) =>
                     setMaxPrice(
-                      Math.min(priceBounds.max, Number(e.target.value) || 0),
+                      Math.min(catalogPriceMax, Number(e.target.value) || 0),
                     )
                   }
                   className="field !px-2.5"
@@ -208,7 +211,7 @@ export function CatalogBrowser({
               <input
                 type="range"
                 min={0}
-                max={priceBounds.max}
+                max={catalogPriceMax}
                 step={5000}
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
@@ -228,16 +231,6 @@ export function CatalogBrowser({
               <span className="text-sm text-app">Только в наличии</span>
             </label>
 
-            {showCategoryFilter && (
-              <div>
-                <p className="mb-1.5 text-xs font-semibold text-app">Категории</p>
-                <div className="flex flex-wrap gap-1.5">
-                  <span className="chip" data-active="true">
-                    Все
-                  </span>
-                </div>
-              </div>
-            )}
           </div>
         </aside>
 
@@ -255,11 +248,18 @@ export function CatalogBrowser({
               </button>
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {filtered.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
+            <>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {filtered.slice(0, visible).map((p) => (
+                  <ProductCard key={p.id} product={p} />
+                ))}
+              </div>
+              {visible < filtered.length && (
+                <button className="btn btn-outline mx-auto mt-6 flex" onClick={() => setVisible((n) => n + 24)}>
+                  Показать ещё
+                </button>
+              )}
+            </>
           )}
         </div>
       </div>

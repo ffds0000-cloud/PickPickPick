@@ -25,9 +25,10 @@ const unbounded = Unbounded({
 
 export const metadata: Metadata = {
   title: {
-    default: 'ТАЙГА — оснащение пикапов и внедорожников',
-    template: '%s · ТАЙГА',
+    default: 'Pickup King — оснащение пикапов и внедорожников',
+    template: '%s · Pickup King',
   },
+  icons: { icon: '/favicon.svg' },
   description:
     'Роллеты, кунги, крышки кузова, дуги и экспедиционное оборудование для пикапов. Подбор по автомобилю, доставка и установка в 32 городах.',
   keywords: [

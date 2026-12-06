@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAccount } from './account-provider';
 import { useCart } from './cart-provider';
 import { Icon } from './icons';
-import { products } from '@/lib/products';
+import { productsById } from '@/lib/products';
 import { formatPrice } from '@/lib/utils';
 import type { Lead, Order } from '@/lib/db';
 
@@ -52,7 +52,7 @@ export function AccountDashboard({
     if (t === 'orders' || t === 'wishlist' || t === 'leads') setTab(t);
   }, [searchParams]);
 
-  const wished = products.filter((p) => wishlist.includes(p.id));
+  const wished = wishlist.flatMap((id) => productsById[id] ? [productsById[id]] : []);
 
   const tabs: Array<{ id: Tab; label: string; count?: number }> = [
     { id: 'leads', label: 'Мои заявки', count: leads.length },

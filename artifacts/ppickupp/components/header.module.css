@@ -42,16 +42,10 @@
   flex-shrink: 0;
 }
 
-.brandMark {
-  width: 42px;
-  height: 42px;
-  background: #3b2835;
-  color: #e7c3d9;
-}
-
 .brandWord {
-  font-size: 1.5rem;
-  letter-spacing: 0.055em;
+  font-size: 1.25rem;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
 }
 
 .brandCaption {
@@ -179,11 +173,6 @@
   background: #171218;
 }
 
-:global([data-theme='dark']) .brandMark {
-  background: #efd5e5;
-  color: #543446;
-}
-
 :global([data-theme='dark']) .menu {
   border-top-color: #503b49;
 }
@@ -204,6 +193,6 @@
   }
 
   .brandWord {
-    font-size: 1.25rem;
+    font-size: 1rem;
   }
 }

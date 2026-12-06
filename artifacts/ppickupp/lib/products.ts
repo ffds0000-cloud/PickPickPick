@@ -1,5 +1,11 @@
 import type { Product } from './types';
 import { slugify } from './slug';
+import importedProducts from './mbm-products.json';
+import vehicleFilter from './mbm-vehicle-filter.json';
+import catalogOrder from './mbm-catalog-order.json';
+import coverOverrides from './mbm-cover-overrides.json';
+
+export const productWarranty = '1 год';
 
 type Seed = {
   title: string;
@@ -410,7 +416,7 @@ const seeds: Seed[] = [
 
 const priceNoise = [0, 1500, -2000, 3000, -1000];
 
-export const products: Product[] = seeds.map((seed, i) => {
+const legacyProducts: Product[] = seeds.map((seed, i) => {
   const slug = slugify(seed.title);
 
   const noise = priceNoise[i % priceNoise.length];
@@ -431,13 +437,111 @@ export const products: Product[] = seeds.map((seed, i) => {
     stock: seed.stock ?? 10,
     badges: seed.badges ?? [],
     summary: seed.summary,
-    specs: seed.specs,
+    specs: { ...seed.specs, Гарантия: productWarranty },
     images: [],
   };
 });
 
+function useReviewedCover(images: string[]) {
+  const covers: Record<string, { galleryPhoto?: string; retouchedPhoto?: string }> = coverOverrides;
+  const [cover, ...rest] = images;
+  const override = covers[cover];
+  if (override?.retouchedPhoto) return [override.retouchedPhoto, ...rest];
+  if (!override?.galleryPhoto || !rest.includes(override.galleryPhoto)) return images;
+
+  return [override.galleryPhoto, cover, ...rest.filter((image) => image !== override.galleryPhoto)];
+}
+
+const productCategoryLabels: Record<string, string> = {
+  "Бамперы силовые": "Бампер силовой",
+  "Пороги": "Порог",
+  "Дуги безопасности": "Дуга безопасности",
+  "Выкатные платформы": "Выкатная платформа",
+  "Кунги": "Кунг",
+  "Роллеты механические": "Роллета механическая",
+  "Решётки радиатора": "Решётка радиатора",
+  "Кейс боксы": "Кейс-бокс",
+  "Вкладыши в кузов": "Вкладыш в кузов",
+  "Роллеты электрические": "Роллета электрическая",
+  "Колесные диски": "Колёсный диск",
+  "Капоты": "Капот",
+  "Поворотные боксы": "Поворотный бокс",
+  "Крышки кузова секционные": "Крышка кузова секционная",
+  "Комплекты подвески": "Комплект подвески",
+  "Лебедки": "Лебёдка",
+  "Фаркопы": "Фаркоп",
+  "Панели молле": "Панель MOLLE",
+  "Рейлинги на крышу": "Рейлинг на крышу"
+};
+
+const vehicleAssociations: Record<string, {
+  brands: string[];
+  models: string[];
+  universal: boolean;
+}> = vehicleFilter.products;
+
+const catalogProducts: Product[] = importedProducts.map((item) => {
+  const availability = vehicleAssociations[item.id];
+  return {
+    ...item,
+    subcategory: productCategoryLabels[item.subcategory] ?? item.subcategory,
+    vehicleBrands: availability?.brands ?? item.vehicleBrands,
+    compatible: availability?.models ?? item.compatible,
+    universal: availability?.universal ?? false,
+    images: useReviewedCover(item.images),
+    specs: { Гарантия: productWarranty },
+  };
+});
+
+function orderCatalog(ids: string[]) {
+  const ranks = new Map(ids.map((id, index) => [id, index]));
+  return [...catalogProducts].sort((a, b) =>
+    (ranks.get(a.id) ?? ids.length) - (ranks.get(b.id) ?? ids.length),
+  );
+}
+
+export const products = orderCatalog(catalogOrder.catalog);
+
+const categoryProducts = new Map<string, Product[]>();
+for (const product of orderCatalog(catalogOrder.category)) {
+  const category = categoryProducts.get(product.category);
+  if (category) category.push(product);
+  else categoryProducts.set(product.category, [product]);
+}
+
+export function getCatalogCategoryProducts(category: string) {
+  return categoryProducts.get(category) ?? [];
+}
+
+const vehicleBrandNames: Record<string, string> = { Dodge: 'RAM', Ford: 'FORD' };
+const vehicleModelNames: Record<string, string> = {
+  'L200 2007-2013': 'L200 IV · 2007–2013',
+  'L200 2014': 'L200 IV · 2014',
+  'L200 2015-2023': 'L200 V · 2015–2023',
+  'L200 2024+': 'L200 VI · 2024+',
+};
+
+export function catalogBrandName(brand: string) {
+  return vehicleBrandNames[brand] ?? brand;
+}
+
+export const catalogVehicles = vehicleFilter.vehicles.map((entry) => ({
+  ...entry,
+  name: entry.brand === 'Mitsubishi' ? vehicleModelNames[entry.model] ?? entry.model : entry.model,
+}));
+export const catalogBrands = [...vehicleFilter.brands].sort((a, b) => {
+  const aName = catalogBrandName(a);
+  const bName = catalogBrandName(b);
+  return Number(!/^[A-Z]/i.test(aName)) - Number(!/^[A-Z]/i.test(bName)) ||
+    aName.localeCompare(bName, 'ru', { sensitivity: 'base', numeric: true });
+});
+export const catalogPriceMax = Math.ceil(Math.max(...products.map((p) => p.price)) / 5000) * 5000;
+export const productsById = Object.fromEntries(
+  [...legacyProducts, ...products].map((p) => [p.id, p]),
+) as Record<string, Product>;
+
 export const productMap = Object.fromEntries(
-  products.map((p) => [p.slug, p]),
+  [...legacyProducts, ...products].map((p) => [p.slug, p]),
 ) as Record<string, Product>;
 
 export const productStats = {

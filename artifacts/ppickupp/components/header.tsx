@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Icon } from './icons';
+import { PickupKingMark } from './pickup-king-mark';
 import { useTheme } from './theme-provider';
 import { useCart } from './cart-provider';
 import { useAccount } from './account-provider';
@@ -45,7 +46,7 @@ export function Header() {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Icon.Shield className="h-3.5 w-3.5" />
-              Гарантия до 3 лет
+              Гарантия на товары 1 год
             </span>
           </div>
           <div className="flex items-center gap-4">
@@ -64,11 +65,9 @@ export function Header() {
       {/* --- main bar --- */}
       <div className={cn('container-app flex items-center gap-4', styles.mainBar)}>
         <Link href="/" data-typography="brand" className={cn('group flex items-center gap-2.5', styles.brand)}>
-          <span className={cn('relative grid place-items-center chamfer-sm', styles.brandMark)}>
-            <Icon.Car className="h-5 w-5" />
-          </span>
+          <PickupKingMark />
           <span className="flex flex-col font-display leading-none">
-            <span className={cn('font-extrabold', styles.brandWord)}>ТАЙГА</span>
+            <span className={cn('font-extrabold', styles.brandWord)}>Pickup King</span>
             <span className={cn('mt-1 font-sans text-[10px] font-semibold tracking-[0.1em] whitespace-nowrap', styles.brandCaption)}>
               ВНЕДОРОЖНОЕ ОСНАЩЕНИЕ
             </span>
