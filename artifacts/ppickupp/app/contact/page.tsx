@@ -1,5 +1,6 @@
 import { BusinessMessengerLinks } from '@/components/business-messenger-links';
 import { businessEmail, businessPhones } from '@/lib/business-contacts';
+import { moscowOffice } from '@/lib/content';
 import { pageMetadata } from '@/lib/seo';
 import { PremiumHero } from '@/components/premium-hero';
 import { ContactForm } from '@/components/contact-form';
@@ -50,20 +51,13 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           </div>
 
           <div className="rounded-card border border-line bg-elevated p-5">
-            <p className="section-label">Офисы</p>
-            <div className="mt-3 space-y-3">
-              {[
-                ['Москва', 'Битца, ул. Нагорная, 11А, бокс 16'],
-                ['Воронеж', 'ул. Витрука, 13А, офис 315'],
-              ].map(([city, addr]) => (
-                <div key={city} className="flex items-start gap-3">
-                  <Icon.Pin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-                  <div>
-                    <p className="text-sm font-semibold">{city}</p>
-                    <p className="text-xs text-muted">{addr}</p>
-                  </div>
-                </div>
-              ))}
+            <p className="section-label">Офис</p>
+            <div className="mt-3 flex items-start gap-3">
+              <Icon.Pin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+              <div>
+                <p className="text-sm font-semibold">{moscowOffice.name}</p>
+                <p className="text-xs text-muted">{moscowOffice.address}</p>
+              </div>
             </div>
           </div>
 

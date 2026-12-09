@@ -67,9 +67,14 @@ export const services: Service[] = [
   },
 ];
 
+export const moscowOffice: City = {
+  name: 'Москва',
+  type: 'office',
+  address: 'Митинская улица, дом 28, подъезд 3',
+};
+
 export const cities: City[] = [
-  { name: 'Москва', type: 'office', address: 'Битца, ул. Нагорная, 11А, бокс 16' },
-  { name: 'Воронеж', type: 'office', address: 'ул. Витрука, 13А, офис 315' },
+  moscowOffice,
   { name: 'Новосибирск', type: 'service', address: 'ул. Станционная, 60/1' },
   { name: 'Екатеринбург', type: 'service', address: 'ул. Богдана Хмельницкого, 7' },
   { name: 'Казань', type: 'service', address: 'ул. Тэцевская, 11' },
