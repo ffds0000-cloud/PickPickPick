@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { catalogPagePath, catalogPageSize } from '@/lib/catalog-meta';
 import { catalogBrandName, catalogBrands, catalogPriceMax, catalogVehicles, getCatalogCategoryProducts, products } from '@/lib/products';
 import { applyFilters, countActiveFilters } from '@/lib/filters';
 import type { SortKey } from '@/lib/filters';
@@ -17,11 +19,13 @@ const sortOptions: Array<{ value: SortKey; label: string }> = [
 export function CatalogBrowser({
   lockedCategory,
   requestedSubcategory,
+  page = 1,
   initialBrand = '',
   initialVehicle = '',
 }: {
   lockedCategory?: string;
   requestedSubcategory?: string;
+  page?: number;
   initialBrand?: string;
   initialVehicle?: string;
 }) {
@@ -33,7 +37,7 @@ export function CatalogBrowser({
   const [sort, setSort] = useState<SortKey>('default');
   const [panelOpen, setPanelOpen] = useState(false);
 
-  const [visible, setVisible] = useState(24);
+  const [visible, setVisible] = useState(catalogPageSize);
   const categoryProducts = useMemo(() => lockedCategory
     ? getCatalogCategoryProducts(lockedCategory)
     : products, [lockedCategory]);
@@ -53,7 +57,7 @@ export function CatalogBrowser({
     [categoryProducts, subcategory, brand, vehicle, minPrice, maxPrice, inStock, sort],
   );
 
-  useEffect(() => setVisible(24), [filtered]);
+  useEffect(() => setVisible(catalogPageSize), [filtered]);
 
   const active = countActiveFilters({
     brand: brand || undefined,
@@ -62,6 +66,12 @@ export function CatalogBrowser({
     maxPrice: maxPrice >= catalogPriceMax ? undefined : maxPrice,
     inStock: inStock || undefined,
   });
+
+  const canPaginate = !subcategory && active === 0;
+  const currentPage = canPaginate ? page : 1;
+  const offset = (currentPage - 1) * catalogPageSize;
+  const pageCount = Math.ceil(filtered.length / catalogPageSize);
+  const paginationPath = lockedCategory ? '/catalog/' + lockedCategory : '/catalog';
 
   const reset = () => {
     setBrand('');
@@ -253,14 +263,29 @@ export function CatalogBrowser({
           ) : (
             <>
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {filtered.slice(0, visible).map((p) => (
+                {filtered.slice(offset, offset + visible).map((p) => (
                   <ProductCard key={p.id} product={p} vehicle={vehicle} />
                 ))}
               </div>
-              {visible < filtered.length && (
-                <button className="btn btn-outline mx-auto mt-6 flex" onClick={() => setVisible((n) => n + 24)}>
+              {offset + visible < filtered.length && (
+                <button className="btn btn-outline mx-auto mt-6 flex" onClick={() => setVisible((n) => n + catalogPageSize)}>
                   Показать ещё
                 </button>
+              )}
+              {canPaginate && pageCount > 1 && (
+                <nav aria-label="Страницы каталога" className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  {currentPage > 1 && (
+                    <Link href={catalogPagePath(paginationPath, currentPage - 1)} className="btn btn-outline" rel="prev">
+                      Назад
+                    </Link>
+                  )}
+                  <span className="text-sm text-muted">Страница {currentPage} из {pageCount}</span>
+                  {currentPage < pageCount && (
+                    <Link href={catalogPagePath(paginationPath, currentPage + 1)} className="btn btn-outline" rel="next">
+                      Следующая страница
+                    </Link>
+                  )}
+                </nav>
               )}
             </>
           )}

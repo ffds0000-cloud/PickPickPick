@@ -1,5 +1,6 @@
 {
   "brands": [
+    "BYD",
     "Great Wall",
     "JAC",
     "Changan",
@@ -31,6 +32,11 @@
     "Kia"
   ],
   "vehicles": [
+    {
+      "brand": "BYD",
+      "model": "Shark 6",
+      "label": "BYD Shark 6"
+    },
     {
       "brand": "Great Wall",
       "model": "Poer 2019-2024",

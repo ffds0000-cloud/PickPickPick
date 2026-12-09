@@ -1,3 +1,4 @@
+import { BusinessMessengerLinks } from './business-messenger-links';
 import { BusinessPhoneLinks } from './business-phone-links';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -23,68 +24,73 @@ export function HomePage() {
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-ink-950" />
 
         <div className="container-app relative pt-14 pb-10 lg:pt-20">
-          <div className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
-            {/* copy */}
-            <div className="relative z-10">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-ink-950/60 px-3 py-1.5 text-xs text-ink-100 backdrop-blur-sm">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                Большой ассортимент · Товары на складе
-              </div>
-
-              <h1
-                id="hero-title"
-                className="font-display mt-5 text-[1.85rem] leading-[1.05] font-extrabold text-white min-[400px]:text-4xl sm:text-5xl lg:text-6xl"
-              >
-                Тюнинг и оснащение
-                <br />
-                <span className="text-accent">пикапов</span>
-              </h1>
-
-              <p className="mt-3 max-w-xl text-base leading-relaxed text-ink-200 lg:mt-5">
-                Роллеты, кунги, крышки кузова и дуги. Подберём оборудование под ваш пикап, доставим и установим.
-              </p>
-
-              <div className="hero-cta-actions mt-5 flex flex-wrap gap-2 lg:mt-7 lg:gap-4">
-                <Link href="/catalog" className="btn btn-accent !px-6 !py-3">
-                  Открыть каталог
-                  <Icon.Arrow className="h-4 w-4" />
-                </Link>
-                <a
-                  href="#finder"
-                  className="btn btn-outline !border-white/35 !px-6 !py-3 !text-white hover:!border-accent hover:!text-accent"
-                >
-                  Подобрать по авто
-                </a>
-              </div>
-
-              <div className="mt-5 grid max-w-2xl gap-3 min-[480px]:grid-cols-[3fr_2.2fr] lg:mt-10">
-                <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-card border border-white/15 bg-white/15">
-                  {[
-                    { v: `${productStats.categories}+`, l: 'категорий' },
-                    { v: String(productStats.models), l: 'моделей авто' },
-                    { v: '32', l: 'города' },
-                  ].map((s) => (
-                    <div key={s.l} className="bg-ink-950/75 px-3 py-3.5 backdrop-blur-sm sm:px-4">
-                      <dt className="font-display text-2xl font-extrabold text-white">
-                        {s.v}
-                      </dt>
-                      <dd className="mt-0.5 text-xs text-ink-300">{s.l}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <Link
-                  href="/configurator"
-                  className="btn btn-accent !justify-between !gap-2 !px-3 !py-3.5 !text-left sm:!px-4"
-                >
-                  <span>
-                    <span className="font-display block text-sm font-extrabold sm:text-base">3D-конфигуратор</span>
-                    <span className="mt-0.5 block text-xs text-white">Примерьте оборудование на пикап</span>
-                  </span>
-                  <Icon.Arrow className="h-4 w-4 shrink-0" />
-                </Link>
-              </div>
+          <div className="relative z-10">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-ink-950/60 px-3 py-1.5 text-xs text-ink-100 backdrop-blur-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              Большой ассортимент · Товары на складе
             </div>
 
+            <h1
+              id="hero-title"
+              className="font-display mt-5 text-[1.85rem] leading-[1.05] font-extrabold text-white min-[400px]:text-4xl sm:text-5xl lg:text-6xl"
+            >
+              Тюнинг и оснащение
+              <br />
+              <span className="text-accent">пикапов</span>
+            </h1>
+
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-ink-200 lg:mt-5">
+              Роллеты, кунги, крышки кузова и дуги. Подберём оборудование под ваш пикап, доставим и установим.
+            </p>
+
+            <div className="hero-cta-actions mt-5 flex flex-wrap gap-2 lg:mt-7 lg:gap-4">
+              <Link href="/catalog" className="btn btn-accent !px-6 !py-3">
+                Открыть каталог
+                <Icon.Arrow className="h-4 w-4" />
+              </Link>
+              <a
+                href="#finder"
+                className="btn btn-outline !border-white/35 !px-6 !py-3 !text-white hover:!border-accent hover:!text-accent"
+              >
+                Подобрать по авто
+              </a>
+            </div>
+          </div>
+
+          <div className="relative z-10 mt-6 grid max-w-4xl grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)] lg:mt-10">
+            <div className="grid min-w-0 gap-px overflow-hidden rounded-card border border-white/15 bg-white/15 min-[540px]:grid-cols-[minmax(0,1fr)_auto]">
+              <dl className="grid min-w-0 grid-cols-3 gap-px">
+                {[
+                  { v: `${productStats.categories}+`, l: 'категорий' },
+                  { v: String(productStats.models), l: 'моделей авто' },
+                  { v: '32', l: 'города' },
+                ].map((s) => (
+                  <div key={s.l} className="bg-ink-950/75 px-3 py-3.5 backdrop-blur-sm sm:px-4">
+                    <dt className="font-display text-2xl font-extrabold text-white">
+                      {s.v}
+                    </dt>
+                    <dd className="mt-0.5 text-[0.875rem] leading-tight text-ink-300">{s.l}</dd>
+                  </div>
+                ))}
+              </dl>
+              <a
+                href="#messengers"
+                className="btn !justify-between !rounded-none !px-3 !py-3.5 !text-white bg-ink-950/75 hover:bg-ink-800 focus-visible:-outline-offset-2 sm:!px-4"
+              >
+                Написать нам
+                <Icon.Arrow className="size-4 shrink-0 rotate-90" />
+              </a>
+            </div>
+            <Link
+              href="/configurator"
+              className="btn btn-accent !justify-between !gap-2 !px-3 !py-3.5 !text-left sm:!px-4"
+            >
+              <span>
+                <span className="font-display block text-base leading-tight font-extrabold">3D-конфигуратор</span>
+                <span className="mt-0.5 block text-xs text-white">Примерьте оборудование на пикап</span>
+              </span>
+              <Icon.Arrow className="h-4 w-4 shrink-0" />
+            </Link>
           </div>
         </div>
       </section>
@@ -132,6 +138,16 @@ export function HomePage() {
             </ul>
           </div>
         } />
+      </section>
+
+      <section id="messengers" aria-labelledby="messenger-title" className="scroll-mt-24 border-y border-line bg-sunken py-10 sm:py-14">
+        <div className="container-app">
+          <h2 id="messenger-title" className="font-display text-3xl leading-tight font-extrabold sm:text-4xl">
+            Напишите нам <span className="text-accent">напрямую</span>
+          </h2>
+          <p className="mt-3 text-sm text-muted">Подскажем, что подойдёт вашему пикапу, и уточним цену и наличие.</p>
+          <BusinessMessengerLinks className="mt-6 grid gap-3 md:grid-cols-2" accent />
+        </div>
       </section>
 
       {/* ================= CATEGORIES ================= */}
@@ -217,7 +233,7 @@ export function HomePage() {
         <div className="container-app relative">
           <p className="section-label">Как мы работаем</p>
           <h2 className="font-display mt-2 max-w-2xl text-3xl font-extrabold sm:text-4xl">
-            Три этапа от заявки до выезда
+            Три этапа от заявки до установленного оснащения на <span className="text-accent">пикап</span>
           </h2>
 
           <div className="mt-10 grid gap-px overflow-hidden rounded-card border border-white/10 bg-white/10 md:grid-cols-3">

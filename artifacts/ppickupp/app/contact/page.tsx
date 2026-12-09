@@ -1,3 +1,4 @@
+import { BusinessMessengerLinks } from '@/components/business-messenger-links';
 import { businessEmail, businessPhones } from '@/lib/business-contacts';
 import { pageMetadata } from '@/lib/seo';
 import { PremiumHero } from '@/components/premium-hero';
@@ -68,13 +69,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
 
           <div className="rounded-card border border-line bg-elevated p-5">
             <p className="section-label">Мессенджеры</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {['Telegram', 'MAX', 'WhatsApp', 'ВКонтакте'].map((m) => (
-                <a key={m} href="/contact" className="chip">
-                  {m}
-                </a>
-              ))}
-            </div>
+            <BusinessMessengerLinks className="mt-3 grid gap-2" />
             <p className="mt-4 text-xs text-muted">
               Почта:{' '}
               <a href={'mailto:' + businessEmail} className="hover:text-accent">

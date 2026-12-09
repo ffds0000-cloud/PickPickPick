@@ -25,7 +25,6 @@ export function ProductPhoto({ src, alt, sizes, priority = false, zoom = true }:
           fill
           sizes={sizes}
           className="pointer-events-none scale-125 object-cover opacity-65 blur-xl"
-          unoptimized
         />
       )}
       <Image
@@ -41,7 +40,6 @@ export function ProductPhoto({ src, alt, sizes, priority = false, zoom = true }:
           }
         } : undefined}
         priority={priority}
-        unoptimized
       />
     </>
   );

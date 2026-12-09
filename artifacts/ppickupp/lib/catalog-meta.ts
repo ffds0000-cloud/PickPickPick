@@ -1,5 +1,15 @@
 import type { Category, Vehicle } from './types';
 
+export const catalogPageSize = 24;
+
+export function catalogPageNumber(value?: string) {
+  return typeof value === 'string' && /^[1-9][0-9]{0,5}$/.test(value) ? Number(value) : 1;
+}
+
+export function catalogPagePath(path: string, page: number) {
+  return page > 1 ? path + '?page=' + page : path;
+}
+
 export const categories: Category[] = [
   {
     slug: 'rollety',

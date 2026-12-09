@@ -1,13 +1,14 @@
 import { pageMetadata } from '@/lib/seo';
 import { PremiumHero } from '@/components/premium-hero';
 import Image from 'next/image';
+import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { CatalogSelectionLinks } from '@/components/catalog-selection-links';
 import { CatalogBrowser } from '@/components/catalog-browser';
 import { VehicleFinder } from '@/components/vehicle-finder';
 import { Icon } from '@/components/icons';
-import { categories } from '@/lib/catalog-meta';
-import { resolveCatalogVehicle, type CatalogVehicleQuery } from '@/lib/products';
+import { catalogPageNumber, catalogPagePath, catalogPageSize, categories } from '@/lib/catalog-meta';
+import { products, resolveCatalogVehicle, type CatalogVehicleQuery } from '@/lib/products';
 
 const categoryPhotos: Record<string, string> = {
   rollety: '/images/catalog-sections/rollety.jpg',
@@ -21,20 +22,29 @@ const categoryPhotos: Record<string, string> = {
   oborudovanie: '/images/catalog-sections/oborudovanie.webp',
 };
 
-const catalogMetadata = pageMetadata('/catalog', {
+const catalogMetadata = {
   title: "Оборудование для пикапов — каталог и цены",
   description: "Подберите роллету на кузов пикапа, кунг, секционную крышку, дугу или другое оборудование. В каталоге Pickup King есть фильтр по марке и модели автомобиля.",
-});
+};
 
-export async function generateMetadata({ searchParams }: { searchParams: Promise<CatalogVehicleQuery> }) {
-  const { brand, vehicle, model } = await searchParams;
-  return { ...catalogMetadata, ...(brand || vehicle || model ? { robots: { index: false, follow: true } } : {}) };
+export async function generateMetadata({ searchParams }: { searchParams: Promise<CatalogVehicleQuery & { page?: string }> }) {
+  const { brand, vehicle, model, page: requestedPage } = await searchParams;
+  const filtered = Boolean(brand || vehicle || model);
+  const page = filtered ? 1 : catalogPageNumber(requestedPage);
+  return pageMetadata(catalogPagePath('/catalog', page), {
+    ...catalogMetadata,
+    ...(page > 1 ? { title: catalogMetadata.title + ' — страница ' + page, description: catalogMetadata.description + ' Страница ' + page + '.' } : {}),
+    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+  });
 }
 
 export default async function CatalogPage({ searchParams }: {
-  searchParams: Promise<CatalogVehicleQuery>;
+  searchParams: Promise<CatalogVehicleQuery & { page?: string }>;
 }) {
-  const { brand, vehicle } = resolveCatalogVehicle(await searchParams);
+  const query = await searchParams;
+  const { brand, vehicle } = resolveCatalogVehicle(query);
+  const page = query.brand || query.model || query.vehicle ? 1 : catalogPageNumber(query.page);
+  if (page > Math.ceil(products.length / catalogPageSize)) notFound();
   return (
     <>
       <PremiumHero scene="installation">
@@ -86,7 +96,7 @@ export default async function CatalogPage({ searchParams }: {
         </div>
       </nav>
 
-      <CatalogBrowser key={brand + vehicle} initialBrand={brand} initialVehicle={vehicle} />
+      <CatalogBrowser key={JSON.stringify([brand, vehicle, page])} initialBrand={brand} initialVehicle={vehicle} page={page} />
       <CatalogSelectionLinks />
 
       <section className="container-app pb-14">

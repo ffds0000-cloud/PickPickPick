@@ -36,7 +36,8 @@ export function getProductContent(product: Product) {
   const use = typeCategories.has(product.category)
     ? productUses.find(([pattern]) => pattern.test(product.subcategory || product.title))?.[1]
     : undefined;
-  const intro = use ? title + ' — ' + use + '.' : title + '.';
+  const typeInTitle = productUses.find(([pattern]) => pattern.test(title))?.[1];
+  const intro = use && use !== typeInTitle ? title + ' — ' + use + '.' : title + '.';
   const paragraphs = [
     intro + model,
     ...(position ? [position] : []),

@@ -2,13 +2,20 @@ import { businessEmail } from '@/lib/business-contacts';
 import { BusinessPhoneLinks } from '@/components/business-phone-links';
 import Link from 'next/link';
 import { PickupKingMark } from './pickup-king-mark';
+import { Icon } from './icons';
 import { categories } from '@/lib/catalog-meta';
 import { cityNames } from '@/lib/content';
 import pageBackground from './page-background.module.css';
 
 const columns = [
   {
+    title: 'Каталог',
+    icon: Icon.Grid,
+    links: categories.map(({ slug, title }) => ({ href: '/catalog/' + slug, label: title })),
+  },
+  {
     title: 'Покупателям',
+    icon: Icon.Cart,
     links: [
       { href: '/catalog', label: 'Каталог оборудования' },
       { href: '/configurator', label: '3D-конфигуратор' },
@@ -20,6 +27,7 @@ const columns = [
   },
   {
     title: 'Компания',
+    icon: Icon.Shield,
     links: [
       { href: '/portfolio', label: 'Портфолио работ' },
       { href: '/about', label: 'О компании' },
@@ -53,9 +61,9 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="container-app grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-5">
+      <div className="container-app grid gap-7 py-9 xl:grid-cols-[minmax(max-content,1fr)_minmax(0,2.7fr)] lg:gap-9 lg:py-12">
         {/* brand */}
-        <div className="lg:col-span-2">
+        <div>
           <PickupKingMark />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
             Оснащение пикапов и внедорожников: роллеты, кунги, крышки кузова,
@@ -69,40 +77,29 @@ export function Footer() {
           </div>
         </div>
 
-        {/* catalog */}
-        <div>
-          <p className="section-label mb-3">Каталог</p>
-          <ul className="space-y-2">
-            {categories.map((c) => (
-              <li key={c.slug}>
-                <Link
-                  href={`/catalog/${c.slug}`}
-                  className="text-sm text-muted transition-colors hover:text-accent"
-                >
-                  {c.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <div className="grid min-w-0 gap-3 md:grid-cols-3">
+          {columns.map(({ title, links, icon: GroupIcon }) => (
+            <nav key={title} aria-label={title} className="min-w-0 overflow-hidden rounded-card border border-line bg-elevated shadow-card">
+              <h3 className="font-display flex items-center gap-2.5 border-b border-line bg-sunken px-4 py-3 text-sm font-bold text-accent">
+                <GroupIcon className="size-4 shrink-0" />
+                {title}
+              </h3>
+              <ul className="grid gap-x-3 px-2 py-2 min-[420px]:grid-cols-2 md:grid-cols-1">
+                {links.map(({ href, label }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      className="group flex min-h-9 items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-xs text-muted transition-colors hover:bg-sunken hover:text-accent focus-visible:bg-sunken focus-visible:text-accent"
+                    >
+                      <span>{label}</span>
+                      <Icon.Chevron className="size-3 shrink-0 text-accent" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
-
-        {columns.map((col) => (
-          <div key={col.title}>
-            <p className="section-label mb-3">{col.title}</p>
-            <ul className="space-y-2">
-              {col.links.map((l) => (
-                <li key={l.href}>
-                  <Link
-                    href={l.href}
-                    className="text-sm text-muted transition-colors hover:text-accent"
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
       </div>
 
       {/* geo strip */}

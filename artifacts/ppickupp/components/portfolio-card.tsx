@@ -1,17 +1,28 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Icon } from './icons';
+import { usePhotoHover } from './use-photo-hover';
 import { PortfolioCategoryLinks } from '@/components/portfolio-category-links';
 import { workPath, type PortfolioWork } from '@/lib/portfolio';
 
 export function PortfolioCard({ work }: { work: PortfolioWork }) {
   const path = workPath(work);
+  const { previewIndex, onPointerMove, clearPreview } = usePhotoHover(work.images.length);
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-elevated shadow-card transition-shadow hover:shadow-lift">
-      <div className="relative aspect-[4/3] overflow-hidden border-b border-line bg-sunken">
-        <Image src={work.images[0]} alt={work.title} fill unoptimized loading={'eager'}
+      <Link
+        href={path}
+        tabIndex={-1}
+        aria-hidden="true"
+        onPointerMove={onPointerMove}
+        onPointerLeave={clearPreview}
+        className="relative z-[11] block aspect-[4/3] overflow-hidden border-b border-line bg-sunken"
+      >
+        <Image src={work.images[previewIndex ?? 0]} alt="" fill unoptimized loading="eager"
           className="object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" />
-      </div>
+      </Link>
       <div className="flex flex-1 flex-col items-start p-4">
         <h3 className="font-display text-sm font-bold sm:text-base">
           <Link href={path} className="after:absolute after:inset-0 after:z-10 group-hover:text-accent focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-accent">

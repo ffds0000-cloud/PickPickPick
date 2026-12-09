@@ -7,9 +7,9 @@ import { CatalogSelectionLinks } from '@/components/catalog-selection-links';
 import { CatalogBrowser } from '@/components/catalog-browser';
 import { Icon } from '@/components/icons';
 import { breadcrumbSchema, pageMetadata, schemaJson } from '@/lib/seo';
-import { categories, categoryMap } from '@/lib/catalog-meta';
+import { catalogPageNumber, catalogPagePath, catalogPageSize, categories, categoryMap } from '@/lib/catalog-meta';
 
-import { resolveCatalogVehicle, type CatalogVehicleQuery } from '@/lib/products';
+import { getCatalogCategoryProducts, resolveCatalogVehicle, type CatalogVehicleQuery } from '@/lib/products';
 
 const categorySeo: Record<string, [string, string]> = {
   "rollety": [
@@ -59,17 +59,19 @@ export async function generateMetadata({
   searchParams,
 }: {
   params: Promise<{ category: string }>;
-  searchParams: Promise<CatalogVehicleQuery & { subcategory?: string }>;
+  searchParams: Promise<CatalogVehicleQuery & { subcategory?: string; page?: string }>;
 }): Promise<Metadata> {
   const { category } = await params;
   const cat = categoryMap[category];
   if (!cat) return { title: 'Категория не найдена' };
   const [title, description] = categorySeo[cat.slug] ?? [cat.title, cat.subtitle];
-  const { brand, vehicle, model, subcategory } = await searchParams;
-  return pageMetadata('/catalog/' + cat.slug, {
-    title,
-    description,
-    ...(brand || vehicle || model || subcategory ? { robots: { index: false, follow: true } } : {}),
+  const { brand, vehicle, model, subcategory, page: requestedPage } = await searchParams;
+  const filtered = Boolean(brand || vehicle || model || subcategory);
+  const page = filtered ? 1 : catalogPageNumber(requestedPage);
+  return pageMetadata(catalogPagePath('/catalog/' + cat.slug, page), {
+    title: page > 1 ? title + ' — страница ' + page : title,
+    description: page > 1 ? description + ' Страница ' + page + '.' : description,
+    ...(filtered ? { robots: { index: false, follow: true } } : {}),
   });
 }
 
@@ -78,7 +80,7 @@ export default async function CategoryPage({
   searchParams,
 }: {
   params: Promise<{ category: string }>;
-  searchParams: Promise<CatalogVehicleQuery & { subcategory?: string }>;
+  searchParams: Promise<CatalogVehicleQuery & { subcategory?: string; page?: string }>;
 }) {
   const { category } = await params;
   const cat = categoryMap[category];
@@ -87,6 +89,8 @@ export default async function CategoryPage({
   const query = await searchParams;
   const { brand, vehicle } = resolveCatalogVehicle(query);
   const subcategory = typeof query.subcategory === 'string' ? query.subcategory : undefined;
+  const page = query.brand || query.model || query.vehicle || subcategory ? 1 : catalogPageNumber(query.page);
+  if (page > Math.ceil(getCatalogCategoryProducts(cat.slug).length / catalogPageSize)) notFound();
   const breadcrumbs = breadcrumbSchema([
     { name: 'Главная', path: '/' },
     { name: 'Каталог', path: '/catalog' },
@@ -116,7 +120,7 @@ export default async function CategoryPage({
         </div>
       </PremiumHero>
 
-      <CatalogBrowser key={JSON.stringify([brand, vehicle, subcategory])} lockedCategory={cat.slug} requestedSubcategory={subcategory} initialBrand={brand} initialVehicle={vehicle} />
+      <CatalogBrowser key={JSON.stringify([brand, vehicle, subcategory, page])} lockedCategory={cat.slug} requestedSubcategory={subcategory} initialBrand={brand} initialVehicle={vehicle} page={page} />
       <CatalogSelectionLinks category={cat.slug} />
     </>
   );

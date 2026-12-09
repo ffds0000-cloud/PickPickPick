@@ -1,12 +1,12 @@
-import { pageMetadata } from '@/lib/seo';
-import { PremiumHero } from '@/components/premium-hero';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
-import { PickupBlueprint } from '@/components/pickup-art';
+import { PremiumHero } from '@/components/premium-hero';
+import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata('/about', {
-  title: "О компании Pickup King",
-  description: "Pickup King производит и устанавливает оборудование для пикапов и внедорожников. Узнайте о компании и географии установки.",
+  title: 'О компании Pickup King — поставщик оборудования для пикапов',
+  description: 'Pickup King поставляет оборудование для тюнинга пикапов: роллеты, кунги, крышки кузова и дуги. Собственный склад, специалисты по подбору и установка в разных городах.',
 });
 
 export default function AboutPage() {
@@ -16,71 +16,61 @@ export default function AboutPage() {
         <div className="container-app py-12">
           <p className="section-label">О компании</p>
           <h1 className="font-display mt-2 max-w-3xl text-3xl leading-tight font-extrabold sm:text-4xl">
-            Проектируем и ставим внедорожное оснащение сами
+            Оборудование для пикапов со склада и с установкой
           </h1>
         </div>
       </PremiumHero>
 
-      <div className="container-app grid gap-10 py-12 lg:grid-cols-[1.2fr_1fr]">
-        <div className="space-y-4 text-sm leading-relaxed text-muted">
-          <p>
-            Мы начинали как установочный центр в одном городе. Клиенты
-            привозили пикапы с разборки и просили роллету, которая
-            действительно подходила под их кузов. Скоро стало понятно: готовить
-            оборудование под конкретный автомобиль выгоднее, чем продавать
-            универсальные решения.
-          </p>
-          <p>
-            Сегодня у нас своё производство, чертежный отдел и 32 города, где
-            работают наши установочные центры и склады. Мы делаем роллеты,
-            кунги, крышки кузова, дуги и экспедиционные аксессуары — и
-            отвечаем за результат целиком, включая установку.
-          </p>
-          <p>
-            Принцип простой: если оборудование встало с первого раза и не
-            требует доработки «на месте» — значит, мы сделали свою работу
-            правильно.
-          </p>
+      <div className="container-app grid gap-5 py-7 sm:gap-8 sm:py-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12 lg:py-14">
+        <div className="space-y-5 sm:space-y-7">
+          <section aria-labelledby="about-history">
+            <h2 id="about-history" className="font-display inline-block rounded-lg border-l-2 border-accent bg-[color-mix(in_srgb,var(--accent-text)_12%,var(--bg-elevated))] px-3 py-1.5 text-xl font-bold text-accent">Как мы начинали</h2>
+            <p className="mt-2 text-sm text-muted sm:mt-3">
+              Pickup King начинался с небольшого склада. Мы держали оборудование для нескольких моделей
+              пикапов и подбирали его под конкретный автомобиль. Пикапов на дорогах становилось больше,
+              появлялись новые марки и модели, и вместе с ними рос наш ассортимент.
+            </p>
+          </section>
 
-          <dl className="grid grid-cols-2 gap-4 pt-4 sm:grid-cols-4">
-            {[
-              ['5+', 'лет опыта'],
-              ['32', 'города'],
-              ['68', 'проектов'],
-              ['1', 'год гарантии на товары'],
-            ].map(([v, l]) => (
-              <div
-                key={l}
-                className="rounded-card border border-line bg-elevated p-4"
-              >
-                <dt className="font-display text-2xl font-extrabold">{v}</dt>
-                <dd className="mt-1 text-xs text-muted">{l}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+          <section aria-labelledby="about-today">
+            <h2 id="about-today" className="font-display inline-block rounded-lg border-l-2 border-accent bg-[color-mix(in_srgb,var(--accent-text)_12%,var(--bg-elevated))] px-3 py-1.5 text-xl font-bold text-accent">Pickup King сегодня</h2>
+            <p className="mt-2 text-sm text-muted sm:mt-3">
+              Сегодня Pickup King — крупный поставщик оборудования для тюнинга пикапов. На собственном складе
+              держим широкий ассортимент роллет, кунгов, секционных крышек кузова, дуг и аксессуаров.
+              Наши специалисты подбирают оборудование по марке, модели и поколению пикапа,
+              а установочные центры в разных городах помогают с монтажом.
+            </p>
+          </section>
 
-        <div className="space-y-4">
-          <div className="overflow-hidden rounded-card border border-line bg-elevated">
-            <PickupBlueprint className="w-full text-steel/60" />
-          </div>
-          <div className="rounded-card border border-line bg-elevated p-5">
-            <p className="section-label">Принципы</p>
+          <section aria-labelledby="about-principle">
+            <h2 id="about-principle" className="font-display inline-block rounded-lg border-l-2 border-plum-accent bg-[#f0e2eb] px-3 py-1.5 text-xl font-bold text-black">Наш принцип</h2>
             <ul className="mt-3 space-y-2.5">
               {[
-                'Честная совместимость: говорим, если нужна доработка',
-                'Изготовление под нестандартный кузов',
-                'Гарантия и на оборудование, и на монтаж',
-              ].map((t) => (
-                <li key={t} className="flex items-start gap-2.5 text-sm">
-                  <Icon.Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-                  <span className="text-muted">{t}</span>
+                'Проверяем совместимость по поколению пикапа, длине кузова и точкам крепления.',
+                'Заранее уточняем наличие, условия доставки и особенности монтажа.',
+                'Даём гарантию на товары 1 год.',
+              ].map((text) => (
+                <li key={text} className="flex items-start gap-2.5 text-sm text-muted">
+                  <Icon.Check className="mt-1 h-4 w-4 shrink-0 text-accent" />
+                  <span>{text}</span>
                 </li>
               ))}
             </ul>
-          </div>
-          <Link href="/contact" className="btn btn-accent w-full">
+          </section>
+        </div>
+
+        <div className="flex min-w-0 flex-col items-center justify-center lg:-translate-y-5">
+          <Image
+            src="/images/about/ram-1500-rambar-rolleta-full.png"
+            alt="RAM 1500 TRX с дугой RamBar и закрытой механической роллетой на кузове"
+            width={1536}
+            height={1024}
+            sizes="(min-width: 1024px) 48vw, 100vw"
+            className="h-auto w-full max-w-2xl"
+          />
+          <Link href="/contact" className="btn btn-accent mt-3">
             Обсудить задачу
+            <Icon.Arrow className="h-4 w-4" />
           </Link>
         </div>
       </div>

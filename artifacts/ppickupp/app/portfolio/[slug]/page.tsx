@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { ProductGallery } from '@/components/product-gallery';
 import { VehicleFinder } from '@/components/vehicle-finder';
 import { PortfolioCategoryLinks } from '@/components/portfolio-category-links';
@@ -14,6 +14,7 @@ type WorkPageProps = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: WorkPageProps) {
   const { slug } = await params;
+  if (slug === 'rolleta-i-duga-changan') permanentRedirect('/portfolio/rolleta-i-duga-toyota-tacoma');
   const work = portfolioWorks.find((item) => item.slug === slug);
   if (!work) notFound();
 
@@ -26,6 +27,7 @@ export async function generateMetadata({ params }: WorkPageProps) {
 
 export default async function WorkPage({ params }: WorkPageProps) {
   const { slug } = await params;
+  if (slug === 'rolleta-i-duga-changan') permanentRedirect('/portfolio/rolleta-i-duga-toyota-tacoma');
   const work = portfolioWorks.find((item) => item.slug === slug);
   if (!work) notFound();
 
@@ -43,7 +45,7 @@ export default async function WorkPage({ params }: WorkPageProps) {
       </nav>
       <h1 className="font-display text-2xl font-extrabold sm:text-4xl">{work.title}</h1>
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1.25fr_1fr]">
-        <ProductGallery images={work.images} title={work.title} />
+        <ProductGallery images={work.images} title={work.title} hoverPreview />
         <div className="rounded-card border border-line bg-elevated p-5 shadow-card sm:p-6">
           <h2 className="font-display text-lg font-bold">Подробнее о работе</h2>
           <div className="mt-3 space-y-3 text-sm leading-relaxed text-muted">

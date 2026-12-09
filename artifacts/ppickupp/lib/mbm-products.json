@@ -1,5 +1,34 @@
 [
   {
+    "id": "pk-rolleta-byd-shark-6",
+    "slug": "rolleta-mehanicheskaya-byd-shark-6",
+    "title": "Механическая роллета на BYD Shark 6 со штатной дугой",
+    "category": "rollety",
+    "subcategory": "Роллеты механические",
+    "brand": "BYD",
+    "vehicleBrands": [
+      "BYD"
+    ],
+    "compatible": [
+      "BYD Shark 6"
+    ],
+    "price": 0,
+    "priceOnRequest": true,
+    "unit": "шт.",
+    "rating": 0,
+    "reviews": 0,
+    "stock": 0,
+    "badges": [],
+    "summary": "Ручная роллета закрывает грузовой кузов BYD Shark 6. Устанавливается со штатной дугой, как показано на фотографиях.",
+    "images": [
+      "/images/portfolio/works/rolleta-so-shtatnoy-dugoy-byd-shark-6-5.jpg",
+      "/images/portfolio/works/rolleta-so-shtatnoy-dugoy-byd-shark-6-4.jpg",
+      "/images/portfolio/works/rolleta-so-shtatnoy-dugoy-byd-shark-6-3.jpg",
+      "/images/portfolio/works/rolleta-so-shtatnoy-dugoy-byd-shark-6-2.jpg",
+      "/images/portfolio/works/rolleta-so-shtatnoy-dugoy-byd-shark-6-1.jpg"
+    ]
+  },
+  {
     "id": "mbm-8326",
     "slug": "perednij-silovoj-bamper-great-wall-poer-king-kong",
     "title": "Передний силовой бампер Great Wall Poer «King Kong»",

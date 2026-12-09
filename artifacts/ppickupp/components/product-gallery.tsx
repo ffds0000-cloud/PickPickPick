@@ -2,13 +2,15 @@
 
 import { useRef, useState } from 'react';
 import { usePhotoDrag } from './use-photo-drag';
+import { usePhotoHover } from './use-photo-hover';
 import { PhotoDots } from './photo-dots';
 import { ProductPhoto } from './product-photo';
 
-export function ProductGallery({ images, title }: { images: string[]; title: string }) {
+export function ProductGallery({ images, title, hoverPreview = false }: { images: string[]; title: string; hoverPreview?: boolean }) {
   const [selected, setSelected] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const count = images.length;
+  const { previewIndex, onPointerMove, clearPreview } = usePhotoHover(count, hoverPreview);
   const previewDrag = usePhotoDrag(count, step);
   const fullscreenDrag = usePhotoDrag(count, step);
 
@@ -24,10 +26,16 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
           className="absolute inset-0 w-full touch-pan-y select-none cursor-zoom-in overflow-hidden active:cursor-grabbing focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
           aria-label="Открыть фото на весь экран"
           {...previewDrag}
-          onClick={() => dialog.current?.showModal()}
+          onPointerMove={onPointerMove}
+          onPointerLeave={clearPreview}
+          onClick={() => {
+            if (previewIndex !== null) setSelected(previewIndex);
+            clearPreview();
+            dialog.current?.showModal();
+          }}
         >
           <ProductPhoto
-            src={images[selected]}
+            src={images[previewIndex ?? selected]}
             alt={title}
             sizes="(min-width: 1024px) 50vw, 100vw"
             priority={selected === 0}

@@ -1,14 +1,14 @@
 [
   {
-    "slug": "rolleta-i-duga-changan",
-    "title": "Роллета и дуга на Changan Hunter",
-    "brand": "Changan",
+    "slug": "rolleta-i-duga-toyota-tacoma",
+    "title": "Роллета и дуга на Toyota Tacoma",
+    "brand": "Toyota",
     "categories": [
       "rollety",
       "dugi"
     ],
-    "description": "На Changan Hunter показаны роллета на кузов и спортивная дуга за кабиной. С разных ракурсов видны полотно, боковые направляющие и опоры дуги.",
-    "note": "При подборе роллеты и дуги для Changan Hunter сверьте длину грузовой платформы и точки крепления обоих изделий.",
+    "description": "На синем пикапе Toyota Tacoma установлены чёрная роллета на кузов и спортивная дуга. Роллета закрывает грузовую платформу до заднего борта. На фото видны направляющие полотна и расположение опор дуги за кабиной.",
+    "note": "При выборе роллеты и дуги для Toyota Tacoma учитывайте поколение пикапа, длину кузова и расположение креплений.",
     "images": [
       "/images/portfolio/works/rolleta-i-duga-changan-1.webp",
       "/images/portfolio/works/rolleta-i-duga-changan-2.webp",
@@ -312,5 +312,22 @@
       "title": "Фаркопы",
       "href": "/catalog/oborudovanie?subcategory=Фаркоп"
     }
+  },
+  {
+    "slug": "rolleta-so-shtatnoy-dugoy-byd-shark-6",
+    "title": "Механическая роллета со штатной дугой на BYD Shark 6",
+    "brand": "BYD",
+    "categories": [
+      "rollety"
+    ],
+    "description": "На BYD Shark 6 установлена механическая роллета для кузова со штатной дугой. На фотографиях видно, как роллета расположена на грузовой платформе и сочетается с заводской дугой.",
+    "note": "При подборе механической роллеты для BYD Shark 6 учитывайте размеры кузова и крепления штатной дуги.",
+    "images": [
+      "/images/portfolio/works/rolleta-so-shtatnoy-dugoy-byd-shark-6-5.jpg",
+      "/images/portfolio/works/rolleta-so-shtatnoy-dugoy-byd-shark-6-4.jpg",
+      "/images/portfolio/works/rolleta-so-shtatnoy-dugoy-byd-shark-6-3.jpg",
+      "/images/portfolio/works/rolleta-so-shtatnoy-dugoy-byd-shark-6-2.jpg",
+      "/images/portfolio/works/rolleta-so-shtatnoy-dugoy-byd-shark-6-1.jpg"
+    ]
   }
 ]
