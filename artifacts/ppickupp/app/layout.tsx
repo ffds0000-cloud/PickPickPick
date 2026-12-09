@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
-import { Unbounded } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { siteOrigin } from '@/lib/seo';
 import { Header } from '@/components/header';
@@ -11,17 +10,18 @@ import { AccountProvider } from '@/components/account-provider';
 import { ThemeProvider } from '@/components/theme-provider';
 import pageBackground from '@/components/page-background.module.css';
 
-const inter = Inter({
-  subsets: ['latin', 'cyrillic'],
+const inter = localFont({
+  src: './fonts/inter.ttf',
+  weight: '100 900',
   variable: '--font-inter',
   display: 'swap',
 });
 
-const unbounded = Unbounded({
-  subsets: ['latin', 'cyrillic'],
+const unbounded = localFont({
+  src: './fonts/unbounded.ttf',
   variable: '--font-unbounded',
   display: 'swap',
-  weight: ['400', '600', '700', '800'],
+  weight: '200 900',
 });
 
 export const metadata: Metadata = {

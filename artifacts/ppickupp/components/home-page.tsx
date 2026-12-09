@@ -1,3 +1,5 @@
+import { ArticleCard } from './article-card';
+import { articles } from '@/lib/articles';
 import { BusinessMessengerLinks } from './business-messenger-links';
 import { BusinessPhoneLinks } from './business-phone-links';
 import Image from 'next/image';
@@ -285,6 +287,20 @@ export function HomePage() {
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {portfolioWorks.slice(0, 6).map((work) => <PortfolioCard key={work.slug} work={work} />)}
+        </div>
+      </section>
+
+      <section id="articles" aria-labelledby="home-articles-title" className="container-app scroll-mt-24 py-10 sm:py-14">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 id="home-articles-title" className="font-display text-3xl font-extrabold sm:text-4xl">
+            Статьи о тюнинге пикапов
+          </h2>
+          <Link href="/blog" className="btn btn-outline">
+            Все статьи <Icon.Arrow className="size-4" />
+          </Link>
+        </div>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {articles.map((article) => <ArticleCard key={article.slug} article={article} compact />)}
         </div>
       </section>
 

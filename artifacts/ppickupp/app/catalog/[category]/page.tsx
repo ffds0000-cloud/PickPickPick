@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { articles, articlePath } from '@/lib/articles';
 import { PremiumHero } from '@/components/premium-hero';
 import { categoryHeroScene } from '@/lib/premium-scenes';
 import Link from 'next/link';
@@ -91,6 +92,7 @@ export default async function CategoryPage({
   const subcategory = typeof query.subcategory === 'string' ? query.subcategory : undefined;
   const page = query.brand || query.model || query.vehicle || subcategory ? 1 : catalogPageNumber(query.page);
   if (page > Math.ceil(getCatalogCategoryProducts(cat.slug).length / catalogPageSize)) notFound();
+  const guide = articles.find((article) => article.catalog.href === '/catalog/' + cat.slug);
   const breadcrumbs = breadcrumbSchema([
     { name: 'Главная', path: '/' },
     { name: 'Каталог', path: '/catalog' },
@@ -122,6 +124,14 @@ export default async function CategoryPage({
 
       <CatalogBrowser key={JSON.stringify([brand, vehicle, subcategory, page])} lockedCategory={cat.slug} requestedSubcategory={subcategory} initialBrand={brand} initialVehicle={vehicle} page={page} />
       <CatalogSelectionLinks category={cat.slug} />
+      {guide && (
+        <aside className="container-app pb-8" aria-label="Гид по выбору">
+          <Link href={articlePath(guide)} className="btn btn-outline">
+            {guide.title}
+            <Icon.Arrow className="size-4 shrink-0" />
+          </Link>
+        </aside>
+      )}
     </>
   );
 }

@@ -29,7 +29,7 @@ const HINTS: Partial<Record<ConfiguratorCategory, string>> = {
   oborudovanie: 'Дополнительное оборудование включается независимо. Ящики выбираются в отдельном разделе «Ящики».',
 };
 
-const price = (p: number) => (p === 0 ? 'Включено' : '+' + formatPrice(p));
+const price = (p: number | null) => p === null ? 'По запросу' : p === 0 ? 'Включено' : '+' + formatPrice(p);
 
 export function ConfiguratorOptions({ selectedIds, onToggle }: ConfiguratorOptionsProps) {
   const grouped = useMemo(
@@ -71,14 +71,14 @@ export function ConfiguratorOptions({ selectedIds, onToggle }: ConfiguratorOptio
         <div key="paint" role="tabpanel">
           <p className={s.hint}>
             Выбрано: <strong className="text-app">{paint?.name}</strong>
-            {paint && paint.price > 0 && <> · +{formatPrice(paint.price)}</>}
+             · бесплатно
           </p>
           <div className={s.swatches}>
             {current.options.map((o) => (
               <button key={o.id} type="button" aria-pressed={selected.has(o.id)} className={s.swatch} onClick={() => onToggle(o)} title={o.description} data-testid={'swatch-' + o.id}>
                 <span className={s.chipColor} style={{ backgroundColor: o.color }} aria-hidden />
                 <span className="text-xs font-semibold">{o.name}</span>
-                <span className="text-[11px] text-muted">{price(o.price)}</span>
+                <span className="text-[11px] text-muted">Бесплатно</span>
               </button>
             ))}
           </div>

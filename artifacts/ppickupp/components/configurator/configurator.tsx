@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { useCart } from '@/components/cart-provider';
 import { formatPrice } from '@/lib/utils';
+import { productsById } from '@/lib/products';
 import { configuratorOptionMap, type ConfiguratorOption } from '@/lib/configurator';
 import { ConfiguratorCanvas } from './configurator-canvas';
 import { ConfiguratorOptions } from './configurator-options';
@@ -46,7 +47,9 @@ export function Configurator() {
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
   const selected = useMemo(() => selectedIds.map((id) => configuratorOptionMap[id]).filter((o): o is ConfiguratorOption => Boolean(o)), [selectedIds]);
-  const total = useMemo(() => selected.reduce((sum, o) => sum + o.price, 0), [selected]);
+  const total = useMemo(() => selected.reduce((sum, o) => sum + (o.price ?? 0), 0), [selected]);
+  const hasUnpricedOptions = selected.some((option) => option.price === null);
+  const hasCatalogItems = selected.some((option) => option.catalogProductId && option.price !== null);
   const paintColor = selected.find((o) => o.category === 'paint')?.color ?? '#1d2226';
   const flash = (fn: () => void) => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(fn, 2600); };
 
@@ -69,7 +72,11 @@ export function Configurator() {
   };
 
   const addToCart = () => {
-    add({ id: 'config-' + selectedIds.join('-'), slug: 'configurator', title: 'Конфигурация Great Wall Poer: ' + selected.map((o) => o.name).join(', '), price: total, image: '' });
+    for (const option of selected) {
+      if (!option.catalogProductId || option.price === null) continue;
+      const product = productsById[option.catalogProductId];
+      add({ id: product.id, slug: product.slug, title: product.title, price: product.price, image: product.images[0] ?? '' });
+    }
     setOpen(true);
     setAdded(true);
     flash(() => setAdded(false));
@@ -127,21 +134,24 @@ export function Configurator() {
               {selected.map((o) => (
                 <li key={o.id} className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="min-w-0 break-words text-muted">{o.name}</span>
-                  <span className="shrink-0 font-semibold tabular-nums">{o.price === 0 ? 'Включено' : formatPrice(o.price)}</span>
+                  <span className="shrink-0 font-semibold tabular-nums">{o.category === 'paint' ? 'Бесплатно' : o.price === null ? 'По запросу' : o.price === 0 ? 'Включено' : formatPrice(o.price)}</span>
                 </li>
               ))}
             </ul>
             <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-line pt-3">
               <div>
-                <p className="text-xs text-muted">Пример по каталогу</p>
+                <p className="text-xs text-muted">{hasUnpricedOptions ? 'Сумма позиций с ценой' : 'Сумма по каталогу'}</p>
                 <p className="text-[11px] text-subtle">Без доставки и установки</p>
               </div>
               <p key={total} className={s.total + ' ' + s.bump} data-testid="text-total" aria-live="polite">{formatPrice(total)}</p>
             </div>
-            <button type="button" onClick={addToCart} className="btn btn-accent mt-4 w-full !py-3" data-testid="button-add-cart">
+            <button type="button" onClick={addToCart} disabled={!hasCatalogItems} className="btn btn-accent mt-4 w-full !py-3" data-testid="button-add-cart">
               {added ? <Icon.Check className="h-4 w-4" /> : <Icon.Cart className="h-4 w-4" />}
               {added ? 'Добавлено в корзину' : 'Добавить в корзину'}
             </button>
+            {hasUnpricedOptions && (
+              <p className="mt-2 text-xs text-muted">Опции без цены можно показать менеджеру по ссылке на сборку.</p>
+            )}
             <button type="button" onClick={copyLink} className="btn btn-outline mt-2 w-full !py-2.5" data-testid="button-share">
               {share.kind === 'ok' ? <Icon.Check className="h-4 w-4" /> : <Icon.Arrow className="h-4 w-4" />}
               {share.kind === 'ok' ? 'Ссылка скопирована' : 'Скопировать ссылку'}

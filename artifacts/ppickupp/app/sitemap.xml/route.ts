@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server';
+import { articles, articlePath } from '@/lib/articles';
 import { catalogSelections, selectionPath } from '@/lib/catalog-selections';
 import { categories } from '@/lib/catalog-meta';
 import { services } from '@/lib/content';
@@ -8,12 +9,14 @@ import { publicPagePaths, siteOrigin } from '@/lib/seo';
 
 export function GET(request: NextRequest) {
   const origin = siteOrigin ?? request.nextUrl.origin;
-  const imagesByPath = new Map([
+  const imagesByPath = new Map<string, readonly string[]>([
+    ...articles.map((article) => [articlePath(article), [article.image]] as const),
     ...products.map((product) => ['/product/' + product.slug, product.images] as const),
     ...portfolioWorks.map((work) => [workPath(work), work.images] as const),
   ]);
   const paths = [
     ...publicPagePaths,
+    ...articles.map(articlePath),
     ...services.map(({ slug }) => '/service/' + slug),
     ...catalogSelections.map(({ slug }) => selectionPath(slug)),
     ...portfolioWorks.map(workPath),
