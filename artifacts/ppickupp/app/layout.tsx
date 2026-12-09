@@ -8,6 +8,7 @@ import { CartProvider } from '@/components/cart-provider';
 import { CartDrawer } from '@/components/cart-drawer';
 import { AccountProvider } from '@/components/account-provider';
 import { ThemeProvider } from '@/components/theme-provider';
+import { YandexMetrika } from '@/components/yandex-metrika';
 import pageBackground from '@/components/page-background.module.css';
 
 const inter = localFont({
@@ -57,6 +58,7 @@ export default function RootLayout({
           } as React.CSSProperties
         }
       >
+        <YandexMetrika />
         <ThemeProvider>
           <AccountProvider>
             <CartProvider>

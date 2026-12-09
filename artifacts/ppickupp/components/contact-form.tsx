@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Icon } from './icons';
 import { useCart } from './cart-provider';
 import { formatPrice } from '@/lib/utils';
+import { trackGoal } from '@/lib/metrika';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
@@ -86,6 +87,7 @@ export function ContactForm({ fromCart = false }: { fromCart?: boolean }) {
         return;
       }
 
+      trackGoal(hasCartItems ? 'cart_request' : 'selection_request');
       setNotice(data.notice ?? '');
       setStatus('sent');
       setForm({ name: '', phone: '', vehicle: '', message: '', consent: false });
