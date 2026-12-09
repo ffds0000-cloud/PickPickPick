@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createOrder, getOrders, createLead, markLeadDelivered } from '@/lib/db';
-import { sendLeadToTelegram } from '@/lib/telegram';
+import { notifyLead } from '@/lib/lead-notifications';
 import { getSessionUserId, getCurrentUser } from '@/lib/session';
 
 export const runtime = 'nodejs';
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
     source: 'cart-order',
     userId,
   });
-  const sent = await sendLeadToTelegram(lead);
+  const sent = await notifyLead(lead);
   await markLeadDelivered(lead.id, sent.ok ? undefined : sent.error);
 
   return NextResponse.json({ ok: true, order });

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createLead, markLeadDelivered, type LeadItem } from '@/lib/db';
-import { sendLeadToTelegram } from '@/lib/telegram';
+import { notifyLead } from '@/lib/lead-notifications';
 import { getSessionUserId } from '@/lib/session';
 import { products, productsById } from '@/lib/products';
 
@@ -90,8 +90,7 @@ export async function POST(request: Request) {
     ...(userId ? { userId } : {}),
   });
 
-  // отправляем в Telegram; при недоступности заявка всё равно сохранена
-  const result = await sendLeadToTelegram(lead);
+  const result = await notifyLead(lead);
   await markLeadDelivered(lead.id, result.ok ? undefined : result.error);
 
   return NextResponse.json({

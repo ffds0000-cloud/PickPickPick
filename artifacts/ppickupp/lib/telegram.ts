@@ -12,7 +12,7 @@ export function isTelegramConfigured() {
 
 const channelNames: Record<string, string> = { phone: 'Телефон', telegram: 'Telegram', max: 'MAX' };
 
-function formatLead(lead: Lead) {
+export function formatLead(lead: Lead) {
   const title = lead.items?.length ? 'Новая заявка из корзины Pickup King' : 'Новая заявка с сайта Pickup King';
   const lines = [
     title,
@@ -34,6 +34,7 @@ function formatLead(lead: Lead) {
       if (item.description) lines.push(item.description);
       lines.push(siteLink('/product/' + item.slug));
     }
+    lines.push('', 'Итого: ' + formatPrice(lead.items.reduce((sum, item) => sum + item.price * item.qty, 0)));
   }
 
   return lines.join('\n');
