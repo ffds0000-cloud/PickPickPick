@@ -24,7 +24,7 @@ export default function ConfiguratorPage() {
           <p className="section-label">Конструктор</p>
           <h1 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">Соберите свой пикап</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">
-            Вращайте модель, выбирайте цвет, диски и оснащение — сцена и сумма обновляются сразу. Базовая комплектация для расчёта — {configuratorBaseName}.
+            Выберите цвет, диски и оснащение. Модель и сумма обновятся сразу. База для расчёта — {configuratorBaseName}.
           </p>
         </div>
       </PremiumHero>
@@ -50,22 +50,20 @@ export default function ConfiguratorPage() {
             <a className="text-accent underline underline-offset-2" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
             . Материалы и масштаб адаптированы для конфигуратора. Остальное оснащение — иллюстративные модели.
           </p>
-          <p className="mt-3 max-w-3xl text-xs leading-relaxed text-muted">
-            Оснащение — собственная 3D-геометрия без заимствованных моделей, текстур
-            и логотипов. Референсы внешнего вида перечислены ниже. Это визуальные
-            аналоги, не заводские CAD-модели и не подтверждение совместимости изделий.
-            Референс роллеты указан для Sollers ST9 и адаптирован к геометрии Poer.
-            Диски и прочее дополнительное оснащение без указанных референсов —
-            самостоятельные иллюстративные конструкции. Цены конфигуратора сохранены,
-            они не синхронизированы с ценами внешнего магазина.
-          </p>
-          <ul className="mt-3 max-w-3xl space-y-1 text-xs text-muted" aria-label="Референсы оборудования">
-            {equipmentReferences.map((reference) => (
-              <li key={reference.url}>
-                <a className="text-accent underline underline-offset-2" href={reference.url} target="_blank" rel="noopener noreferrer">{reference.name}</a>
-              </li>
-            ))}
-          </ul>
+          <details className="mt-3 max-w-3xl rounded-card border border-line bg-elevated p-4 text-xs text-muted">
+            <summary className="cursor-pointer rounded-sm font-semibold text-app">Подробности 3D‑моделей и референсы</summary>
+            <p className="mt-3 text-xs text-muted">
+              Оснащение показано на иллюстративных моделях. Роллету для Sollers ST9 адаптировали к кузову Poer для визуализации.
+              Совместимость и цену уточняйте в карточке товара.
+            </p>
+            <ul className="mt-3 space-y-1" aria-label="Референсы оборудования">
+              {equipmentReferences.map((reference) => (
+                <li key={reference.url}>
+                  <a className="text-accent underline underline-offset-2" href={reference.url} target="_blank" rel="noopener noreferrer">{reference.name}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
         </div>
       </section>
     </>

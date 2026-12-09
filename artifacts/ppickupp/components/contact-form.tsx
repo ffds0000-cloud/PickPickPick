@@ -246,7 +246,7 @@ export function ContactForm({ fromCart = false }: { fromCart?: boolean }) {
         </button>
 
         <p className="text-center text-[11px] text-subtle">
-          Отвечаем Пн–Пт с 9:00 до 18:00. Вне рабочего времени обрабатываем заявки по мере освобождения менеджеров.
+          Отвечаем Пн–Пт с 9:00 до 18:00. В остальное время — по мере возможности.
         </p>
       </div>
     </form>

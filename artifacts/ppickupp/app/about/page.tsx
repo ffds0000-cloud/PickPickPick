@@ -26,19 +26,17 @@ export default function AboutPage() {
           <section aria-labelledby="about-history">
             <h2 id="about-history" className="font-display inline-block rounded-lg border-l-2 border-accent bg-[color-mix(in_srgb,var(--accent-text)_12%,var(--bg-elevated))] px-3 py-1.5 text-xl font-bold text-accent">Как мы начинали</h2>
             <p className="mt-2 text-sm text-muted sm:mt-3">
-              Pickup King начинался с небольшого склада. Мы держали оборудование для нескольких моделей
-              пикапов и подбирали его под конкретный автомобиль. Пикапов на дорогах становилось больше,
-              появлялись новые марки и модели, и вместе с ними рос наш ассортимент.
+              Pickup King начинался с небольшого склада оборудования для нескольких пикапов.
+              С появлением новых моделей мы расширяли ассортимент.
             </p>
           </section>
 
           <section aria-labelledby="about-today">
             <h2 id="about-today" className="font-display inline-block rounded-lg border-l-2 border-accent bg-[color-mix(in_srgb,var(--accent-text)_12%,var(--bg-elevated))] px-3 py-1.5 text-xl font-bold text-accent">Pickup King сегодня</h2>
             <p className="mt-2 text-sm text-muted sm:mt-3">
-              Сегодня Pickup King — крупный поставщик оборудования для тюнинга пикапов. На собственном складе
-              держим широкий ассортимент роллет, кунгов, секционных крышек кузова, дуг и аксессуаров.
-              Наши специалисты подбирают оборудование по марке, модели и поколению пикапа,
-              а установочные центры в разных городах помогают с монтажом.
+              Сегодня Pickup King — крупный поставщик оборудования для тюнинга пикапов.
+              На складе есть роллеты, кунги, крышки кузова, дуги и аксессуары.
+              Наш отдел подбора помогает выбрать комплект, а установочные центры работают в разных городах.
             </p>
           </section>
 
