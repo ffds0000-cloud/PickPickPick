@@ -122,12 +122,22 @@ export function AccountDashboard({
                       </span>
                     </div>
                     <h3 className="font-display mt-2 text-sm font-bold">
-                      {l.vehicle || 'Общий запрос'}
+                      {l.vehicle || (l.items?.length ? 'Заявка на товары' : 'Общий запрос')}
                     </h3>
                     <p className="mt-1 text-xs text-muted">
                       {l.name} · <a href={`tel:${l.phone.replace(/[^+\d]/g, '')}`} className="hover:text-accent">{l.phone}</a>
                       {l.channel && ` · ${l.channel}`}
                     </p>
+                    {!!l.items?.length && (
+                      <ul className="mt-2 space-y-1 text-sm">
+                        {l.items.map((item) => (
+                          <li key={item.id}>
+                            <Link href={'/product/' + item.slug} className="hover:text-accent">{item.title}</Link>
+                            {' × '}{item.qty}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     {l.message && (
                       <p className="mt-2.5 rounded-lg border border-line bg-sunken px-3 py-2 text-xs leading-relaxed text-muted">
                         {l.message}

@@ -17,7 +17,7 @@ export function ProductGallery({ images, title }: { images: string[]; title: str
   }
 
   return (
-    <div>
+    <div className="min-w-0">
       <div className="relative aspect-[4/3] overflow-hidden rounded-card border border-line bg-sunken">
         <button
           type="button"

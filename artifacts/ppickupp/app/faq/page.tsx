@@ -1,11 +1,11 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { PremiumHero } from '@/components/premium-hero';
 import { faq } from '@/lib/content';
 
-export const metadata: Metadata = {
-  title: 'Вопросы и ответы',
-  description: 'Ответы на частые вопросы о подборе, установке, гарантии и доставке.',
-};
+export const metadata = pageMetadata('/faq', {
+  title: "Подбор, установка и гарантия — вопросы покупателей",
+  description: "Ответы на вопросы о выборе оборудования по модели пикапа, установке, гарантии и доставке заказа Pickup King.",
+});
 
 export default function FaqPage() {
   return (

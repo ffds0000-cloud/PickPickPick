@@ -3,9 +3,52 @@ import { PremiumHero } from '@/components/premium-hero';
 import { categoryHeroScene } from '@/lib/premium-scenes';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { CatalogSelectionLinks } from '@/components/catalog-selection-links';
 import { CatalogBrowser } from '@/components/catalog-browser';
 import { Icon } from '@/components/icons';
+import { breadcrumbSchema, pageMetadata, schemaJson } from '@/lib/seo';
 import { categories, categoryMap } from '@/lib/catalog-meta';
+
+import { resolveCatalogVehicle, type CatalogVehicleQuery } from '@/lib/products';
+
+const categorySeo: Record<string, [string, string]> = {
+  "rollety": [
+    "Роллеты на кузов пикапа — электрические и механические",
+    "Подберите роллету на кузов пикапа по марке и модели. Сравните электрический и ручной привод, проверьте длину кузова и цену комплекта."
+  ],
+  "kryshki": [
+    "Секционные крышки кузова пикапа",
+    "Крышки для кузова пикапа на 3, 4 и 5 секций. Выберите модель автомобиля и сравните материалы, конструкцию и цены."
+  ],
+  "kungi": [
+    "Кунги для пикапов — экспедиционные и туристические",
+    "Подберите кунг для кузова пикапа по марке и модели. Сравните варианты остекления, доступ к грузу и характеристики моделей."
+  ],
+  "dugi": [
+    "Дуги и каркасы в кузов пикапа",
+    "Защитные и экспедиционные дуги в кузов пикапа. Сравните варианты крепления и подберите каркас с учётом установленной роллеты или крышки."
+  ],
+  "diski": [
+    "Колёсные диски для пикапов",
+    "Колёсные диски для пикапов с подбором по диаметру, вылету, ширине и разболтовке. Смотрите характеристики, цены и наличие."
+  ],
+  "vkladysh": [
+    "Вкладыши и настилы в кузов пикапа",
+    "Подберите вкладыш в кузов пикапа, настил или грузовую платформу по модели автомобиля и размерам грузового отсека."
+  ],
+  "tyuning": [
+    "Внешний тюнинг пикапов — бамперы и обвесы",
+    "Силовые бамперы, обвесы и детали внешнего тюнинга пикапов. Проверьте применяемость по модели автомобиля и характеристики по карточке."
+  ],
+  "ekspediciya": [
+    "Туризм и экспедиционное оснащение пикапов",
+    "Экспедиционное оснащение для поездок на пикапе. Подберите аксессуары для размещения, крепления и перевозки снаряжения."
+  ],
+  "oborudovanie": [
+    "Оборудование для пикапов — лебёдки и аксессуары",
+    "Лебёдки, фаркопы, ящики и другое оборудование для пикапов. Сравните размеры, способы крепления и комплектации перед заказом."
+  ]
+};
 
 export function generateStaticParams() {
   return categories.map((c) => ({ category: c.slug }));
@@ -13,30 +56,46 @@ export function generateStaticParams() {
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ category: string }>;
+  searchParams: Promise<CatalogVehicleQuery & { subcategory?: string }>;
 }): Promise<Metadata> {
   const { category } = await params;
   const cat = categoryMap[category];
   if (!cat) return { title: 'Категория не найдена' };
-  return {
-    title: `${cat.title} для пикапов`,
-    description: cat.subtitle,
-  };
+  const [title, description] = categorySeo[cat.slug] ?? [cat.title, cat.subtitle];
+  const { brand, vehicle, model, subcategory } = await searchParams;
+  return pageMetadata('/catalog/' + cat.slug, {
+    title,
+    description,
+    ...(brand || vehicle || model || subcategory ? { robots: { index: false, follow: true } } : {}),
+  });
 }
 
 export default async function CategoryPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ category: string }>;
+  searchParams: Promise<CatalogVehicleQuery & { subcategory?: string }>;
 }) {
   const { category } = await params;
   const cat = categoryMap[category];
 
   if (!cat) notFound();
+  const query = await searchParams;
+  const { brand, vehicle } = resolveCatalogVehicle(query);
+  const subcategory = typeof query.subcategory === 'string' ? query.subcategory : undefined;
+  const breadcrumbs = breadcrumbSchema([
+    { name: 'Главная', path: '/' },
+    { name: 'Каталог', path: '/catalog' },
+    { name: cat.title, path: '/catalog/' + cat.slug },
+  ]);
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schemaJson(breadcrumbs) }} />
       <PremiumHero scene={categoryHeroScene(cat.slug)}>
         <div className="container-app py-10">
           <nav className="flex items-center gap-2 text-xs text-muted">
@@ -51,13 +110,14 @@ export default async function CategoryPage({
             <span className="text-app">{cat.title}</span>
           </nav>
           <h1 className="font-display mt-3 text-3xl font-extrabold sm:text-4xl">
-            {cat.title}
+            {categorySeo[cat.slug]?.[0] ?? cat.title}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">{cat.subtitle}</p>
         </div>
       </PremiumHero>
 
-      <CatalogBrowser lockedCategory={cat.slug} />
+      <CatalogBrowser key={JSON.stringify([brand, vehicle, subcategory])} lockedCategory={cat.slug} requestedSubcategory={subcategory} initialBrand={brand} initialVehicle={vehicle} />
+      <CatalogSelectionLinks category={cat.slug} />
     </>
   );
 }

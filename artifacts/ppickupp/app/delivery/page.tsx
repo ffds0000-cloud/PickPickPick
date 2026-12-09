@@ -1,11 +1,11 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { PremiumHero } from '@/components/premium-hero';
 import { Icon } from '@/components/icons';
 
-export const metadata: Metadata = {
-  title: 'Доставка и оплата',
-  description: 'Способы доставки и оплаты, сроки и стоимость.',
-};
+export const metadata = pageMetadata('/delivery', {
+  title: "Доставка и оплата оборудования для пикапов",
+  description: "Условия доставки оборудования Pickup King по России, способы оплаты, сроки и стоимость отправки заказа.",
+});
 
 export default function DeliveryPage() {
   return (

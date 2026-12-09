@@ -1,16 +1,21 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { Icon } from '@/components/icons';
 import { AddToCartButton } from '@/components/add-to-cart-button';
-import { ProductCard } from '@/components/product-card';
-import { products, productMap, productWarranty } from '@/lib/products';
+import { RelatedProductsCarousel } from '@/components/related-products-carousel';
+import { catalogVehicles, catalogBrandName, products, productMap, productWarranty } from '@/lib/products';
 import { ProductGallery } from '@/components/product-gallery';
-import importedDetails from '@/lib/mbm-product-details.json';
-
-const productDetails: Record<string, { specs: Record<string, string>; paragraphs: string[] }> = importedDetails;
+import { getProductContent } from '@/lib/product-content';
+import { breadcrumbSchema, pageMetadata, schemaJson, siteLink } from '@/lib/seo';
 import { categoryMap } from '@/lib/catalog-meta';
+import { catalogSelections, selectionPath } from '@/lib/catalog-selections';
 import { formatPrice } from '@/lib/utils';
+
+function displayVehicle(label: string) {
+  const option = catalogVehicles.find((entry) => entry.label === label);
+  return option ? catalogBrandName(option.brand) + ' ' + option.name : label;
+}
 
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
@@ -24,23 +29,26 @@ export async function generateMetadata({
   const { slug } = await params;
   const p = productMap[slug];
   if (!p) return { title: 'Товар не найден' };
-  return {
-    title: p.title,
-    description: `${p.title}. ${p.summary} Гарантия ${productWarranty}.`.slice(0, 180),
-  };
+  const content = getProductContent(p);
+  return pageMetadata('/product/' + p.slug, {
+    title: content.title,
+    description: content.description,
+    openGraph: { images: p.images.slice(0, 1).map(siteLink) },
+  });
 }
 
 export default async function ProductPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ vehicle?: string }>;
 }) {
   const { slug } = await params;
   const product = productMap[slug];
   if (!product) notFound();
 
-  const details = productDetails[product.id];
-  if (!details) redirect(`/catalog/${product.category}`);
+  const details = getProductContent(product);
   const cat = categoryMap[product.category];
   const specs = { ...details.specs, Гарантия: productWarranty };
   const structuredProduct = {
@@ -48,25 +56,44 @@ export default async function ProductPage({
     '@type': 'Product',
     name: product.title,
     description: details.paragraphs.join(' '),
-    image: product.images,
-    ...(details.specs.Артикул ? { sku: details.specs.Артикул } : {}),
+    url: siteLink('/product/' + product.slug),
+    image: product.images.map(siteLink),
+    sku: details.specs.Артикул || product.id,
     ...(!product.priceOnRequest ? {
       offers: {
         '@type': 'Offer',
+        url: siteLink('/product/' + product.slug),
         priceCurrency: 'RUB',
+        seller: { '@type': 'Organization', name: 'Pickup King' },
         price: product.price,
         availability: product.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       },
     } : {}),
   };
-  const related = products
-    .filter((p) => p.id !== product.id && p.category === product.category)
-    .slice(0, 3);
+  const { vehicle: requestedVehicle } = await searchParams;
+  const matchedVehicles = catalogVehicles.filter(({ label }) => product.compatible.includes(label));
+  const selectedVehicle = catalogVehicles.find(({ label }) => label === requestedVehicle &&
+    (product.universal || product.compatible.includes(label)));
+  const vehicle = (selectedVehicle ?? matchedVehicles[0])?.label;
+  const related = vehicle ? products
+    .filter((candidate) => candidate.id !== product.id && candidate.compatible.includes(vehicle))
+    .sort((a, b) => Number(b.category === product.category) - Number(a.category === product.category))
+    .slice(0, 10) : [];
+  const selectionLinks = catalogSelections.filter((selection) =>
+    (!selection.category || selection.category === product.category) &&
+    selection.vehicles.some((model) => product.compatible.includes(model)),
+  ).slice(0, 3);
+  const breadcrumbs = breadcrumbSchema([
+    { name: 'Главная', path: '/' },
+    { name: 'Каталог', path: '/catalog' },
+    ...(cat ? [{ name: cat.title, path: '/catalog/' + cat.slug }] : []),
+    { name: product.title, path: '/product/' + product.slug },
+  ]);
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{
-        __html: JSON.stringify(structuredProduct).replace(/</g, '\\u003c'),
+        __html: schemaJson([structuredProduct, breadcrumbs]),
       }} />
       <div className="container-app pt-6">
         <nav className="flex flex-wrap items-center gap-2 text-xs text-muted">
@@ -91,7 +118,7 @@ export default async function ProductPage({
       </div>
 
       <article className="container-app py-8">
-        <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8">
           <ProductGallery images={product.images} title={product.title} />
 
           {/* info */}
@@ -160,12 +187,12 @@ export default async function ProductPage({
         </div>
 
         {/* tabs: description + specs */}
-        <div className="mt-12 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+        <div className="mt-8 grid grid-cols-1 gap-5 lg:mt-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-6">
           <section>
             <h2 className="font-display text-xl font-extrabold">
               Подробнее о товаре
             </h2>
-            <div className="prose-sm mt-4 space-y-3 text-sm leading-relaxed text-muted">
+            <div className="mt-4 space-y-3 rounded-card border border-line bg-elevated px-4 py-4 text-sm leading-relaxed text-muted">
               {details.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
           </section>
@@ -186,16 +213,43 @@ export default async function ProductPage({
           </section>
         </div>
 
-        {related.length > 0 && (
-          <section className="mt-14">
-            <h2 className="font-display text-xl font-extrabold">
-              Похожие товары
-            </h2>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {related.map((p) => (
-                <ProductCard key={p.id} product={p} />
+        {selectionLinks.length > 0 && (
+          <nav className="mt-8" aria-labelledby="product-selections">
+            <h2 id="product-selections" className="font-display text-lg font-bold">Подборки для этой модели</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {selectionLinks.map((selection) => (
+                <Link key={selection.slug} href={selectionPath(selection.slug)} className="btn btn-outline">
+                  {selection.title}
+                </Link>
               ))}
             </div>
+          </nav>
+        )}
+
+        {vehicle ? (
+          <section className="mt-14" aria-labelledby="related-products">
+            <h2 id="related-products" className="font-display text-xl font-extrabold">Похожие товары</h2>
+            <p className="mt-1 text-sm text-muted">Для {displayVehicle(vehicle)}</p>
+            {matchedVehicles.length > 1 && (
+              <nav className="mt-3 flex flex-wrap gap-2" aria-label="Автомобиль для подбора похожих товаров">
+                {matchedVehicles.map((option) => (
+                  <Link key={option.label} href={{ pathname: '/product/' + product.slug, query: { vehicle: option.label }, hash: 'related-products' }}
+                    className="chip" data-active={option.label === vehicle} aria-current={option.label === vehicle ? 'true' : undefined}>
+                    {displayVehicle(option.label)}
+                  </Link>
+                ))}
+              </nav>
+            )}
+            {related.length > 0 ? (
+              <RelatedProductsCarousel key={vehicle} products={related} vehicle={vehicle} />
+            ) : (
+              <p className="mt-4 text-sm text-muted">Других товаров для этой модели пока нет в каталоге.</p>
+            )}
+          </section>
+        ) : (
+          <section className="mt-14" aria-labelledby="related-products">
+            <h2 id="related-products" className="font-display text-xl font-extrabold">Похожие товары</h2>
+            <Link href="/catalog" className="btn btn-outline mt-4">Подобрать товары по автомобилю</Link>
           </section>
         )}
       </article>

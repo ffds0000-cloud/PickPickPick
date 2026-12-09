@@ -1,5 +1,6 @@
+import { businessEmail } from '@/lib/business-contacts';
+import { BusinessPhoneLinks } from '@/components/business-phone-links';
 import Link from 'next/link';
-import { Icon } from './icons';
 import { PickupKingMark } from './pickup-king-mark';
 import { categories } from '@/lib/catalog-meta';
 import { cityNames } from '@/lib/content';
@@ -22,6 +23,7 @@ const columns = [
     links: [
       { href: '/portfolio', label: 'Портфолио работ' },
       { href: '/about', label: 'О компании' },
+      { href: '/certificates', label: 'Сертификаты' },
       { href: '/reviews', label: 'Отзывы' },
       { href: '/blog', label: 'Блог' },
       { href: '/login', label: 'Личный кабинет' },
@@ -37,23 +39,16 @@ export function Footer() {
       <div className="border-b border-line">
         <div className={`container-app grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-center ${pageBackground.invite}`}>
           <div>
-            <p className="section-label">Подбор за 1 час</p>
+            <p className="section-label">Быстрое оснащение</p>
             <h2 className="font-display mt-2 text-2xl leading-tight font-extrabold sm:text-3xl">
-              Не знаете, что подойдёт вашему пикапу?
+              Подберём оборудование для вашего пикапа
             </h2>
-            <p className="mt-2 max-w-lg text-sm text-muted">
-              Пришлите марку, модель и год выпуска — подберём совместимое
-              оборудование и рассчитаем стоимость установки.
-            </p>
-          </div>
+            </div>
           <div className="flex flex-wrap gap-2 lg:justify-end">
             <Link href="/contact" className="btn btn-accent">
               Оставить заявку
             </Link>
-            <a href="tel:+79204330111" className="btn btn-outline">
-              <Icon.Phone className="h-4 w-4" />
-              Позвонить
-            </a>
+            <BusinessPhoneLinks className="btn btn-outline" />
           </div>
         </div>
       </div>
@@ -61,23 +56,15 @@ export function Footer() {
       <div className="container-app grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-5">
         {/* brand */}
         <div className="lg:col-span-2">
-          <div data-typography="brand" className="flex items-center gap-2.5">
-            <PickupKingMark />
-            <span className="font-display text-lg leading-none font-extrabold">
-              Pickup King
-            </span>
-          </div>
+          <PickupKingMark />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
             Оснащение пикапов и внедорожников: роллеты, кунги, крышки кузова,
-            дуги и экспедиционное оборудование. Проектируем, производим и
+            дуги и экспедиционное оборудование. Подбираем, доставляем и
             устанавливаем в 32 городах России.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
-            <a href="tel:+79204330111" className="btn btn-outline !py-2 !text-xs">
-              +7 (920) 433-01-11
-            </a>
-            <a href="mailto:info@tayga-auto.ru" className="btn btn-outline !py-2 !text-xs">
-              info@tayga-auto.ru
+            <a href={'mailto:' + businessEmail} className="btn btn-outline !py-2 !text-xs">
+              {businessEmail}
             </a>
           </div>
         </div>

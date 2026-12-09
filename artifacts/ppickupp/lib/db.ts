@@ -22,6 +22,15 @@ export type User = {
 
 export type RequestStatus = 'new' | 'in-progress' | 'closed';
 
+export type LeadItem = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  price: number;
+  qty: number;
+};
+
 export type Lead = {
   id: string;
   createdAt: string;
@@ -33,6 +42,7 @@ export type Lead = {
   channel: string;
   userId?: string;
   source?: string;
+  items?: LeadItem[];
   delivered?: boolean;
   deliveryError?: string;
 };

@@ -1,12 +1,12 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { PremiumHero } from '@/components/premium-hero';
-import { Icon } from '@/components/icons';
+
 import { reviews } from '@/lib/content';
 
-export const metadata: Metadata = {
-  title: 'Отзывы',
-  description: 'Отзывы владельцев пикапов о нашем оборудовании и установке.',
-};
+export const metadata = pageMetadata('/reviews', {
+  title: "Отзывы о компании «Пикап Кинг» и опыт владельцев пикапов",
+  description: "Отзывы и опыт владельцев пикапов по подбору и установке роллет, кунгов, крышек кузова и аксессуаров для тюнинга.",
+});
 
 export default function ReviewsPage() {
   return (
@@ -15,26 +15,20 @@ export default function ReviewsPage() {
         <div className="container-app py-12">
           <p className="section-label">Отзывы</p>
           <h1 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
-            Глазами владельцев
+            Отзывы глазами владельцев
           </h1>
-          <div className="mt-5 flex flex-wrap items-center gap-6 rounded-card border border-line bg-elevated px-6 py-5">
-            <div>
-              <p className="font-display text-4xl font-extrabold">4,9</p>
-              <div className="mt-1 flex gap-0.5 text-accent">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Icon.Star key={i} className="h-4 w-4" />
-                ))}
-              </div>
-            </div>
-            <p className="text-sm text-muted">
-              98 отзывов · 67 оценок на картах
-            </p>
-          </div>
+          <p className="mt-4 text-sm text-muted">
+            Отзывы о компании «Пикап Кинг» помогут узнать, как владельцы выбирают оборудование для тюнинга пикапов: роллеты, кунги, крышки кузова и аксессуары.
+          </p>
+          <button type="button" disabled className="btn btn-outline mt-4">
+            Все отзывы на Яндекс Картах
+          </button>
         </div>
       </PremiumHero>
 
       <div className="container-app max-w-3xl py-12">
         <div className="space-y-3">
+          <p className="text-xs text-muted">Опыт клиентов МБМ · Яндекс Карты</p>
           {reviews.map((r) => (
             <article
               key={r.name}
@@ -47,11 +41,6 @@ export default function ReviewsPage() {
                 <div>
                   <p className="text-sm font-semibold">{r.name}</p>
                   <p className="text-xs text-subtle">{r.date}</p>
-                </div>
-                <div className="ml-auto flex gap-0.5 text-accent">
-                  {Array.from({ length: r.rating }).map((_, i) => (
-                    <Icon.Star key={i} className="h-3.5 w-3.5" />
-                  ))}
                 </div>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-muted">{r.text}</p>

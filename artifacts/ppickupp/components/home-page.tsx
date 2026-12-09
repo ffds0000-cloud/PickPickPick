@@ -1,22 +1,20 @@
+import { BusinessPhoneLinks } from './business-phone-links';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Icon } from './icons';
 import { TaigaRidge } from './pickup-art';
 import { categories } from '@/lib/catalog-meta';
-import { products, productStats } from '@/lib/products';
-import { projects, reviews, services } from '@/lib/content';
+import { productStats } from '@/lib/products';
+import { reviews, services } from '@/lib/content';
+import { portfolioWorks } from '@/lib/portfolio';
+import { PortfolioCard } from './portfolio-card';
 import { VehicleFinder } from './vehicle-finder';
-import { ProductCard } from './product-card';
-import { PhotoStrip } from './photo-backdrop';
+import { PopularProducts } from './popular-products';
+import { CertificateGrid } from './certificate-grid';
 import { PremiumBackdrop } from './premium-hero';
-import { vehicleImages } from '@/lib/vehicle-images';
 import { formatPrice } from '@/lib/utils';
 
 export function HomePage() {
-  const featured = products
-    .filter((p) => p.badges.includes('Топ'))
-    .slice(0, 6);
-
   return (
     <>
       {/* ================= HERO ================= */}
@@ -30,25 +28,23 @@ export function HomePage() {
             <div className="relative z-10">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-ink-950/60 px-3 py-1.5 text-xs text-ink-100 backdrop-blur-sm">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                Собственное производство · 32 города
+                Большой ассортимент · Товары на складе
               </div>
 
               <h1
                 id="hero-title"
                 className="font-display mt-5 text-[1.85rem] leading-[1.05] font-extrabold text-white min-[400px]:text-4xl sm:text-5xl lg:text-6xl"
               >
-                Оснащение
+                Тюнинг и оснащение
                 <br />
-                <span className="text-accent">пикапов</span> и внедорожников
+                <span className="text-accent">пикапов</span>
               </h1>
 
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-200">
-                Роллеты, кунги, крышки кузова и дуги — от чертежа до установки
-                под ключ. Подбираем оборудование под ваш автомобиль, чтобы
-                встало с первого раза.
+              <p className="mt-3 max-w-xl text-base leading-relaxed text-ink-200 lg:mt-5">
+                Роллеты, кунги, крышки кузова и дуги. Подберём оборудование под ваш пикап, доставим и установим.
               </p>
 
-              <div className="hero-cta-actions mt-7 flex flex-wrap gap-4">
+              <div className="hero-cta-actions mt-5 flex flex-wrap gap-2 lg:mt-7 lg:gap-4">
                 <Link href="/catalog" className="btn btn-accent !px-6 !py-3">
                   Открыть каталог
                   <Icon.Arrow className="h-4 w-4" />
@@ -61,21 +57,32 @@ export function HomePage() {
                 </a>
               </div>
 
-              {/* stats */}
-              <dl className="mt-10 grid max-w-lg grid-cols-3 gap-px overflow-hidden rounded-card border border-white/15 bg-white/15">
-                {[
-                  { v: `${productStats.categories}+`, l: 'категорий' },
-                  { v: String(productStats.models), l: 'моделей авто' },
-                  { v: '32', l: 'города' },
-                ].map((s) => (
-                  <div key={s.l} className="bg-ink-950/75 px-3 py-3.5 backdrop-blur-sm sm:px-4">
-                    <dt className="font-display text-2xl font-extrabold text-white">
-                      {s.v}
-                    </dt>
-                    <dd className="mt-0.5 text-xs text-ink-300">{s.l}</dd>
-                  </div>
-                ))}
-              </dl>
+              <div className="mt-5 grid max-w-2xl gap-3 min-[480px]:grid-cols-[3fr_2.2fr] lg:mt-10">
+                <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-card border border-white/15 bg-white/15">
+                  {[
+                    { v: `${productStats.categories}+`, l: 'категорий' },
+                    { v: String(productStats.models), l: 'моделей авто' },
+                    { v: '32', l: 'города' },
+                  ].map((s) => (
+                    <div key={s.l} className="bg-ink-950/75 px-3 py-3.5 backdrop-blur-sm sm:px-4">
+                      <dt className="font-display text-2xl font-extrabold text-white">
+                        {s.v}
+                      </dt>
+                      <dd className="mt-0.5 text-xs text-ink-300">{s.l}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <Link
+                  href="/configurator"
+                  className="btn btn-accent !justify-between !gap-2 !px-3 !py-3.5 !text-left sm:!px-4"
+                >
+                  <span>
+                    <span className="font-display block text-sm font-extrabold sm:text-base">3D-конфигуратор</span>
+                    <span className="mt-0.5 block text-xs text-white">Примерьте оборудование на пикап</span>
+                  </span>
+                  <Icon.Arrow className="h-4 w-4 shrink-0" />
+                </Link>
+              </div>
             </div>
 
           </div>
@@ -84,25 +91,24 @@ export function HomePage() {
 
       {/* ================= TREAD STRIP ================= */}
       <div className="relative overflow-hidden border-b border-line bg-sunken py-3">
-        <div className="tread absolute inset-0 text-[var(--line)] opacity-60" />
         <div className="container-app relative flex flex-wrap items-center justify-center gap-x-8 gap-y-1 text-[11px] font-semibold tracking-[0.18em] text-muted uppercase">
           <span>Роллеты</span>
-          <span className="text-accent">◆</span>
+          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-accent"></span>
           <span>Кунги</span>
-          <span className="text-accent">◆</span>
+          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-accent"></span>
           <span>Крышки кузова</span>
-          <span className="text-accent">◆</span>
+          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-accent"></span>
           <span>Дуги</span>
-          <span className="text-accent">◆</span>
+          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-accent"></span>
           <span>Оборудование</span>
-          <span className="text-accent">◆</span>
+          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-accent"></span>
           <span>Установка</span>
         </div>
       </div>
 
       {/* ================= FINDER ================= */}
       <section id="finder" className="container-app scroll-mt-24 py-14">
-        <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+        <VehicleFinder intro={
           <div>
             <p className="section-label">Мастер подбора</p>
             <h2 className="font-display mt-2 text-3xl leading-tight font-extrabold sm:text-4xl">
@@ -116,7 +122,7 @@ export function HomePage() {
               {[
                 'Только совместимые по модели позиции',
                 'Отдельно показываем универсальные решения',
-                'Сразу видно наличие и срок изготовления',
+                'Сразу видно наличие и условия заказа',
               ].map((t) => (
                 <li key={t} className="flex items-start gap-2.5 text-sm">
                   <Icon.Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
@@ -125,9 +131,7 @@ export function HomePage() {
               ))}
             </ul>
           </div>
-
-          <VehicleFinder />
-        </div>
+        } />
       </section>
 
       {/* ================= CATEGORIES ================= */}
@@ -158,7 +162,7 @@ export function HomePage() {
                     <h3 className="font-display text-xl leading-snug font-bold transition-colors group-hover:text-accent sm:text-[1.375rem]">
                       {c.title}
                     </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                    <p className="mt-1.5 hidden text-xs leading-relaxed text-muted lg:block">
                       {c.subtitle}
                     </p>
                   </div>
@@ -188,38 +192,28 @@ export function HomePage() {
           </Link>
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
+        <PopularProducts />
+      </section>
+
+      <section id="certificates" aria-labelledby="certificates-title" className="scroll-mt-24 border-t border-line bg-sunken py-14">
+        <div className="container-app">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 id="certificates-title" className="font-display text-3xl font-extrabold sm:text-4xl">Наши сертификаты</h2>
+            <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
+              Pickup King подбирает качественное оборудование для тюнинга пикапов: крышки кузова, кунги, аксессуары и дополнительное оснащение. Представленные сертификаты производителей подтверждают соответствие указанных в них изделий техническим требованиям.
+            </p>
+          </div>
+          <CertificateGrid />
+          <div className="mt-7 text-center">
+            <Link href="/certificates" className="btn btn-outline">
+              О сертификации и документах <Icon.Arrow className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* ================= GALLERY ================= */}
-      {vehicleImages.length > 0 && (
-        <section className="border-t border-line bg-sunken py-14">
-          <div className="container-app">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="section-label">Галерея</p>
-                <h2 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
-                  Техника в работе
-                </h2>
-              </div>
-              <Link href="/portfolio" className="btn btn-outline">
-                Портфолио
-                <Icon.Arrow className="h-4 w-4" />
-              </Link>
-            </div>
-
-            <PhotoStrip slides={vehicleImages} className="mt-8" />
-          </div>
-        </section>
-      )}
-
       {/* ================= PROCESS ================= */}
       <section className="relative overflow-hidden border-y border-line bg-ink-950 py-16 text-ink-100">
-        <div className="tread absolute inset-0 text-white/[0.04]" />
         <div className="container-app relative">
           <p className="section-label">Как мы работаем</p>
           <h2 className="font-display mt-2 max-w-2xl text-3xl font-extrabold sm:text-4xl">
@@ -236,7 +230,7 @@ export function HomePage() {
               {
                 n: '02',
                 t: 'Доставка',
-                d: 'Отгружаем со склада или запускаем изготовление. Доставка по РФ, срок зависит от региона.',
+                d: 'Отгружаем со склада или уточняем срок поставки. Доставляем по России.',
               },
               {
                 n: '03',
@@ -264,54 +258,17 @@ export function HomePage() {
           <div>
             <p className="section-label">Портфолио</p>
             <h2 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
-              Работы наших клиентов
+              Наши работы
             </h2>
           </div>
           <Link href="/portfolio" className="btn btn-outline">
-            {productStats.projects} проектов
+            Все работы
             <Icon.Arrow className="h-4 w-4" />
           </Link>
         </div>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {projects.slice(0, 6).map((p) => (
-            <article
-              key={p.id}
-              className="group relative aspect-[4/3] overflow-hidden rounded-card border border-line bg-elevated"
-            >
-              {p.image ? (
-                <Image
-                  src={p.image}
-                  alt={`${p.brand} ${p.model} — ${p.title}`}
-                  fill
-                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-              ) : (
-                <div className="absolute inset-0 flex items-center justify-center blueprint">
-                  <Icon.Car className="h-16 w-16 text-steel/40 transition-transform duration-300 group-hover:scale-110" />
-                </div>
-              )}
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-950/95 to-transparent p-4">
-                <p className="text-[11px] font-bold tracking-wider text-plum-soft uppercase">
-                  {p.brand} {p.model}
-                </p>
-                <h3 className="mt-1 text-sm font-semibold text-white">
-                  {p.title}
-                </h3>
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {p.equipment.map((e) => (
-                    <span
-                      key={e}
-                      className="rounded border border-white/25 px-1.5 py-0.5 text-[10px] text-ink-200"
-                    >
-                      {e}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </article>
-          ))}
+          {portfolioWorks.slice(0, 6).map((work) => <PortfolioCard key={work.slug} work={work} />)}
         </div>
       </section>
 
@@ -333,19 +290,21 @@ export function HomePage() {
 
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {services.slice(0, 4).map((s) => (
-              <article
+              <Link
                 key={s.slug}
-                className="rounded-card border border-line bg-elevated p-5 transition-shadow hover:shadow-lift"
+                href={'/service/' + s.slug}
+                className="group flex flex-col rounded-card border border-line bg-elevated p-5 transition hover:border-accent hover:shadow-lift"
               >
                 <Icon.Wrench className="h-6 w-6 text-accent" />
                 <h3 className="font-display mt-3 text-sm font-bold">{s.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                <p className="mt-1.5 hidden text-xs leading-relaxed text-muted lg:block">
                   {s.description}
                 </p>
-                <p className="mt-3 text-sm font-semibold">
+                <p className="mt-auto flex items-center justify-between gap-2 pt-3 text-sm font-semibold">
                   от {formatPrice(s.priceFrom)}
+                  <Icon.Arrow className="h-4 w-4 text-accent" />
                 </p>
-              </article>
+              </Link>
             ))}
           </div>
         </div>
@@ -357,30 +316,18 @@ export function HomePage() {
           <div>
             <p className="section-label">Отзывы</p>
             <h2 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">
-              Что говорят владельцы
+              Отзывы глазами владельцев
             </h2>
-            <div className="mt-6 flex items-center gap-4 rounded-card border border-line bg-elevated p-5">
-              <div className="text-center">
-                <p className="font-display text-4xl font-extrabold">4,9</p>
-                <div className="mt-1 flex gap-0.5 text-accent">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Icon.Star key={i} className="h-3.5 w-3.5" />
-                  ))}
-                </div>
-              </div>
-              <div className="border-l border-line pl-4 text-sm">
-                <p className="font-semibold">98 отзывов</p>
-                <p className="mt-0.5 text-xs text-muted">
-                  на картах и в профильных каналах
-                </p>
-              </div>
-            </div>
-            <Link href="/reviews" className="btn btn-outline mt-4">
-              Все отзывы
-            </Link>
+            <p className="mt-3 text-sm text-muted">
+              Отзывы о компании «Пикап Кинг» помогут узнать, как владельцы выбирают оборудование для тюнинга пикапов: роллеты, кунги, крышки кузова и аксессуары.
+            </p>
+            <button type="button" disabled className="btn btn-outline mt-4">
+              Все отзывы на Яндекс Картах
+            </button>
           </div>
 
           <div className="space-y-3">
+            <p className="text-xs text-muted">Опыт клиентов МБМ · Яндекс Карты</p>
             {reviews.slice(0, 3).map((r) => (
               <article
                 key={r.name}
@@ -393,11 +340,6 @@ export function HomePage() {
                   <div>
                     <p className="text-sm font-semibold">{r.name}</p>
                     <p className="text-xs text-subtle">{r.date}</p>
-                  </div>
-                  <div className="ml-auto flex gap-0.5 text-accent">
-                    {Array.from({ length: r.rating }).map((_, i) => (
-                      <Icon.Star key={i} className="h-3.5 w-3.5" />
-                    ))}
                   </div>
                 </div>
                 <p className="mt-3 text-sm leading-relaxed text-muted">{r.text}</p>
@@ -419,13 +361,7 @@ export function HomePage() {
             <Link href="/contact" className="btn btn-accent !px-6 !py-3">
               Оставить заявку
             </Link>
-            <a
-              href="tel:+79204330111"
-              className="btn btn-outline !border-white/30 !px-6 !py-3 !text-white hover:!border-accent hover:!text-accent"
-            >
-              <Icon.Phone className="h-4 w-4" />
-              +7 (920) 433-01-11
-            </a>
+            <BusinessPhoneLinks className="btn btn-outline !border-white/30 !px-6 !py-3 !text-white hover:!border-accent hover:!text-accent" />
           </div>
         </div>
       </section>

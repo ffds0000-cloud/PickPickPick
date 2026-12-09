@@ -1,15 +1,15 @@
-import type { Metadata } from 'next';
+import { BusinessPhoneLinks } from '@/components/business-phone-links';
+import { pageMetadata } from '@/lib/seo';
 import { PremiumHero } from '@/components/premium-hero';
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
 import { services, cities } from '@/lib/content';
 import { formatPrice } from '@/lib/utils';
 
-export const metadata: Metadata = {
-  title: 'Услуги установочного центра',
-  description:
-    'Дооснащение, тюнинг, шумоизоляция, антикоррозийная обработка, перетяжка, бронеплёнка и другие услуги.',
-};
+export const metadata = pageMetadata('/service', {
+  title: "Установка оборудования и тюнинг пикапов",
+  description: "Установка роллет, кунгов, крышек кузова и другого оборудования. Шумоизоляция, антикоррозийная обработка и оклейка защитной плёнкой.",
+});
 
 export default function ServicePage() {
   return (
@@ -30,24 +30,28 @@ export default function ServicePage() {
       <section id="services" className="container-app scroll-mt-24 py-12">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {services.map((s) => (
-            <article
+            <Link
               key={s.slug}
-              className="flex flex-col rounded-card border border-line bg-elevated p-5 shadow-card transition-shadow hover:shadow-lift"
+              href={'/service/' + s.slug}
+              className="flex flex-col rounded-card border border-line bg-elevated p-5 shadow-card transition hover:border-accent hover:shadow-lift"
             >
               <Icon.Wrench className="h-6 w-6 text-accent" />
               <h2 className="font-display mt-3 text-base font-bold">
                 {s.title}
               </h2>
-              <p className="mt-2 flex-1 text-xs leading-relaxed text-muted">
+              <p className="mt-2 hidden flex-1 text-xs leading-relaxed text-muted lg:block">
                 {s.description}
               </p>
               <div className="mt-4 flex items-end justify-between border-t border-line pt-3">
                 <span className="text-sm font-semibold">
                   от {formatPrice(s.priceFrom)}
                 </span>
-                <span className="text-[11px] text-subtle">{s.duration}</span>
+                <span className="flex items-center gap-2 text-[11px] text-subtle">
+                  {s.duration}
+                  <Icon.Arrow className="h-4 w-4 text-accent" />
+                </span>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
       </section>
@@ -65,6 +69,8 @@ export default function ServicePage() {
               Записаться на сервис
             </Link>
           </div>
+
+          <div className="mt-4 flex flex-wrap gap-2"><BusinessPhoneLinks className="btn btn-outline" /></div>
 
           <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {cities.map((c) => (
@@ -84,15 +90,6 @@ export default function ServicePage() {
                   </span>
                 </div>
                 <p className="mt-2 text-xs text-muted">{c.address}</p>
-                {c.phone && (
-                  <a
-                    href={`tel:${c.phone.replace(/[^+\d]/g, '')}`}
-                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium hover:text-accent"
-                  >
-                    <Icon.Phone className="h-3.5 w-3.5" />
-                    {c.phone}
-                  </a>
-                )}
               </div>
             ))}
           </div>

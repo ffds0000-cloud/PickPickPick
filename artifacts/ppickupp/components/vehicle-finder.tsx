@@ -1,19 +1,26 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { catalogBrandName, catalogBrands, catalogVehicles, products } from '@/lib/products';
+import { categories, categoryMap } from '@/lib/catalog-meta';
 import { applyFilters } from '@/lib/filters';
 import { ProductCard } from './product-card';
 import { Icon } from './icons';
 import { cn, plural } from '@/lib/utils';
 
 type Step = 1 | 2 | 3;
+const RESULT_PREVIEW_LIMIT = 12;
 
-export function VehicleFinder({ compact = false }: { compact?: boolean }) {
+export function VehicleFinder({ compact = false, categorySlugs, intro }: {
+  compact?: boolean;
+  categorySlugs?: string[];
+  intro?: ReactNode;
+}) {
   const [step, setStep] = useState<Step>(1);
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
+  const [category, setCategory] = useState('');
 
   const brandList = catalogBrands;
   const models = useMemo(
@@ -23,13 +30,18 @@ export function VehicleFinder({ compact = false }: { compact?: boolean }) {
 
   const modelName = models.find((entry) => entry.label === model)?.name;
 
-  const matches = useMemo(
-    () => brand ? applyFilters(products, { brand, vehicle: model || undefined }) : [],
-    [brand, model],
-  );
+  const matches = useMemo(() => {
+    if (!brand) return [];
+    const candidates = categorySlugs ? products.filter((p) => categorySlugs.includes(p.category)) : products;
+    return applyFilters(candidates, { brand, vehicle: model || undefined });
+  }, [brand, model, categorySlugs]);
+
+  const availableCategories = categories.filter(({ slug }) => matches.some((product) => product.category === slug));
+  const results = category ? matches.filter((product) => product.category === category) : matches;
 
   const reset = () => {
     setStep(1);
+    setCategory('');
     setBrand('');
     setModel('');
   };
@@ -82,8 +94,9 @@ export function VehicleFinder({ compact = false }: { compact?: boolean }) {
     );
   }
 
-  return (
-    <div className="rounded-card border border-line bg-elevated shadow-card">
+  const showIntro = Boolean(intro) && step !== 3;
+  const panel = (
+    <div className="min-w-0 rounded-card border border-line bg-elevated shadow-card">
       {/* stepper */}
       <div className="flex items-center gap-1 border-b border-line px-5 py-4">
         {(['Марка', 'Модель', 'Подбор'] as const).map((label, i) => {
@@ -156,6 +169,7 @@ export function VehicleFinder({ compact = false }: { compact?: boolean }) {
                 <button
                   key={m.label}
                   onClick={() => {
+                    setCategory('');
                     setModel(m.label);
                     setStep(3);
                   }}
@@ -182,22 +196,48 @@ export function VehicleFinder({ compact = false }: { compact?: boolean }) {
                   {modelName}
                 </h3>
                 <p className="mt-1 text-sm text-muted">
-                  Найдено {matches.length} {plural(matches.length, ['товар', 'товара', 'товаров'])}
+                  Найдено {results.length} {plural(results.length, ['товар', 'товара', 'товаров'])}
                 </p>
               </div>
-              <button onClick={reset} className="btn btn-outline !text-xs">
-                Сменить авто
-              </button>
+              <div className="flex flex-wrap items-end gap-3">
+                {availableCategories.length > 0 && (
+                  <label className="text-xs font-semibold text-muted">
+                    <span className="mb-1 block">Раздел каталога</span>
+                    <select className="field !w-auto max-w-full" value={category} onChange={(event) => setCategory(event.target.value)}>
+                      <option value="">Все разделы</option>
+                      {availableCategories.map(({ slug, title }) => (
+                        <option key={slug} value={slug}>{title}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <button onClick={reset} className="btn btn-outline !text-xs">
+                  Сменить авто
+                </button>
+              </div>
             </div>
 
-            {matches.length > 0 && (
+            {results.length > 0 && (
               <>
-                <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {matches.slice(0, 6).map((p) => (
-                    <ProductCard key={p.id} product={p} />
+                <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {results.slice(0, RESULT_PREVIEW_LIMIT).map((p) => (
+                    <ProductCard key={p.id} product={p} vehicle={model} />
                   ))}
                 </div>
-                {matches.length > 6 && (
+                {category ? (
+                  <Link href={'/catalog/' + category + '?' + new URLSearchParams({ vehicle: model })}
+                    className="btn btn-outline mt-4">
+                    Смотреть весь раздел
+                  </Link>
+                ) : categorySlugs ? (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {categorySlugs.filter((slug) => matches.some((product) => product.category === slug)).map((slug) => (
+                      <Link key={slug} href={'/catalog/' + slug + '?' + new URLSearchParams({ vehicle: model })} className="btn btn-outline">
+                        {categoryMap[slug].title}
+                      </Link>
+                    ))}
+                  </div>
+                ) : matches.length > RESULT_PREVIEW_LIMIT && (
                   <Link href={catalogHref} className="btn btn-outline mt-4">
                     Все товары для {modelName}
                   </Link>
@@ -205,7 +245,7 @@ export function VehicleFinder({ compact = false }: { compact?: boolean }) {
               </>
             )}
 
-            {matches.length === 0 && (
+            {results.length === 0 && (
               <div className="mt-6 rounded-card border border-dashed border-line-strong py-14 text-center">
                 <p className="text-sm text-muted">
                   По этой модели пока нет оборудования в каталоге. Оставьте
@@ -219,6 +259,16 @@ export function VehicleFinder({ compact = false }: { compact?: boolean }) {
           </>
         )}
       </div>
+    </div>
+  );
+
+  return (
+    <div className={cn(
+      showIntro && 'grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center',
+      !showIntro && step !== 3 && 'mx-auto max-w-3xl',
+    )}>
+      {showIntro && intro}
+      {panel}
     </div>
   );
 }

@@ -1,12 +1,12 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { PremiumHero } from '@/components/premium-hero';
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
 
-export const metadata: Metadata = {
-  title: 'Блог',
-  description: 'Статьи о подготовке пикапа, подборе оборудования и экспедициях.',
-};
+export const metadata = pageMetadata('/blog', {
+  title: "Подбор оборудования и подготовка пикапа — блог",
+  description: "Статьи о выборе оборудования для кузова, подготовке пикапа и оснащении для поездок и экспедиций.",
+});
 
 const posts = [
   {
@@ -84,7 +84,7 @@ export default function BlogPage() {
               key={p.slug}
               className="group flex flex-col rounded-card border border-line bg-elevated shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift"
             >
-              <div className="relative aspect-[16/9] border-b border-line bg-sunken blueprint">
+              <div className="relative aspect-[16/9] border-b border-line bg-sunken">
                 <div className="absolute inset-0 flex items-center justify-center">
                   <Icon.Car className="h-12 w-12 text-steel/40 transition-transform group-hover:scale-110" />
                 </div>

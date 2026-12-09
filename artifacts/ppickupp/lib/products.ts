@@ -536,6 +536,30 @@ export const catalogBrands = [...vehicleFilter.brands].sort((a, b) => {
     aName.localeCompare(bName, 'ru', { sensitivity: 'base', numeric: true });
 });
 export const catalogPriceMax = Math.ceil(Math.max(...products.map((p) => p.price)) / 5000) * 5000;
+export type CatalogVehicleQuery = {
+  brand?: string;
+  model?: string;
+  vehicle?: string;
+};
+
+export function resolveCatalogVehicle(query: CatalogVehicleQuery) {
+  const brandQuery = typeof query.brand === 'string' ? query.brand.toLowerCase() : '';
+  const brand = catalogBrands.find((entry) =>
+    entry.toLowerCase() === brandQuery || catalogBrandName(entry).toLowerCase() === brandQuery,
+  );
+  const vehicleQuery = typeof query.vehicle === 'string'
+    ? query.vehicle.replace(/^RAM /i, 'Dodge ')
+    : undefined;
+  const legacyMatches = vehicleQuery
+    ? catalogVehicles.filter((entry) => entry.label.startsWith(vehicleQuery + ' '))
+    : [];
+  const vehicle = catalogVehicles.find((entry) => entry.label === vehicleQuery) ??
+    (legacyMatches.length === 1 ? legacyMatches[0] : undefined) ??
+    catalogVehicles.find((entry) => entry.brand === brand && entry.model === query.model);
+
+  return { brand: vehicle?.brand ?? brand ?? '', vehicle: vehicle?.label };
+}
+
 export const productsById = Object.fromEntries(
   [...legacyProducts, ...products].map((p) => [p.id, p]),
 ) as Record<string, Product>;

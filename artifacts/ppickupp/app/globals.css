@@ -52,7 +52,6 @@
   --button-shadow: 0 3px 12px rgb(85 39 64 / 20%);
   --hero-title: #ffffff;
   --hero-copy: #f5edf2;
-  --grid-line: rgba(18, 21, 23, 0.06);
   --shadow-card: 0 1px 2px rgba(11, 13, 14, 0.05), 0 8px 24px -12px rgba(11, 13, 14, 0.18);
   --shadow-lift: 0 2px 4px rgba(11, 13, 14, 0.06), 0 18px 40px -18px rgba(11, 13, 14, 0.32);
 }
@@ -74,7 +73,6 @@
   --button-highlight: #7c4868;
   --button-border: #aa7c98;
   --button-shadow: 0 3px 14px rgb(0 0 0 / 22%);
-  --grid-line: rgb(239 206 227 / 5%);
   --shadow-card: 0 1px 0 rgb(255 255 255 / 4%), 0 10px 28px -14px rgb(0 0 0 / 45%);
   --shadow-lift: 0 1px 0 rgb(239 206 227 / 8%), 0 18px 40px -14px rgb(0 0 0 / 55%);
 }
@@ -96,11 +94,7 @@ body {
 [data-theme='dark'] body {
   background-image:
     radial-gradient(ellipse 850px 600px at 95% 850px, rgb(126 64 99 / 14%), transparent 75%),
-    radial-gradient(ellipse 750px 650px at 0% 1800px, rgb(98 52 82 / 12%), transparent 75%),
-    linear-gradient(rgb(239 206 227 / 2%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(239 206 227 / 2%) 1px, transparent 1px);
-  background-size: auto, auto, 88px 88px, 88px 88px;
-  background-repeat: no-repeat, no-repeat, repeat, repeat;
+    radial-gradient(ellipse 750px 650px at 0% 1800px, rgb(98 52 82 / 12%), transparent 75%);
 }
 
 /* Soft plum on photography; deep plum on light reading surfaces. */
@@ -178,14 +172,6 @@ body {
 
 /* ---------- decorative ---------- */
 
-/* Blueprint grid backdrop used on hero / section headers */
-@utility blueprint {
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 56px 56px;
-}
-
 /* Diagonal hazard stripes — used for section dividers and CTA blocks */
 @utility hazard {
   background-image: repeating-linear-gradient(
@@ -193,14 +179,6 @@ body {
     var(--accent) 0 10px,
     transparent 10px 20px
   );
-}
-
-/* Протектор шины — повторяющаяся текстура для тёмных и сервисных полос */
-@utility tread {
-  background-image:
-    repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 40px),
-    repeating-linear-gradient(0deg, currentColor 0 2px, transparent 2px 30px);
-  background-size: 40px 30px;
 }
 
 /* Clip-path chamfer for cards: cut top-right corner */
@@ -298,7 +276,7 @@ body {
   transform: translateY(1px);
 }
 .btn:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -344,6 +322,7 @@ body {
 
 .field {
   width: 100%;
+  max-width: 100%;
   min-width: 0;
   border-radius: 10px;
   border: 1px solid var(--line);
@@ -352,6 +331,14 @@ body {
   padding: 0.65rem 0.85rem;
   font-size: 1rem;
   line-height: 1.6;
+}
+[data-theme='dark'] .field {
+  background: var(--bg-sunken);
+  border-color: var(--line-strong);
+}
+[data-theme='dark'] select option {
+  background: var(--bg-elevated);
+  color: var(--fg);
 }
 .field:focus {
   outline: none;

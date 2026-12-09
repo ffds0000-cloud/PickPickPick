@@ -1,16 +1,22 @@
 import type { NextRequest } from 'next/server';
+import { catalogSelections, selectionPath } from '@/lib/catalog-selections';
 import { categories } from '@/lib/catalog-meta';
+import { services } from '@/lib/content';
 import { products } from '@/lib/products';
+import { portfolioWorks, workPath } from '@/lib/portfolio';
+import { publicPagePaths, siteOrigin } from '@/lib/seo';
 
 export function GET(request: NextRequest) {
-  const origin = process.env.SITE_URL ?? request.nextUrl.origin;
+  const origin = siteOrigin ?? request.nextUrl.origin;
   const paths = [
-    '/',
-    '/catalog',
+    ...publicPagePaths,
+    ...services.map(({ slug }) => '/service/' + slug),
+    ...catalogSelections.map(({ slug }) => selectionPath(slug)),
+    ...portfolioWorks.map(workPath),
     ...categories.map(({ slug }) => `/catalog/${slug}`),
     ...products.map(({ slug }) => `/product/${slug}`),
   ];
-  const entries = paths.map((path) => {
+  const entries = [...new Set(paths)].map((path) => {
     const url = new URL(path, origin).href.replace(/&/g, '&amp;');
     return `<url><loc>${url}</loc></url>`;
   });

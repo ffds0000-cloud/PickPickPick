@@ -1,29 +1,40 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { PremiumHero } from '@/components/premium-hero';
+import Image from 'next/image';
 import Link from 'next/link';
+import { CatalogSelectionLinks } from '@/components/catalog-selection-links';
 import { CatalogBrowser } from '@/components/catalog-browser';
 import { VehicleFinder } from '@/components/vehicle-finder';
 import { Icon } from '@/components/icons';
 import { categories } from '@/lib/catalog-meta';
-import { catalogBrandName, catalogBrands, catalogVehicles } from '@/lib/products';
+import { resolveCatalogVehicle, type CatalogVehicleQuery } from '@/lib/products';
 
-export const metadata: Metadata = {
-  title: 'Каталог оборудования',
-  description:
-    'Роллеты, кунги, крышки кузова, дуги, диски и экспедиционное оборудование для пикапов. Подбор по марке и модели.',
+const categoryPhotos: Record<string, string> = {
+  rollety: '/images/catalog-sections/rollety.jpg',
+  kungi: '/images/mbm/7817.webp',
+  tyuning: '/images/mbm/3699.png',
+  kryshki: '/images/catalog-sections/kryshki.webp',
+  dugi: '/images/catalog-sections/dugi.webp',
+  diski: '/images/catalog-sections/diski.webp',
+  vkladysh: '/images/catalog-sections/vkladysh.webp',
+  ekspediciya: '/images/catalog-sections/ekspediciya.webp',
+  oborudovanie: '/images/catalog-sections/oborudovanie.webp',
 };
 
+const catalogMetadata = pageMetadata('/catalog', {
+  title: "Оборудование для пикапов — каталог и цены",
+  description: "Подберите роллету на кузов пикапа, кунг, секционную крышку, дугу или другое оборудование. В каталоге Pickup King есть фильтр по марке и модели автомобиля.",
+});
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<CatalogVehicleQuery> }) {
+  const { brand, vehicle, model } = await searchParams;
+  return { ...catalogMetadata, ...(brand || vehicle || model ? { robots: { index: false, follow: true } } : {}) };
+}
+
 export default async function CatalogPage({ searchParams }: {
-  searchParams: Promise<{ brand?: string; vehicle?: string }>;
+  searchParams: Promise<CatalogVehicleQuery>;
 }) {
-  const query = await searchParams;
-  const vehicleQuery = typeof query.vehicle === 'string' ? query.vehicle.replace(/^RAM /i, 'Dodge ') : undefined;
-  const legacyMatches = typeof vehicleQuery === 'string'
-    ? catalogVehicles.filter((entry) => entry.label.startsWith(vehicleQuery + ' '))
-    : [];
-  const vehicle = catalogVehicles.find((entry) => entry.label === vehicleQuery) ??
-    (legacyMatches.length === 1 ? legacyMatches[0] : undefined);
-  const brand = vehicle?.brand ?? catalogBrands.find((entry) => entry === query.brand || catalogBrandName(entry) === query.brand) ?? '';
+  const { brand, vehicle } = resolveCatalogVehicle(await searchParams);
   return (
     <>
       <PremiumHero scene="installation">
@@ -43,26 +54,43 @@ export default async function CatalogPage({ searchParams }: {
             совместимо с вашим пикапом.
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-1.5">
-            {categories.map((c) => (
-              <Link
-                key={c.slug}
-                href={`/catalog/${c.slug}`}
-                className="chip"
-              >
-                {c.title}
-              </Link>
-            ))}
-          </div>
         </div>
       </PremiumHero>
 
-      <CatalogBrowser key={brand + vehicle?.label} initialBrand={brand} initialVehicle={vehicle?.label} />
+      <nav className="container-app pt-8" aria-labelledby="catalog-sections">
+        <h2 id="catalog-sections" className="font-display text-xl font-extrabold sm:text-2xl">
+          Разделы каталога
+        </h2>
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+          {categories.map((category) => (
+            <Link
+              key={category.slug}
+              href={`/catalog/${category.slug}`}
+              className="group flex flex-col overflow-hidden rounded-card border border-line bg-elevated shadow-card transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <div className="relative aspect-[2/1] overflow-hidden bg-white">
+                <Image
+                  src={categoryPhotos[category.slug]}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 33vw, 50vw"
+                  className="object-contain p-2 sm:p-4 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
+                />
+              </div>
+              <div className="flex flex-1 items-center justify-between gap-2 p-3 sm:px-5 sm:py-4">
+                <span className="font-display text-sm font-bold leading-tight sm:text-lg">{category.title}</span>
+                <Icon.Arrow className="h-4 w-4 shrink-0 text-muted group-hover:text-accent" />
+              </div>
+            </Link>
+          ))}
+        </div>
+      </nav>
+
+      <CatalogBrowser key={brand + vehicle} initialBrand={brand} initialVehicle={vehicle} />
+      <CatalogSelectionLinks />
 
       <section className="container-app pb-14">
-        <div className="mx-auto max-w-3xl">
-          <VehicleFinder />
-        </div>
+        <VehicleFinder />
       </section>
     </>
   );

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { usePhotoDrag } from './use-photo-drag';
 import { PhotoDots } from './photo-dots';
 import { ProductPhoto } from './product-photo';
@@ -11,28 +11,61 @@ import { formatPrice } from '@/lib/utils';
 import { useCart } from './cart-provider';
 import { useAccount } from './account-provider';
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, vehicle, carousel = false }: { product: Product; vehicle?: string; carousel?: boolean }) {
+  const path = '/product/' + product.slug;
+  const href = vehicle ? path + '?' + new URLSearchParams({ vehicle }) : path;
   const { add } = useCart();
   const { user, isWishlisted, toggleWishlist } = useAccount();
   const liked = isWishlisted(product.id);
   const [selectedPhoto, setSelectedPhoto] = useState(0);
+  const [previewPhoto, setPreviewPhoto] = useState<number | null>(null);
+  const hoverStartX = useRef<number | null>(null);
   const photoCount = product.images.length;
-  const photo = product.images[selectedPhoto] ?? product.images[0];
+  const activePhoto = previewPhoto ?? selectedPhoto;
+  const photo = product.images[activePhoto] ?? product.images[0];
   const drag = usePhotoDrag(photoCount, (direction) => {
     setSelectedPhoto((index) => (index + direction + photoCount) % photoCount);
   });
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-elevated shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lift">
+    <article className="group relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-elevated shadow-card transition-shadow duration-200 hover:border-line-strong hover:shadow-lift">
       {/* visual */}
       <div className="relative aspect-[4/3] overflow-hidden border-b border-line bg-sunken">
         {photo ? (
           <Link
-            href={`/product/${product.slug}`}
+            href={href}
             tabIndex={-1}
             draggable={false}
-            className={`absolute inset-0 z-[11] touch-pan-y select-none ${photoCount > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
-            {...drag}
+            className={`absolute inset-0 z-[11] select-none ${carousel ? 'cursor-grab active:cursor-grabbing' : 'touch-pan-y'} ${!carousel && photoCount > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
+            {...(!carousel ? drag : {})}
+            onPointerEnter={(event) => {
+              if (event.pointerType !== 'mouse' || event.buttons !== 0 || photoCount < 2) return;
+              hoverStartX.current = event.clientX;
+              setPreviewPhoto(1);
+            }}
+            onPointerMove={(event) => {
+              if (event.pointerType !== 'mouse' || event.buttons !== 0 || photoCount < 2) return;
+              if (hoverStartX.current !== null) {
+                if (Math.abs(event.clientX - hoverStartX.current) < 4) return;
+                hoverStartX.current = null;
+              }
+              const { left, width } = event.currentTarget.getBoundingClientRect();
+              if (!width) return;
+              const offset = (event.clientX - left) / width;
+              setPreviewPhoto(Math.max(1, Math.min(photoCount - 1, 1 + Math.floor(offset * (photoCount - 1)))));
+            }}
+            onPointerLeave={() => {
+              hoverStartX.current = null;
+              setPreviewPhoto(null);
+            }}
+            onPointerDown={(event) => {
+              if (carousel) return;
+              if (event.isPrimary && event.button === 0 && previewPhoto !== null) {
+                setSelectedPhoto(previewPhoto);
+                setPreviewPhoto(null);
+              }
+              drag.onPointerDown(event);
+            }}
           >
             <ProductPhoto
               src={photo}
@@ -59,7 +92,10 @@ export function ProductCard({ product }: { product: Product }) {
         </div>
         )}
 
-        <PhotoDots count={product.images.length} selected={selectedPhoto} onSelect={setSelectedPhoto} />
+        <PhotoDots count={photoCount} selected={activePhoto} onSelect={(index) => {
+          setPreviewPhoto(null);
+          setSelectedPhoto(index);
+        }} />
 
         {product.badges.length > 0 && (
           <div className="absolute top-3 left-3 flex max-w-[calc(100%-1.5rem)] flex-wrap gap-1">
@@ -118,35 +154,33 @@ export function ProductCard({ product }: { product: Product }) {
           {product.subcategory}
         </p>
         <h3 className="mt-1.5 break-words text-sm leading-snug font-semibold text-app">
-          <Link href={`/product/${product.slug}`} className="after:absolute after:inset-0 after:z-10 after:content-[''] group-hover:text-accent focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-accent">
+          <Link href={href} className="after:absolute after:inset-0 after:z-10 after:content-[''] group-hover:text-accent focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-accent">
             {product.title}
           </Link>
         </h3>
 
-        <p className="mt-2 text-xs leading-relaxed text-muted">
+        <p className="mt-2 hidden text-xs leading-relaxed text-muted lg:block">
           {product.summary}
         </p>
 
         <div className="mt-auto pt-4">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <div>
-              {product.oldPrice && (
-                <p className="text-xs text-subtle line-through">
-                  {formatPrice(product.oldPrice)}
-                </p>
-              )}
-              <p className="font-display text-lg leading-none font-extrabold">
-                {product.priceOnRequest ? 'Цена по запросу' : formatPrice(product.price)}
-              </p>
-            </div>
-            <span className="text-[11px] text-muted">
+          <div className="flex items-center justify-between gap-2">
+            {product.oldPrice ? (
+              <span className="text-xs text-subtle line-through">
+                {formatPrice(product.oldPrice)}
+              </span>
+            ) : null}
+            <span className="ml-auto text-[11px] leading-4 text-muted">
               {product.stock > 0 ? 'В наличии' : 'Под заказ'}
             </span>
           </div>
+          <p className="mt-1 font-display text-lg leading-none font-extrabold">
+            {product.priceOnRequest ? 'Цена по запросу' : formatPrice(product.price)}
+          </p>
 
-          <div className="mt-3 flex gap-1.5">
+          <div className="mt-3 flex h-12 gap-1.5">
             {product.priceOnRequest ? (
-              <Link href="/contact" className="btn btn-accent relative z-20 flex-1 !py-2.5 !text-xs">Уточнить цену</Link>
+              <Link href="/contact" className="btn btn-accent relative z-20 min-w-0 flex-1 !px-2 !py-1 !text-xs !leading-tight">Уточнить цену</Link>
             ) : (
             <button
               onClick={() =>
@@ -158,14 +192,14 @@ export function ProductCard({ product }: { product: Product }) {
                   image: product.images[0] ?? '',
                 })
               }
-              className="btn btn-accent relative z-20 flex-1 !py-2.5 !text-xs"
+              className="btn btn-accent relative z-20 min-w-0 flex-1 !px-2 !py-1 !text-xs !leading-tight"
             >
-              <Icon.Cart className="h-3.5 w-3.5" />
+              <Icon.Cart className="h-3.5 w-3.5 shrink-0" />
               В корзину
             </button>
             )}
             <Link
-              href={`/product/${product.slug}`}
+              href={href}
               className="btn btn-outline relative z-20 !px-3 !py-2.5"
               aria-label="Подробнее"
             >

@@ -117,7 +117,7 @@ export function CartDrawer() {
                 Доставка рассчитывается менеджером. Установка — от 12 000 ₽.
               </p>
               <Link
-                href="/contact"
+                href="/contact?from=cart#request"
                 onClick={() => setOpen(false)}
                 className="btn btn-accent mt-3 w-full"
               >

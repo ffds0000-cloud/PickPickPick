@@ -7,6 +7,7 @@ import { AccountDashboard } from '@/components/account-dashboard';
 
 export const metadata: Metadata = {
   title: 'Личный кабинет',
+  robots: { index: false, follow: false },
   description: 'Заявки, заказы и избранное.',
 };
 

@@ -1,8 +1,4 @@
-import type { City, Project, Service } from './types';
-import { vehicleImages } from './vehicle-images';
-
-/** Фото по id — чтобы привязать проект к кадру из манифеста. */
-const vehicleImageMap = new Map(vehicleImages.map((i) => [i.id, i]));
+import type { City, Service } from './types';
 
 export const services: Service[] = [
   {
@@ -72,8 +68,8 @@ export const services: Service[] = [
 ];
 
 export const cities: City[] = [
-  { name: 'Москва', type: 'office', address: 'Битца, ул. Нагорная, 11А, бокс 16', phone: '+7 (920) 433-01-11' },
-  { name: 'Воронеж', type: 'office', address: 'ул. Витрука, 13А, офис 315', phone: '+7 (930) 432-01-11' },
+  { name: 'Москва', type: 'office', address: 'Битца, ул. Нагорная, 11А, бокс 16' },
+  { name: 'Воронеж', type: 'office', address: 'ул. Витрука, 13А, офис 315' },
   { name: 'Новосибирск', type: 'service', address: 'ул. Станционная, 60/1' },
   { name: 'Екатеринбург', type: 'service', address: 'ул. Богдана Хмельницкого, 7' },
   { name: 'Казань', type: 'service', address: 'ул. Тэцевская, 11' },
@@ -98,53 +94,10 @@ export const cityNames = [
   'Тамбов', 'Астрахань',
 ];
 
-// [полное имя авто, заголовок, марка, оборудование, год, id фото]
-// Фото подобраны из манифеста lib/vehicle-images.ts: у каждой марки
-// несколько кадров, сцена выбирается по типу работ (в поле, шоурум).
-const projectSeeds: Array<
-  [string, string, string, string[], number, string]
-> = [
-  ['Ford Ranger Raptor', 'Роллета D3 и поперечины', 'Ford', ['Роллета электрическая', 'Поперечины'], 2025, 'v11'],
-  ['Ford Ranger Raptor', 'Экспедиционный кунг', 'Ford', ['Кунг экспедиционный'], 2025, 'v7'],
-  ['Ford Ranger MS-RT', 'Обновление пикапа', 'Ford', ['Крышка кузова 4 секции', 'Бампер задний'], 2024, 'v9'],
-  ['Toyota Hilux', 'Дуга и механическая роллета', 'Toyota', ['Дуга безопасности', 'Роллета механическая'], 2025, 'v4'],
-  ['Toyota Hilux Dakar', 'Полная подготовка к экспедиции', 'Toyota', ['Роллета электрическая', 'Защита днища', 'Лебёдка'], 2024, 'v5'],
-  ['Toyota Hilux', 'Секционная крышка и дуга хром', 'Toyota', ['Крышка кузова 4 секции', 'Дуга безопасности'], 2025, 'v2'],
-  ['Toyota Hilux', 'Кунг туристический на два стекла', 'Toyota', ['Кунг туристический'], 2025, 'v3'],
-  ['Toyota Hilux Z', 'Роллета D3 с подсветкой', 'Toyota', ['Роллета электрическая'], 2025, 'v6'],
-  ['Toyota Hilux', 'Крышка и рейлинги', 'Toyota', ['Крышка кузова 3 секции', 'Рейлинги'], 2024, 'v1'],
-  ['Nissan NP300 Navara', 'Бампер с лебёдкой', 'Nissan', ['Бампер задний', 'Лебёдка'], 2024, 'v13'],
-  ['Nissan Navara N-Guard', 'Вкладыш с ящиками', 'Nissan', ['Вкладыш в кузов', 'Фаркоп'], 2023, 'v15'],
-  ['Ford Ranger', 'Секционная крышка кузова', 'Ford', ['Крышка кузова 5 секций'], 2024, 'v10'],
-  ['Nissan NP300 Navara', 'Дуга экспедиционная', 'Nissan', ['Дуга экспедиционная', 'Лебёдка'], 2024, 'v14'],
-  ['Toyota Hilux', 'Защита днища и подножки', 'Toyota', ['Защита днища', 'Подножки'], 2025, 'v12'],
-  ['Ford Ranger Raptor', 'Оффроидные диски и лебёдка', 'Ford', ['Колёсные диски', 'Лебёдка'], 2025, 'v8'],
-];
-
-export const projects: Project[] = projectSeeds.map(
-  ([model, title, brand, equipment, year, imageId], i) => ({
-    id: `proj-${i + 1}`,
-    title,
-    brand,
-    // model в сидах хранится полным именем ("Ford F-150") — оставляем только модель
-    model: model.startsWith(brand + ' ') ? model.slice(brand.length + 1) : model,
-    equipment,
-    image: vehicleImageMap.get(imageId)?.file ?? '',
-    imageCredit: vehicleImageMap.get(imageId)?.credit ?? '',
-    imageLicense: vehicleImageMap.get(imageId)?.license ?? '',
-    year,
-  }),
-);
-
-export const projectBrands = Array.from(new Set(projects.map((p) => p.brand))).sort();
-
 export const reviews = [
-  { name: 'Георгий А.', date: '27 февраля', rating: 5, text: 'Ставили кунг на Ranger. Всё подогнали, отчёт по работам прислали. Через месяц приехал — ничего не болтает.' },
-  { name: 'Константин К.', date: '24 января', rating: 5, text: 'Брал роллету D3 с подсветкой, доставили за два дня. Подбор по модели не ошибся, сразу встало.' },
-  { name: 'Александр М.', date: '27 февраля', rating: 5, text: 'Бампер с лебёдкой на УАЗ. Сделали аккуратно, лебёдку вывели правильно, всё по регламенту.' },
-  { name: 'Дмитрий Р.', date: '15 января', rating: 4, text: 'Качество работ хорошее. Единственное — ждал фургон два дня, но предупредили заранее.' },
-  { name: 'Игорь П.', date: '9 декабря', rating: 5, text: 'Шумоизоляция целого кузова. Разница в тишине колоссальная, работают профессионально.' },
-  { name: 'Сергей В.', date: '2 ноября', rating: 5, text: 'Вкладыш с выдвижными ящиками — то что нужно в кузов. Сделали по размерам, зазоры идеальные.' },
+  { name: 'Арсений Л.', date: '10 ноября', text: 'При первом обращении деталь установили быстро. Мастера общались вежливо и не предлагали лишних работ.' },
+  { name: 'georg.abovyan', date: '23 ноября', text: 'Механическую роллету и решётку радиатора на Great Wall Poer установили в сервисе МБМ. Когда перегорел светодиод на решётке, замену отправили по гарантии в Орловскую область.' },
+  { name: 'Егор П.', date: '3 декабря', text: 'Роллету для Changan Hunter Plus быстро отправили из Воронежа. После установки в Набережных Челнах она хорошо встала на кузов.' },
 ];
 
 export const faq = [

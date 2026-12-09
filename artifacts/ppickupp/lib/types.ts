@@ -34,19 +34,6 @@ export type Product = {
   images: string[];
 };
 
-export type Project = {
-  id: string;
-  title: string;
-  brand: string;
-  model: string;
-  equipment: string[];
-  image: string;
-  /** Автор и лицензия на фото (нужны для атрибуции). */
-  imageCredit: string;
-  imageLicense: string;
-  year: number;
-};
-
 export type Service = {
   slug: string;
   title: string;

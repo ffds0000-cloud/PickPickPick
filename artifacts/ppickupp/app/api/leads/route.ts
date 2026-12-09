@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
-import { createLead, markLeadDelivered } from '@/lib/db';
+import { createLead, markLeadDelivered, type LeadItem } from '@/lib/db';
 import { sendLeadToTelegram } from '@/lib/telegram';
 import { getSessionUserId } from '@/lib/session';
+import { products, productsById } from '@/lib/products';
 
 export const runtime = 'nodejs';
 
@@ -12,6 +13,7 @@ type Payload = {
   message?: string;
   channel?: string;
   source?: string;
+  items?: unknown;
 };
 
 function clean(v: unknown, max = 500): string {
@@ -22,7 +24,9 @@ function clean(v: unknown, max = 500): string {
 export async function POST(request: Request) {
   let body: Payload;
   try {
-    body = (await request.json()) as Payload;
+    const raw: unknown = await request.json();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Invalid request body');
+    body = raw as Payload;
   } catch {
     return NextResponse.json({ error: 'Некорректный запрос' }, { status: 400 });
   }
@@ -48,6 +52,31 @@ export async function POST(request: Request) {
     );
   }
 
+  const items: LeadItem[] = [];
+  if (body.items !== undefined || source === 'cart') {
+    if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > products.length) {
+      return NextResponse.json({ error: 'Проверьте товары в корзине' }, { status: 400 });
+    }
+    const seen = new Set<string>();
+    for (const item of body.items) {
+      const id = item?.id;
+      const qty = item?.qty;
+      const product = typeof id === 'string' && Object.hasOwn(productsById, id) ? productsById[id] : undefined;
+      if (!product || product.priceOnRequest || !Number.isSafeInteger(qty) || qty < 1 || seen.has(product.id)) {
+        return NextResponse.json({ error: 'Одна из позиций недоступна или указано неверное количество. Проверьте корзину.' }, { status: 400 });
+      }
+      seen.add(product.id);
+      items.push({
+        id: product.id,
+        slug: product.slug,
+        title: product.title,
+        description: product.summary,
+        price: product.price,
+        qty,
+      });
+    }
+  }
+
   const userId = await getSessionUserId();
 
   const lead = await createLead({
@@ -57,6 +86,7 @@ export async function POST(request: Request) {
     message,
     channel,
     source,
+    ...(items.length ? { items } : {}),
     ...(userId ? { userId } : {}),
   });
 

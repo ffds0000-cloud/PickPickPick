@@ -13,6 +13,7 @@ export type CartItem = {
 
 type CartContext = {
   items: CartItem[];
+  hydrated: boolean;
   count: number;
   total: number;
   add: (item: Omit<CartItem, 'qty'>, qty?: number) => void;
@@ -29,6 +30,7 @@ const STORAGE_KEY = 'tayga-cart';
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [hydrated, setHydrated] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -37,16 +39,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (raw) setItems(JSON.parse(raw));
     } catch {
       /* ignore */
+    } finally {
+      setHydrated(true);
     }
   }, []);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     } catch {
       /* ignore */
     }
-  }, [items]);
+  }, [items, hydrated]);
 
   const value = useMemo<CartContext>(() => {
     const count = items.reduce((s, i) => s + i.qty, 0);
@@ -54,6 +59,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
     return {
       items,
+      hydrated,
       count,
       total,
       open,
@@ -71,11 +77,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       remove: (id) => setItems((prev) => prev.filter((i) => i.id !== id)),
       setQty: (id, qty) =>
         setItems((prev) =>
-          prev.map((i) => (i.id === id ? { ...i, qty: Math.max(1, qty) } : i)),
+          qty <= 0 ? prev.filter((i) => i.id !== id) : prev.map((i) => (i.id === id ? { ...i, qty } : i)),
         ),
       clear: () => setItems([]),
     };
-  }, [items, open]);
+  }, [items, hydrated, open]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

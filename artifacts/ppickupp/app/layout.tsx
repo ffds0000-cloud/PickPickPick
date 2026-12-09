@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { Unbounded } from 'next/font/google';
 import './globals.css';
+import { siteOrigin } from '@/lib/seo';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { CartProvider } from '@/components/cart-provider';
@@ -24,21 +25,15 @@ const unbounded = Unbounded({
 });
 
 export const metadata: Metadata = {
+  ...(siteOrigin ? { metadataBase: new URL(siteOrigin) } : {}),
   title: {
     default: 'Pickup King — оснащение пикапов и внедорожников',
     template: '%s · Pickup King',
   },
-  icons: { icon: '/favicon.svg' },
+  icons: { icon: '/images/pickup-king-logo-clear.webp' },
   description:
     'Роллеты, кунги, крышки кузова, дуги и экспедиционное оборудование для пикапов. Подбор по автомобилю, доставка и установка в 32 городах.',
-  keywords: [
-    'роллеты для пикапа',
-    'кунги',
-    'крышки кузова',
-    'дуги безопасности',
-    'внедорожное оборудование',
-    'тюнинг пикапов',
-  ],
+  ...(process.env.YANDEX_VERIFICATION ? { verification: { yandex: process.env.YANDEX_VERIFICATION } } : {}),
 };
 
 export default function RootLayout({

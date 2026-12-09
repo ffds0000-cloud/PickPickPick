@@ -1,14 +1,13 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { PremiumHero } from '@/components/premium-hero';
 import { Configurator } from '@/components/configurator';
 import { configuratorBaseName } from '@/lib/configurator';
 import { equipmentReferences } from '@/lib/equipment-references';
 
-export const metadata: Metadata = {
-  title: '3D-конфигуратор',
-  description:
-    'Соберите оснащение пикапа в 3D: роллета, кунг, дуги, крышка кузова, диски и экспедиционное оборудование. Визуализация иллюстративная, цены — пример по каталогу.',
-};
+export const metadata = pageMetadata('/configurator', {
+  title: "3D-конфигуратор оборудования для пикапа",
+  description: "Посмотрите в 3D, как на пикапе выглядят кунг, роллета, крышка кузова, дуга, диски и экспедиционное оборудование.",
+});
 
 const notes = [
   { t: 'Иллюстративная модель', d: 'Визуализация показывает идею комплектации, а не точные размеры и посадку оснащения.' },

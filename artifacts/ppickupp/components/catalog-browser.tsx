@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { catalogBrandName, catalogBrands, catalogPriceMax, catalogVehicles, getCatalogCategoryProducts, products } from '@/lib/products';
-import { applyFilters, countActiveFilters, matchesVehicleBrand } from '@/lib/filters';
+import { applyFilters, countActiveFilters } from '@/lib/filters';
 import type { SortKey } from '@/lib/filters';
 import { ProductCard } from './product-card';
 import { Icon } from './icons';
@@ -16,10 +16,12 @@ const sortOptions: Array<{ value: SortKey; label: string }> = [
 
 export function CatalogBrowser({
   lockedCategory,
+  requestedSubcategory,
   initialBrand = '',
   initialVehicle = '',
 }: {
   lockedCategory?: string;
+  requestedSubcategory?: string;
   initialBrand?: string;
   initialVehicle?: string;
 }) {
@@ -35,12 +37,12 @@ export function CatalogBrowser({
   const categoryProducts = useMemo(() => lockedCategory
     ? getCatalogCategoryProducts(lockedCategory)
     : products, [lockedCategory]);
-  const brands = catalogBrands.filter((make) => categoryProducts.some((p) => matchesVehicleBrand(p, make)));
+  const subcategory = categoryProducts.find((product) => product.subcategory === requestedSubcategory)?.subcategory;
   const modelsForBrand = catalogVehicles.filter((vehicle) => vehicle.brand === brand);
 
   const filtered = useMemo(
     () =>
-      applyFilters(categoryProducts, {
+      applyFilters(subcategory ? categoryProducts.filter((product) => product.subcategory === subcategory) : categoryProducts, {
         brand: brand || undefined,
         vehicle: vehicle || undefined,
         minPrice: minPrice || undefined,
@@ -48,7 +50,7 @@ export function CatalogBrowser({
         inStock: inStock || undefined,
         sort,
       }),
-    [categoryProducts, brand, vehicle, minPrice, maxPrice, inStock, sort],
+    [categoryProducts, subcategory, brand, vehicle, minPrice, maxPrice, inStock, sort],
   );
 
   useEffect(() => setVisible(24), [filtered]);
@@ -71,6 +73,7 @@ export function CatalogBrowser({
 
   return (
     <div className="container-app py-8">
+      {subcategory && <h2 className="font-display mb-4 text-xl font-bold">{subcategory}</h2>}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">
           Найдено{' '}
@@ -146,7 +149,7 @@ export function CatalogBrowser({
                 className="field"
               >
                 <option value="">Выберите марку</option>
-                {brands.map((b) => (
+                {catalogBrands.map((b) => (
                   <option key={b} value={b}>
                     {catalogBrandName(b)}
                   </option>
@@ -251,7 +254,7 @@ export function CatalogBrowser({
             <>
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {filtered.slice(0, visible).map((p) => (
-                  <ProductCard key={p.id} product={p} />
+                  <ProductCard key={p.id} product={p} vehicle={vehicle} />
                 ))}
               </div>
               {visible < filtered.length && (

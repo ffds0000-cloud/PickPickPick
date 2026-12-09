@@ -1,51 +1,42 @@
 import type { Lead } from './db';
-
-/**
- * Отправка заявок в Telegram-бот.
- * Требуется TELEGRAM_BOT_TOKEN и TELEGRAM_CHAT_ID (см. .env.example).
- * Если переменные не заданы, заявка всё равно сохраняется, но помечается
- * как недоставленная — пользователь не должен терять обращение.
- */
+import { siteLink } from './seo';
+import { formatPrice } from './utils';
 
 const API = 'https://api.telegram.org';
 
 export type TelegramResult = { ok: boolean; error?: string };
 
 export function isTelegramConfigured() {
-  return Boolean(
-    process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID,
-  );
+  return Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID);
 }
 
-function formatLead(lead: Lead): string {
+const channelNames: Record<string, string> = { phone: 'Телефон', telegram: 'Telegram', max: 'MAX' };
+
+function formatLead(lead: Lead) {
+  const title = lead.items?.length ? 'Новая заявка из корзины Pickup King' : 'Новая заявка с сайта Pickup King';
   const lines = [
-    '🛻 <b>Новая заявка с сайта</b>',
+    title,
+    'ID: ' + lead.id,
+    'Дата: ' + new Date(lead.createdAt).toLocaleString('ru-RU'),
     '',
-    `<b>Имя:</b> ${escapeHtml(lead.name)}`,
-    `<b>Телефон:</b> ${escapeHtml(lead.phone)}`,
+    'Имя: ' + lead.name,
+    'Телефон: ' + lead.phone,
   ];
 
-  if (lead.vehicle) lines.push(`<b>Автомобиль:</b> ${escapeHtml(lead.vehicle)}`);
-  if (lead.channel) lines.push(`<b>Связь:</b> ${escapeHtml(lead.channel)}`);
-  if (lead.message) {
-    lines.push('', `<b>Сообщение:</b>`, escapeHtml(lead.message));
+  if (lead.vehicle) lines.push('Автомобиль: ' + lead.vehicle);
+  if (lead.channel) lines.push('Как ответить: ' + (channelNames[lead.channel] ?? lead.channel));
+  if (lead.message) lines.push('', (lead.items?.length ? 'Комментарий: ' : 'Что нужно: ') + lead.message);
+
+  if (lead.items?.length) {
+    lines.push('', 'Товары в заявке:');
+    for (const [index, item] of lead.items.entries()) {
+      lines.push('', (index + 1) + '. ' + item.title, 'Количество: ' + item.qty + ' · Цена за единицу: ' + formatPrice(item.price));
+      if (item.description) lines.push(item.description);
+      lines.push(siteLink('/product/' + item.slug));
+    }
   }
 
-  lines.push(
-    '',
-    `ID: <code>${lead.id}</code>`,
-    `Дата: ${new Date(lead.createdAt).toLocaleString('ru-RU')}`,
-  );
-
   return lines.join('\n');
-}
-
-function escapeHtml(s: string) {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }
 
 export async function sendLeadToTelegram(lead: Lead): Promise<TelegramResult> {
@@ -56,29 +47,37 @@ export async function sendLeadToTelegram(lead: Lead): Promise<TelegramResult> {
     return { ok: false, error: 'Telegram не настроен (нет TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID)' };
   }
 
-  try {
-    const res = await fetch(`${API}/bot${token}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: formatLead(lead),
-        parse_mode: 'HTML',
-        disable_web_page_preview: true,
-      }),
-    });
+  const text = formatLead(lead);
+  const isDocument = text.length > 4096;
+  let body: BodyInit;
+  let headers: HeadersInit | undefined;
 
+  if (isDocument) {
+    const file = new FormData();
+    file.set('chat_id', chatId);
+    file.set('caption', 'Новая заявка Pickup King · ' + lead.id + '\n' + lead.name + ' · ' + lead.phone);
+    file.set('document', new Blob([text], { type: 'text/plain;charset=utf-8' }), 'pickup-king-' + lead.id + '.txt');
+    body = file;
+  } else {
+    headers = { 'Content-Type': 'application/json' };
+    body = JSON.stringify({ chat_id: chatId, text, link_preview_options: { is_disabled: true } });
+  }
+
+  try {
+    const res = await fetch(API + '/bot' + token + (isDocument ? '/sendDocument' : '/sendMessage'), {
+      method: 'POST',
+      headers,
+      body,
+      signal: AbortSignal.timeout(10000),
+    });
     const data = (await res.json()) as { ok?: boolean; description?: string };
 
     if (!res.ok || !data.ok) {
-      return {
-        ok: false,
-        error: data.description ?? `HTTP ${res.status}`,
-      };
+      return { ok: false, error: data.description ?? 'HTTP ' + res.status };
     }
 
     return { ok: true };
-  } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : 'Сеть недоступна' };
+  } catch {
+    return { ok: false, error: 'Не удалось связаться с Telegram' };
   }
 }

@@ -1,12 +1,14 @@
-import type { Metadata } from 'next';
+import { businessEmail } from '@/lib/business-contacts';
+import { BusinessPhoneLinks } from '@/components/business-phone-links';
+import { pageMetadata } from '@/lib/seo';
 import { PremiumHero } from '@/components/premium-hero';
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
 
-export const metadata: Metadata = {
-  title: 'Оптовым клиентам',
-  description: 'Условия работы для дилеров и оптовых покупателей.',
-};
+export const metadata = pageMetadata('/wholesale', {
+  title: "Оборудование для пикапов оптом",
+  description: "Условия сотрудничества Pickup King с дилерами и оптовыми покупателями оборудования для пикапов.",
+});
 
 export default function WholesalePage() {
   return (
@@ -46,15 +48,12 @@ export default function WholesalePage() {
             Оставьте заявку — пришлём прайс, образцы и условия.
           </p>
           <div className="mt-5 space-y-3">
-            <a href="tel:+79204330111" className="btn btn-outline w-full">
-              <Icon.Phone className="h-4 w-4" />
-              +7 (920) 433-01-11
-            </a>
+            <BusinessPhoneLinks className="btn btn-outline w-full" />
             <a
-              href="mailto:wholesale@tayga-auto.ru"
+              href={'mailto:' + businessEmail}
               className="btn btn-outline w-full"
             >
-              wholesale@tayga-auto.ru
+              {businessEmail}
             </a>
             <Link href="/contact" className="btn btn-accent w-full">
               Заполнить заявку

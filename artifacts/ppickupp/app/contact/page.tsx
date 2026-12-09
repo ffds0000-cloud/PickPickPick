@@ -1,14 +1,16 @@
-import type { Metadata } from 'next';
+import { businessEmail, businessPhones } from '@/lib/business-contacts';
+import { pageMetadata } from '@/lib/seo';
 import { PremiumHero } from '@/components/premium-hero';
 import { ContactForm } from '@/components/contact-form';
 import { Icon } from '@/components/icons';
 
-export const metadata: Metadata = {
-  title: 'Контакты',
-  description: 'Телефоны, адреса офисов и форма заявки на подбор оборудования.',
-};
+export const metadata = pageMetadata('/contact', {
+  title: "Контакты и адреса установочных центров",
+  description: "Телефоны и адреса Pickup King. Оставьте заявку на подбор оборудования или запишитесь на установку на пикап.",
+});
 
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
+  const { from } = await searchParams;
   return (
     <>
       <PremiumHero scene="contact" spacious>
@@ -29,19 +31,16 @@ export default function ContactPage() {
           <div className="rounded-card border border-line bg-elevated p-5">
             <p className="section-label">Телефоны</p>
             <div className="mt-3 space-y-2.5">
-              {[
-                ['Москва', '+7 (920) 433-01-11'],
-                ['Воронеж', '+7 (930) 432-01-11'],
-              ].map(([city, tel]) => (
-                <div key={city} className="flex items-center gap-3">
+              {businessPhones.map(({ name, number, href }) => (
+                <div key={href} className="flex items-center gap-3">
                   <Icon.Phone className="h-4 w-4 text-accent" />
                   <div>
-                    <p className="text-xs text-muted">{city}</p>
+                    <p className="text-xs text-muted">{name}</p>
                     <a
-                      href={`tel:${tel.replace(/[^+\d]/g, '')}`}
+                      href={href}
                       className="text-sm font-semibold hover:text-accent"
                     >
-                      {tel}
+                      {number}
                     </a>
                   </div>
                 </div>
@@ -78,14 +77,14 @@ export default function ContactPage() {
             </div>
             <p className="mt-4 text-xs text-muted">
               Почта:{' '}
-              <a href="mailto:info@tayga-auto.ru" className="hover:text-accent">
-                info@tayga-auto.ru
+              <a href={'mailto:' + businessEmail} className="hover:text-accent">
+                {businessEmail}
               </a>
             </p>
           </div>
         </div>
 
-        <ContactForm />
+        <div id="request" className="scroll-mt-24"><ContactForm fromCart={from === 'cart'} /></div>
       </div>
     </>
   );

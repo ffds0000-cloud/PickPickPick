@@ -1,9 +1,11 @@
-import type { Metadata } from 'next';
+import { businessEmail } from '@/lib/business-contacts';
+import { pageMetadata } from '@/lib/seo';
 import { PremiumHero } from '@/components/premium-hero';
 
-export const metadata: Metadata = {
-  title: 'Политика конфиденциальности',
-};
+export const metadata = pageMetadata('/privacy', {
+  title: "Политика конфиденциальности",
+  description: "Как Pickup King обрабатывает и защищает персональные данные посетителей и покупателей.",
+});
 
 export default function PrivacyPage() {
   return (
@@ -48,7 +50,7 @@ export default function PrivacyPage() {
           <p>
             Данные хранятся не дольше, чем необходимо для целей обработки, но
             не более 3 лет с момента последнего обращения. Вы можете
-            потребовать удаления данных, написав на info@tayga-auto.ru.
+            потребовать удаления данных, написав на {businessEmail}.
           </p>
           <h2 className="font-display text-lg font-extrabold text-app">
             Cookie
@@ -64,7 +66,7 @@ export default function PrivacyPage() {
           </h2>
           <p>
             Согласие даётся проставлением отметки в форме. Отозвать его можно
-            в любой момент письмом на info@tayga-auto.ru.
+            в любой момент письмом на {businessEmail}.
           </p>
           <p className="pt-4 text-xs text-subtle">
             Редакция от 5 ноября 2026 года.

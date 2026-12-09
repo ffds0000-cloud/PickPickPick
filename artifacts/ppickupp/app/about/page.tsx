@@ -1,13 +1,13 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { PremiumHero } from '@/components/premium-hero';
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
 import { PickupBlueprint } from '@/components/pickup-art';
 
-export const metadata: Metadata = {
-  title: 'О компании',
-  description: 'Собственное производство внедорожного оснащения и установка в 32 городах.',
-};
+export const metadata = pageMetadata('/about', {
+  title: "О компании Pickup King",
+  description: "Pickup King производит и устанавливает оборудование для пикапов и внедорожников. Узнайте о компании и географии установки.",
+});
 
 export default function AboutPage() {
   return (
@@ -61,7 +61,7 @@ export default function AboutPage() {
         </div>
 
         <div className="space-y-4">
-          <div className="overflow-hidden rounded-card border border-line bg-elevated blueprint">
+          <div className="overflow-hidden rounded-card border border-line bg-elevated">
             <PickupBlueprint className="w-full text-steel/60" />
           </div>
           <div className="rounded-card border border-line bg-elevated p-5">

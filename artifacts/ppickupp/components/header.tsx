@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Icon } from './icons';
 import { PickupKingMark } from './pickup-king-mark';
+import { businessPhones } from '@/lib/business-contacts';
 import { useTheme } from './theme-provider';
 import { useCart } from './cart-provider';
 import { useAccount } from './account-provider';
@@ -49,38 +50,30 @@ export function Header() {
               Гарантия на товары 1 год
             </span>
           </div>
-          <div className="flex items-center gap-4">
-            <a
-              href="tel:+79204330111"
-              className="inline-flex items-center gap-1.5 font-medium text-app transition-colors hover:text-accent"
-            >
-              <Icon.Phone className="h-3.5 w-3.5" />
-              +7 (920) 433-01-11
-            </a>
-            <span className="text-subtle">Пн–Пт 9:00–17:00</span>
-          </div>
+          <span className="text-subtle">Пн–Пт 9:00–18:00</span>
         </div>
       </div>
 
       {/* --- main bar --- */}
       <div className={cn('container-app flex items-center gap-4', styles.mainBar)}>
-        <Link href="/" data-typography="brand" className={cn('group flex items-center gap-2.5', styles.brand)}>
-          <PickupKingMark />
-          <span className="flex flex-col font-display leading-none">
-            <span className={cn('font-extrabold', styles.brandWord)}>Pickup King</span>
-            <span className={cn('mt-1 font-sans text-[10px] font-semibold tracking-[0.1em] whitespace-nowrap', styles.brandCaption)}>
-              ВНЕДОРОЖНОЕ ОСНАЩЕНИЕ
-            </span>
-          </span>
-        </Link>
+        <PickupKingMark />
 
         <div className={styles.requestsNotice}>
           <span className={styles.requestsLabel}>
-            ПРИЕМ ЗАЯВОК КРУГЛОСУТОЧНО
+            <span className={styles.requestsBadge} aria-hidden="true">24/7</span>
+            ПРИЁМ ЗАЯВОК КРУГЛОСУТОЧНО
           </span>
-          <a href="tel:+79778112450" className={styles.requestsPhone}>
-            +79778112450
-          </a>
+          <div className={styles.requestsPhones}>
+            {businessPhones.map(({ name, number, href }) => (
+              <a key={href} href={href} className={styles.requestsPhone} aria-label={`Позвонить: ${name}, ${number}`}>
+                <span className={styles.phoneName}>
+                  <Icon.Phone className="size-3.5 shrink-0" />
+                  {name}
+                </span>
+                <span className={styles.phoneNumber}>{number}</span>
+              </a>
+            ))}
+          </div>
         </div>
 
         <nav aria-label="Основное меню" className={cn('hidden items-center lg:flex', styles.menu)}>
@@ -278,14 +271,14 @@ export function Header() {
       {/* --- mobile drawer --- */}
       {mobileOpen && (
         <div className={cn('border-t border-line lg:hidden', styles.mobileDrawer)}>
-          <div className="container-app max-h-[70vh] overflow-y-auto py-4">
+          <div className="container-app max-h-[65dvh] overscroll-contain overflow-y-auto py-4">
             <p className="section-label mb-2">Каталог</p>
             <div className="grid gap-1 min-[420px]:grid-cols-2">
               {categories.map((c) => (
                 <Link
                   key={c.slug}
                   href={`/catalog/${c.slug}`}
-                  className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-app"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-app hover:bg-sunken"
                 >
                   {c.title}
                 </Link>

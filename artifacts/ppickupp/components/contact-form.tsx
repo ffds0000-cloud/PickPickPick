@@ -1,11 +1,16 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Icon } from './icons';
+import { useCart } from './cart-provider';
+import { formatPrice } from '@/lib/utils';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
-export function ContactForm() {
+export function ContactForm({ fromCart = false }: { fromCart?: boolean }) {
+  const { items, hydrated, total, setQty } = useCart();
+  const hasCartItems = fromCart && items.length > 0;
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -19,6 +24,10 @@ export function ContactForm() {
     consent: false,
   });
 
+  if (fromCart && !hydrated) {
+    return <p role="status" className="text-sm text-muted">Загружаем корзину…</p>;
+  }
+
   if (status === 'sent') {
     return (
       <div className="rounded-card border border-line bg-elevated p-8 text-center">
@@ -29,8 +38,7 @@ export function ContactForm() {
           Заявка принята
         </h3>
         <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
-          Свяжемся в рабочее время — Пн–Пт 9:00–17:00. Если вопрос срочный,
-          позвоните по номеру в шапке.
+          Отвечаем в будни с 9:00 до 18:00. Вне рабочего времени обработаем заявку, когда освободится менеджер.
         </p>
         {notice && (
           <p className="mx-auto mt-3 max-w-sm rounded-lg border border-line bg-sunken px-3 py-2 text-xs text-muted">
@@ -46,6 +54,7 @@ export function ContactForm() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === 'sending') return;
     setStatus('sending');
     setError('');
     setNotice('');
@@ -57,10 +66,11 @@ export function ContactForm() {
         body: JSON.stringify({
           name: form.name,
           phone: form.phone,
-          vehicle: form.vehicle,
+          vehicle: hasCartItems ? '' : form.vehicle,
           message: form.message,
           channel,
-          source: 'contact-page',
+          source: hasCartItems ? 'cart' : 'contact-page',
+          ...(hasCartItems ? { items: items.map(({ id, qty }) => ({ id, qty })) } : {}),
         }),
       });
 
@@ -90,7 +100,7 @@ export function ContactForm() {
       onSubmit={submit}
       className="rounded-card border border-line bg-elevated p-6 shadow-card"
     >
-      <h3 className="font-display text-lg font-extrabold">Оставить заявку</h3>
+      <h3 className="font-display text-lg font-extrabold">{hasCartItems ? 'Заявка на товары из корзины' : 'Оставить заявку'}</h3>
       <p className="mt-1 text-sm text-muted">
         Ответим по наличию, совместимости и стоимости установки.
       </p>
@@ -99,6 +109,42 @@ export function ContactForm() {
         <div className="mt-4 rounded-lg border border-rust/40 bg-rust/10 px-3 py-2.5 text-xs text-rust">
           {error}
         </div>
+      )}
+
+      {hasCartItems && (
+        <>
+          <ul className="mt-5 divide-y divide-[var(--line)] rounded-lg border border-line px-4" aria-label="Позиции из корзины">
+            {items.map((item) => (
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                <div className="min-w-0 flex-1 basis-48">
+                  <Link href={'/product/' + item.slug} className="font-medium hover:text-accent">{item.title}</Link>
+                  <p className="mt-1 text-xs text-muted">{formatPrice(item.price)} за шт.</p>
+                </div>
+                <div className="flex shrink-0 items-center rounded-lg border border-line" role="group" aria-label={'Количество: ' + item.title}>
+                  <button type="button" className="btn btn-ghost h-9 w-9 !p-0" disabled={status === 'sending'}
+                    aria-label="Уменьшить количество" onClick={() => setQty(item.id, item.qty - 1)}>
+                    <Icon.Minus className="h-4 w-4" />
+                  </button>
+                  <output className="min-w-7 text-center font-semibold tabular-nums">{item.qty}</output>
+                  <button type="button" className="btn btn-ghost h-9 w-9 !p-0" disabled={status === 'sending'}
+                    aria-label="Увеличить количество" onClick={() => setQty(item.id, item.qty + 1)}>
+                    <Icon.Plus className="h-4 w-4" />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-accent/30 bg-accent/10 px-4 py-3" aria-live="polite">
+            <span className="text-sm font-semibold">Товары на сумму</span>
+            <strong className="font-display text-lg font-extrabold text-accent">{formatPrice(total)}</strong>
+          </div>
+        </>
+      )}
+
+      {fromCart && !hasCartItems && (
+        <p className="mt-4 text-sm text-muted">
+          Корзина пуста. <Link href="/catalog" className="text-accent hover:underline">Перейти в каталог</Link> или оставьте заявку на подбор ниже.
+        </p>
       )}
 
       <div className="mt-5 space-y-3">
@@ -125,34 +171,39 @@ export function ContactForm() {
           />
         </div>
 
-        <div>
-          <label className="mb-1.5 block text-xs font-semibold">
-            Автомобиль
-          </label>
-          <input
-            value={form.vehicle}
-            onChange={(e) => setForm({ ...form, vehicle: e.target.value })}
-            className="field"
-            placeholder="Например: JAC T9, 2023"
-          />
-        </div>
+        {!hasCartItems && (
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold">
+              Автомобиль
+            </label>
+            <input
+              value={form.vehicle}
+              onChange={(e) => setForm({ ...form, vehicle: e.target.value })}
+              className="field"
+              placeholder="Например: JAC T9, 2023"
+            />
+          </div>
+        )}
 
         <div>
-          <label className="mb-1.5 block text-xs font-semibold">Что нужно</label>
+          <label htmlFor="request-message" className="mb-1.5 block text-xs font-semibold">
+            {hasCartItems ? 'Комментарий к заявке (необязательно)' : 'Что нужно'}
+          </label>
           <textarea
+            id="request-message"
             rows={3}
             value={form.message}
             onChange={(e) => setForm({ ...form, message: e.target.value })}
             className="field resize-none"
-            placeholder="Роллета, кунг, дуга… или просто подбор"
+            placeholder={hasCartItems ? 'Например, нужна установка или доставка' : 'Роллета, кунг, дуга… или просто подбор'}
           />
         </div>
 
         <div>
           <label className="mb-1.5 block text-xs font-semibold">
-            Способ связи
+            Как вам удобнее ответить
           </label>
-          <div className="grid gap-2 min-[400px]:grid-cols-3">
+          <div className="grid gap-2 sm:grid-cols-3">
             {(
               [
                 ['phone', 'Телефон'],
@@ -195,8 +246,7 @@ export function ContactForm() {
         </button>
 
         <p className="text-center text-[11px] text-subtle">
-          * Отвечаем Пн–Пт, 9:00–17:00. Заявки в нерабочее время обработаем в
-          следующий рабочий день.
+          Отвечаем Пн–Пт с 9:00 до 18:00. Вне рабочего времени обрабатываем заявки по мере освобождения менеджеров.
         </p>
       </div>
     </form>
