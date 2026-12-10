@@ -2,6 +2,7 @@ import nodemailer from 'nodemailer';
 import { businessEmail } from './business-contacts';
 import type { Lead } from './db';
 import { formatLead, isTelegramConfigured, sendLeadToTelegram } from './telegram';
+import { queueTelegramLead } from './telegram-outbox';
 
 type DeliveryResult = { ok: boolean; error?: string };
 
@@ -32,11 +33,15 @@ async function sendLeadByEmail(lead: Lead, password: string): Promise<DeliveryRe
 
 export async function notifyLead(lead: Lead): Promise<DeliveryResult> {
   const password = process.env.MAILRU_SMTP_PASSWORD;
+  const queue = process.env.TELEGRAM_PULL_SECRET ? queueTelegramLead(lead).catch(() => {
+    console.warn('Pickup King Telegram outbox write failed', lead.id);
+  }) : undefined;
   const channels = [
     ...(password ? [sendLeadByEmail(lead, password)] : []),
-    ...(isTelegramConfigured() ? [sendLeadToTelegram(lead)] : []),
+    ...(!queue && isTelegramConfigured() ? [sendLeadToTelegram(lead)] : []),
   ];
   const results = await Promise.all(channels);
+  await queue;
   const errors = results.flatMap(({ error }) => error ? [error] : []);
   if (results.some(({ ok }) => ok)) {
     if (errors.length) console.warn('Pickup King notification channel failed', lead.id, errors.join(' / '));

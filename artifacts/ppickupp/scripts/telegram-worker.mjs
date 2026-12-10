@@ -1,0 +1,51 @@
+const outboxUrl = 'https://pickupking.ru/api/telegram-outbox';
+
+export default {
+  fetch() {
+    return new Response(null, { status: 404 });
+  },
+
+  async scheduled(_event, env) {
+    if (!env.RELAY_SECRET || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
+      throw new Error('Telegram worker is missing configuration');
+    }
+
+    const headers = { Authorization: `Bearer ${env.RELAY_SECRET}` };
+    const outbox = await fetch(outboxUrl, { headers, redirect: 'error', signal: AbortSignal.timeout(6000) });
+    if (!outbox.ok) throw new Error(`Outbox HTTP ${outbox.status}`);
+    const { leads } = await outbox.json();
+
+    for (const { id, text } of leads) {
+      const longMessage = text.length > 4096;
+      let body;
+      let telegramHeaders;
+      if (longMessage) {
+        body = new FormData();
+        body.set('chat_id', env.TELEGRAM_CHAT_ID);
+        body.set('caption', `Pickup King · ${id}`);
+        body.set('document', new Blob([text], { type: 'text/plain;charset=utf-8' }), `pickup-king-${id}.txt`);
+      } else {
+        telegramHeaders = { 'Content-Type': 'application/json' };
+        body = JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, link_preview_options: { is_disabled: true } });
+      }
+
+      const method = longMessage ? 'sendDocument' : 'sendMessage';
+      let sent;
+      try {
+        sent = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
+          method: 'POST', headers: telegramHeaders, body, redirect: 'error', signal: AbortSignal.timeout(4500),
+        });
+      } catch {
+        throw new Error('Telegram connection failed');
+      }
+      if (!sent.ok || (await sent.json()).ok !== true) throw new Error(`Telegram rejected ${id} with HTTP ${sent.status}`);
+
+      const ack = await fetch(outboxUrl, {
+        method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ id }),
+        redirect: 'error', signal: AbortSignal.timeout(5000),
+      });
+      if (!ack.ok) throw new Error(`Outbox acknowledgement HTTP ${ack.status} for ${id}`);
+      console.info(`Delivered ${id}`);
+    }
+  },
+};
