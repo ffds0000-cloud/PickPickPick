@@ -7,7 +7,10 @@ const API = 'https://api.telegram.org';
 export type TelegramResult = { ok: boolean; error?: string };
 
 export function isTelegramConfigured() {
-  return Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID);
+  return Boolean(
+    (process.env.TELEGRAM_RELAY_URL && process.env.TELEGRAM_RELAY_SECRET)
+    || (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID),
+  );
 }
 
 const channelNames: Record<string, string> = { phone: 'Телефон', telegram: 'Telegram', max: 'MAX' };
@@ -41,6 +44,27 @@ export function formatLead(lead: Lead) {
 }
 
 export async function sendLeadToTelegram(lead: Lead): Promise<TelegramResult> {
+  const relayUrl = process.env.TELEGRAM_RELAY_URL;
+  const relaySecret = process.env.TELEGRAM_RELAY_SECRET;
+  if (relayUrl && relaySecret) {
+    try {
+      const url = new URL(relayUrl);
+      if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid relay URL');
+      const res = await fetch(url, {
+        method: 'POST',
+        redirect: 'error',
+        headers: { Authorization: `Bearer ${relaySecret}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: lead.id, text: formatLead(lead) }),
+        signal: AbortSignal.timeout(6000),
+      });
+      const data = (await res.json()) as { ok?: boolean };
+      if (res.ok && data.ok === true) return { ok: true };
+    } catch {
+      // Keep secrets and customer details out of error reports.
+    }
+    return { ok: false, error: 'Сервис доставки в Telegram не принял заявку' };
+  }
+
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
 
