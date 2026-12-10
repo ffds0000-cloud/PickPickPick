@@ -1,8 +1,23 @@
 const outboxUrl = 'https://pickupking.ru/api/telegram-outbox';
 
-export default {
-  fetch() {
-    return new Response(null, { status: 404 });
+const worker = {
+  async fetch(request, env) {
+    if (new URL(request.url).pathname !== '/run' || request.method !== 'POST') {
+      return new Response(null, { status: 404 });
+    }
+    const encoder = new TextEncoder();
+    const supplied = encoder.encode(request.headers.get('authorization') ?? '');
+    const expected = encoder.encode(`Bearer ${env.RELAY_SECRET}`);
+    if (!env.RELAY_SECRET || supplied.length !== expected.length || !crypto.subtle.timingSafeEqual(supplied, expected)) {
+      return Response.json({ ok: false }, { status: 401 });
+    }
+    try {
+      await worker.scheduled(null, env);
+      return Response.json({ ok: true });
+    } catch (error) {
+      console.error(String(error));
+      return Response.json({ ok: false }, { status: 502 });
+    }
   },
 
   async scheduled(_event, env) {
@@ -11,7 +26,7 @@ export default {
     }
 
     const headers = { Authorization: `Bearer ${env.RELAY_SECRET}` };
-    const outbox = await fetch(outboxUrl, { headers, redirect: 'error', signal: AbortSignal.timeout(6000) });
+    const outbox = await fetch(outboxUrl, { headers, redirect: 'manual', signal: AbortSignal.timeout(6000) });
     if (!outbox.ok) throw new Error(`Outbox HTTP ${outbox.status}`);
     const { leads } = await outbox.json();
 
@@ -33,7 +48,7 @@ export default {
       let sent;
       try {
         sent = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
-          method: 'POST', headers: telegramHeaders, body, redirect: 'error', signal: AbortSignal.timeout(4500),
+          method: 'POST', headers: telegramHeaders, body, redirect: 'manual', signal: AbortSignal.timeout(4500),
         });
       } catch {
         throw new Error('Telegram connection failed');
@@ -42,10 +57,12 @@ export default {
 
       const ack = await fetch(outboxUrl, {
         method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ id }),
-        redirect: 'error', signal: AbortSignal.timeout(5000),
+        redirect: 'manual', signal: AbortSignal.timeout(5000),
       });
       if (!ack.ok) throw new Error(`Outbox acknowledgement HTTP ${ack.status} for ${id}`);
       console.info(`Delivered ${id}`);
     }
   },
 };
+
+export default worker;
