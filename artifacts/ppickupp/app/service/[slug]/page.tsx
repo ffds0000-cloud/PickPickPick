@@ -42,7 +42,7 @@ export default async function ServiceDetailPage({ params }: Props) {
 
   return (
     <section className="container-app py-10 sm:py-14">
-      <Link href="/service#services" className="btn btn-ghost">
+      <Link href="/service#services" className="btn btn-accent">
         <Icon.Arrow className="h-4 w-4 rotate-180" />
         Все услуги
       </Link>

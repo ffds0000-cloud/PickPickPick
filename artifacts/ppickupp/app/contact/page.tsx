@@ -1,18 +1,24 @@
 import { BusinessMessengerLinks } from '@/components/business-messenger-links';
-import { businessEmail, businessPhones } from '@/lib/business-contacts';
+import { businessEmail } from '@/lib/business-contacts';
+import { BusinessPhoneLinks } from '@/components/business-phone-links';
 import { moscowOffice } from '@/lib/content';
 import { pageMetadata } from '@/lib/seo';
 import { PremiumHero } from '@/components/premium-hero';
 import { ContactForm } from '@/components/contact-form';
 import { Icon } from '@/components/icons';
+import { productMap } from '@/lib/products';
 
 export const metadata = pageMetadata('/contact', {
   title: "Контакты и адреса установочных центров",
   description: "Телефоны и адреса Pickup King. Оставьте заявку на подбор оборудования или запишитесь на установку на пикап.",
 });
 
-export default async function ContactPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
-  const { from } = await searchParams;
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ from?: string; product?: string; intent?: string }> }) {
+  const { from, product, intent } = await searchParams;
+  const selectedProduct = typeof product === 'string' && Object.hasOwn(productMap, product) ? productMap[product] : undefined;
+  const productRequest = selectedProduct && (intent === 'price' || intent === 'installation')
+    ? `${intent === 'price' ? 'Уточнить цену' : 'Запросить установку'}: ${selectedProduct.title}`
+    : '';
   return (
     <>
       <PremiumHero scene="contact" spacious>
@@ -22,8 +28,8 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             Связаться с нами
           </h1>
           <p className="mt-5 max-w-md text-sm leading-relaxed sm:text-base text-muted">
-            Подберём оборудование, посчитаем стоимость и назовём срок
-            изготовления.
+            Подберём оборудование для вашего пикапа, посчитаем стоимость и рассчитаем срок доставки.
+            Объясним, чем отличаются товары, и поможем организовать самовывоз или записаться на установку.
           </p>
         </div>
       </PremiumHero>
@@ -32,48 +38,35 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         <div className="space-y-4">
           <div className="rounded-card border border-line bg-elevated p-5">
             <p className="section-label">Телефоны</p>
-            <div className="mt-3 space-y-2.5">
-              {businessPhones.map(({ name, number, href }) => (
-                <div key={href} className="flex items-center gap-3">
-                  <Icon.Phone className="h-4 w-4 text-accent" />
-                  <div>
-                    <p className="text-xs text-muted">{name}</p>
-                    <a
-                      href={href}
-                      className="text-sm font-semibold hover:text-accent"
-                    >
-                      {number}
-                    </a>
-                  </div>
-                </div>
-              ))}
+            <div className="mt-3 flex flex-wrap gap-3">
+              <BusinessPhoneLinks />
             </div>
           </div>
 
-          <div className="rounded-card border border-line bg-elevated p-5">
-            <p className="section-label">Офис</p>
-            <div className="mt-3 flex items-start gap-3">
-              <Icon.Pin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-              <div>
-                <p className="text-sm font-semibold">{moscowOffice.name}</p>
-                <p className="text-xs text-muted">{moscowOffice.address}</p>
-              </div>
+          <section aria-labelledby="office-title" className="flex items-start gap-4 rounded-card border border-line bg-elevated bg-[linear-gradient(145deg,color-mix(in_srgb,var(--accent)_18%,transparent),transparent_85%)] p-5 shadow-card">
+            <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-accent text-accent-fg" aria-hidden="true">
+              <Icon.Pin className="size-5" />
+            </span>
+            <div>
+              <p className="section-label">Офис</p>
+              <h2 id="office-title" className="font-display mt-1 text-lg font-bold">{moscowOffice.name}</h2>
+              <p className="mt-1 text-sm leading-relaxed text-muted">{moscowOffice.address}</p>
             </div>
-          </div>
+          </section>
 
-          <div className="rounded-card border border-line bg-elevated p-5">
-            <p className="section-label">Мессенджеры</p>
-            <BusinessMessengerLinks className="mt-3 grid gap-2" />
-            <p className="mt-4 text-xs text-muted">
+          <section aria-labelledby="messenger-title" className="rounded-card border border-white/15 bg-ink-950 bg-[radial-gradient(ellipse_at_top_right,#54324a,transparent_72%)] p-4 text-white shadow-card sm:p-5">
+            <h2 id="messenger-title" className="font-display text-lg font-bold">Мессенджеры</h2>
+            <BusinessMessengerLinks className="mt-4 grid gap-3" accent dark />
+            <p className="mt-4 text-sm text-ink-200">
               Почта:{' '}
-              <a href={'mailto:' + businessEmail} className="hover:text-accent">
+              <a href={'mailto:' + businessEmail} className="break-all font-semibold text-[#efcee3] hover:underline">
                 {businessEmail}
               </a>
             </p>
-          </div>
+          </section>
         </div>
 
-        <div id="request" className="scroll-mt-24"><ContactForm fromCart={from === 'cart'} /></div>
+        <div id="request" className="scroll-mt-24"><ContactForm key={productRequest} fromCart={from === 'cart'} initialMessage={from === 'cart' ? '' : productRequest} /></div>
       </div>
     </>
   );

@@ -7,6 +7,7 @@ export function GET(request: NextRequest) {
     'User-agent: *',
     'Allow: /',
     'Disallow: /api/',
+    'Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&utm_id&yclid',
     '',
     'Sitemap: ' + new URL('/sitemap.xml', origin).href,
   ];

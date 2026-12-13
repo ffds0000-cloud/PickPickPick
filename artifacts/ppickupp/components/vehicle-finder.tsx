@@ -8,9 +8,12 @@ import { applyFilters } from '@/lib/filters';
 import { ProductCard } from './product-card';
 import { Icon } from './icons';
 import { cn, plural } from '@/lib/utils';
+import styles from './vehicle-finder.module.css';
 
 type Step = 1 | 2 | 3;
 const RESULT_PREVIEW_LIMIT = 12;
+const VEHICLE_TILE_CLASS = cn('btn btn-accent min-h-12 min-w-0 !whitespace-normal !px-2.5 !py-2 text-center !text-sm !leading-tight wrap-anywhere sm:!px-3 sm:!text-base', styles.animatedControl);
+const FINDER_ACTION_CLASS = cn('btn btn-accent min-h-11 w-full min-w-0 !px-2 !py-1 !text-sm', styles.animatedControl);
 
 export function VehicleFinder({ compact = false, categorySlugs, intro }: {
   compact?: boolean;
@@ -140,7 +143,7 @@ export function VehicleFinder({ compact = false, categorySlugs, intro }: {
             <p className="mt-1 text-sm text-muted">
               Покажем оборудование, которое точно подходит под ваш кузов.
             </p>
-            <div className="mt-4 flex flex-wrap gap-1.5">
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
               {brandList.map((b) => (
                 <button
                   key={b}
@@ -149,8 +152,7 @@ export function VehicleFinder({ compact = false, categorySlugs, intro }: {
                     setModel('');
                     setStep(2);
                   }}
-                  className="chip"
-                  data-active={brand === b}
+                  className={VEHICLE_TILE_CLASS}
                 >
                   {catalogBrandName(b)}
                 </button>
@@ -164,7 +166,7 @@ export function VehicleFinder({ compact = false, categorySlugs, intro }: {
             <h3 className="font-display text-lg font-extrabold">
               Модель {catalogBrandName(brand)}
             </h3>
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
               {models.map((m) => (
                 <button
                   key={m.label}
@@ -173,9 +175,9 @@ export function VehicleFinder({ compact = false, categorySlugs, intro }: {
                     setModel(m.label);
                     setStep(3);
                   }}
-                  className="flex items-center justify-between rounded-lg border border-line px-3.5 py-3 text-left transition-colors hover:border-accent"
+                  className={VEHICLE_TILE_CLASS}
                 >
-                  <span className="text-sm font-medium text-app">{m.name}</span>
+                  <span className="min-w-0">{m.name}</span>
                 </button>
               ))}
             </div>
@@ -199,19 +201,22 @@ export function VehicleFinder({ compact = false, categorySlugs, intro }: {
                   Найдено {results.length} {plural(results.length, ['товар', 'товара', 'товаров'])}
                 </p>
               </div>
-              <div className="flex flex-wrap items-end gap-3">
+              <div className="grid w-full max-w-80 grid-cols-2 gap-3">
                 {availableCategories.length > 0 && (
-                  <label className="text-xs font-semibold text-muted">
-                    <span className="mb-1 block">Раздел каталога</span>
-                    <select className="field !w-auto max-w-full" value={category} onChange={(event) => setCategory(event.target.value)}>
-                      <option value="">Все разделы</option>
-                      {availableCategories.map(({ slug, title }) => (
-                        <option key={slug} value={slug}>{title}</option>
-                      ))}
-                    </select>
-                  </label>
+                  <select
+                    aria-label="Раздел каталога"
+                    className={cn(FINDER_ACTION_CLASS, 'truncate')}
+                    value={category}
+                    title={availableCategories.find(({ slug }) => slug === category)?.title ?? 'Все разделы'}
+                    onChange={(event) => setCategory(event.target.value)}
+                  >
+                    <option className="bg-elevated text-app" value="">Все разделы</option>
+                    {availableCategories.map(({ slug, title }) => (
+                      <option className="bg-elevated text-app" key={slug} value={slug}>{title}</option>
+                    ))}
+                  </select>
                 )}
-                <button onClick={reset} className="btn btn-outline !text-xs">
+                <button onClick={reset} className={FINDER_ACTION_CLASS}>
                   Сменить авто
                 </button>
               </div>

@@ -1,5 +1,45 @@
 [
   {
+    "slug": "ekspeditsionnyy-kung-jac-t9-s-oknami",
+    "title": "Экспедиционный кунг на JAC T9 с боковыми окнами",
+    "brand": "JAC",
+    "categories": ["kungi"],
+    "description": "На JAC T9 установлен экспедиционный кунг с боковыми окнами и подъёмной задней створкой. На общих планах видно, как кунг установлен на пикапе. Следующие фото показывают грузовой отсек изнутри и доступ к нему через открытую створку.",
+    "note": "При подборе кунга на JAC T9 учитывайте размеры грузовой платформы и то, с какой стороны удобнее доставать снаряжение.",
+    "images": [
+      "/images/portfolio/works/ekspeditsionnyy-kung-jac-t9-s-oknami-1.jpg",
+      "/images/portfolio/works/ekspeditsionnyy-kung-jac-t9-s-oknami-2.jpg",
+      "/images/portfolio/works/ekspeditsionnyy-kung-jac-t9-s-oknami-3.jpg",
+      "/images/portfolio/works/ekspeditsionnyy-kung-jac-t9-s-oknami-4.jpg",
+      "/images/portfolio/works/ekspeditsionnyy-kung-jac-t9-s-oknami-5.jpg",
+      "/images/portfolio/works/ekspeditsionnyy-kung-jac-t9-s-oknami-6.jpg"
+    ]
+  },
+  {
+    "slug": "elektricheskaya-rolleta-foton-v7-v9-so-shtatnoy-dugoy",
+    "title": "Роллета электрическая Foton V7/V9 со штатной дугой",
+    "brand": "Foton",
+    "categories": ["rollety"],
+    "description": "На Foton Tunland V7/V9 установлена электрическая роллета с сохранением штатной дуги. Полотно закрывает грузовой кузов до заднего борта, а электропривод открывает и закрывает роллету без ручного перемещения полотна.",
+    "note": "При подборе электрической роллеты для Foton Tunland V7/V9 уточните модель пикапа и тип креплений штатной дуги.",
+    "images": [
+      "/images/portfolio/works/elektricheskaya-rolleta-foton-v7-v9-1.jpg",
+      "/images/portfolio/works/elektricheskaya-rolleta-foton-v7-v9-2.jpg"
+    ]
+  },
+  {
+    "slug": "ekspeditsionnyy-kung-dodge-ram-rambox",
+    "title": "Экспедиционный кунг на Dodge Ram с RamBox",
+    "brand": "RAM",
+    "categories": ["kungi"],
+    "description": "На Dodge Ram с боковыми отсеками RamBox установлен экспедиционный кунг. Он закрывает грузовую платформу и позволяет перевозить походное снаряжение и инструменты под крышей кузова.",
+    "note": "Для подбора кунга на Dodge Ram с RamBox уточните поколение пикапа, длину кузова и доступ к боковым отсекам после монтажа.",
+    "images": [
+      "/images/portfolio/works/ekspeditsionnyy-kung-dodge-ram-rambox-1.jpg",
+      "/images/portfolio/works/ekspeditsionnyy-kung-dodge-ram-rambox-2.jpg"
+    ]
+  },
+  {
     "slug": "rolleta-i-duga-toyota-tacoma",
     "title": "Роллета и дуга на Toyota Tacoma",
     "brand": "Toyota",
@@ -16,6 +56,17 @@
     ]
   },
   {
+    "slug": "pyatisektsionnaya-kryshka-jac-t9",
+    "title": "Пятисекционная крышка кузова на JAC T9",
+    "brand": "JAC",
+    "categories": ["kryshki"],
+    "description": "На JAC T9 установлена складная пятисекционная крышка. Она закрывает грузовую платформу, а секции складываются для доступа к кузову.",
+    "note": "При подборе пятисекционной крышки для JAC T9 учитывайте размеры кузова и расположение креплений.",
+    "images": [
+      "/images/portfolio/works/rolleta-i-duga-jac-t9-1.webp"
+    ]
+  },
+  {
     "slug": "rolleta-i-duga-jac-t9",
     "title": "Роллета и дуга на JAC T9",
     "brand": "JAC",
@@ -26,7 +77,6 @@
     "description": "Роллета на кузове JAC T9 закрывает грузовую платформу до заднего борта. Дуга расположена за кабиной, а её боковые опоры проходят вдоль направляющих полотна.",
     "note": "При подборе роллеты на пикап JAC T9 проверьте, как она сочетается с дугой и где крепятся направляющие.",
     "images": [
-      "/images/portfolio/works/rolleta-i-duga-jac-t9-1.webp",
       "/images/portfolio/works/rolleta-i-duga-jac-t9-2.webp"
     ]
   },
@@ -260,11 +310,7 @@
     "note": "Для подбора механической роллеты на Great Wall Poer сверьте год выпуска пикапа и размеры кузова.",
     "images": [
       "/images/portfolio/works/rolleta-mehanicheskaya-na-great-wall-poer-1.jpg"
-    ],
-    "catalogLink": {
-      "title": "Механические роллеты",
-      "href": "/catalog/rollety?subcategory=Роллета+механическая&brand=Great+Wall"
-    }
+    ]
   },
   {
     "slug": "duga-v-kuzove-pikapa",
@@ -290,11 +336,7 @@
     "note": "При подборе капота TRX для Great Wall Poer уточните год выпуска и версию передней части автомобиля.",
     "images": [
       "/images/portfolio/works/kapot-trx-na-great-wall-poer-1.jpg"
-    ],
-    "catalogLink": {
-      "title": "Оборудование · капот TRX",
-      "href": "/catalog/oborudovanie?subcategory=Прочее+оборудование&brand=Great+Wall"
-    }
+    ]
   },
   {
     "slug": "stupenka-i-farkop-dodge-ram",
@@ -307,11 +349,7 @@
     "note": "При подборе фаркопа для Dodge Ram учитывайте поколение пикапа, исполнение заднего бампера и допустимую нагрузку.",
     "images": [
       "/images/portfolio/works/stupenka-i-farkop-dodge-ram-1.jpg"
-    ],
-    "catalogLink": {
-      "title": "Фаркопы",
-      "href": "/catalog/oborudovanie?subcategory=Фаркоп"
-    }
+    ]
   },
   {
     "slug": "rolleta-so-shtatnoy-dugoy-byd-shark-6",

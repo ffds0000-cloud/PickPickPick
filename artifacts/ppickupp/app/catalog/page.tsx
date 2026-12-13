@@ -87,9 +87,9 @@ export default async function CatalogPage({ searchParams }: {
                   className="object-contain p-2 sm:p-4 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
                 />
               </div>
-              <div className="flex flex-1 items-center justify-between gap-2 p-3 sm:px-5 sm:py-4">
-                <span className="font-display text-sm font-bold leading-tight sm:text-lg">{category.title}</span>
-                <Icon.Arrow className="h-4 w-4 shrink-0 text-muted group-hover:text-accent" />
+              <div className="flex min-w-0 flex-1 items-center justify-between gap-2 px-2 py-3 sm:px-5 sm:py-4">
+                <span className="font-display min-w-0 text-xs font-bold leading-tight wrap-anywhere sm:text-lg">{category.title}</span>
+                <Icon.Arrow className="hidden size-4 shrink-0 text-muted group-hover:text-accent min-[480px]:block" />
               </div>
             </Link>
           ))}

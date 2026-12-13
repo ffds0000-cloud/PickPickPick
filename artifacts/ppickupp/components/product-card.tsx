@@ -141,11 +141,6 @@ export function ProductCard({ product, vehicle, carousel = false }: { product: P
           </button>
         )}
 
-        {!product.vehicleBrands && product.stock > 0 && product.stock <= 5 && (
-          <div className="absolute bottom-3 left-3 rounded-md bg-rust px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase">
-            Осталось {product.stock}
-          </div>
-        )}
       </div>
 
       {/* body */}
@@ -164,15 +159,12 @@ export function ProductCard({ product, vehicle, carousel = false }: { product: P
         </p>
 
         <div className="mt-auto pt-4">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex min-h-4 items-center justify-between gap-2">
             {product.oldPrice ? (
               <span className="text-xs text-subtle line-through">
                 {formatPrice(product.oldPrice)}
               </span>
             ) : null}
-            <span className="ml-auto text-[11px] leading-4 text-muted">
-              {product.stock > 0 ? 'В наличии' : 'Под заказ'}
-            </span>
           </div>
           <p className="mt-1 font-display text-lg leading-none font-extrabold">
             {product.priceOnRequest ? 'Цена по запросу' : formatPrice(product.price)}
@@ -180,7 +172,7 @@ export function ProductCard({ product, vehicle, carousel = false }: { product: P
 
           <div className="mt-3 flex h-12 gap-1.5">
             {product.priceOnRequest ? (
-              <Link href="/contact" className="btn btn-accent relative z-20 min-w-0 flex-1 !px-2 !py-1 !text-xs !leading-tight">Уточнить цену</Link>
+              <Link href={{ pathname: '/contact', query: { product: product.slug, intent: 'price' }, hash: 'request' }} className="btn btn-accent relative z-20 min-w-0 flex-1 !px-2 !py-1 !text-xs !leading-tight">Уточнить цену</Link>
             ) : (
             <button
               onClick={() =>

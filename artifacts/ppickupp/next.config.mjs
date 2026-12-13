@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  ...(process.env.PICKUPKING_PREVIEW_DIR ? { distDir: process.env.PICKUPKING_PREVIEW_DIR } : {}),
   async rewrites() {
     if (process.env.POER_LOCAL_MODEL !== '1' || process.env.PUBLIC_OBJECT_SEARCH_PATHS?.trim()) {
       return [];

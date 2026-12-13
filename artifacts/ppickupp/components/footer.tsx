@@ -1,7 +1,7 @@
 import { businessEmail } from '@/lib/business-contacts';
 import { BusinessPhoneLinks } from '@/components/business-phone-links';
 import Link from 'next/link';
-import { PickupKingMark } from './pickup-king-mark';
+import { PickupKingLogo, PickupKingMark } from './pickup-king-mark';
 import { Icon } from './icons';
 import { categories } from '@/lib/catalog-meta';
 import { cityNames } from '@/lib/content';
@@ -45,18 +45,21 @@ export function Footer() {
     <footer className={pageBackground.footer}>
       {/* CTA strip */}
       <div className="border-b border-line">
-        <div className={`container-app grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-center ${pageBackground.invite}`}>
+        <div className={`container-app grid grid-cols-[minmax(0,1fr)_auto] items-start gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] lg:items-center lg:gap-6 ${pageBackground.invite}`}>
           <div>
             <p className="section-label">Быстрое оснащение</p>
-            <h2 className="font-display mt-2 text-2xl leading-tight font-extrabold sm:text-3xl">
+            <h2 className="font-display mt-2 text-base leading-tight font-extrabold wrap-anywhere min-[390px]:text-xl sm:text-3xl">
               Подберём оборудование для вашего пикапа
             </h2>
-            </div>
-          <div className="flex flex-wrap gap-2 lg:justify-end">
+          </div>
+          <PickupKingLogo className="col-start-2 h-auto w-14 justify-self-end sm:w-20 lg:col-start-3 lg:row-start-1 lg:w-24" />
+          <div className="col-span-2 grid justify-items-start gap-5 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:justify-items-end">
             <Link href="/contact" className="btn btn-accent">
               Оставить заявку
             </Link>
-            <BusinessPhoneLinks className="btn btn-outline" />
+            <div className="flex flex-wrap gap-3 lg:justify-end">
+              <BusinessPhoneLinks />
+            </div>
           </div>
         </div>
       </div>
@@ -64,7 +67,7 @@ export function Footer() {
       <div className="container-app grid gap-7 py-9 xl:grid-cols-[minmax(max-content,1fr)_minmax(0,2.7fr)] lg:gap-9 lg:py-12">
         {/* brand */}
         <div>
-          <PickupKingMark />
+          <PickupKingMark light />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
             Оснащение пикапов и внедорожников: роллеты, кунги, крышки кузова,
             дуги и экспедиционное оборудование. Подбираем, доставляем и

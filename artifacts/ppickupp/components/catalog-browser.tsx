@@ -15,6 +15,7 @@ const sortOptions: Array<{ value: SortKey; label: string }> = [
   { value: 'price-asc', label: 'Сначала дешевле' },
   { value: 'price-desc', label: 'Сначала дороже' },
 ];
+const priceFirstCategories = new Set(['kryshki', 'kungi', 'dugi']);
 
 export function CatalogBrowser({
   lockedCategory,
@@ -33,8 +34,9 @@ export function CatalogBrowser({
   const [vehicle, setVehicle] = useState(initialVehicle);
   const [maxPrice, setMaxPrice] = useState(catalogPriceMax);
   const [minPrice, setMinPrice] = useState(0);
-  const [inStock, setInStock] = useState(false);
-  const [sort, setSort] = useState<SortKey>('default');
+  const [sort, setSort] = useState<SortKey>(
+    lockedCategory && priceFirstCategories.has(lockedCategory) ? 'price-asc' : 'default',
+  );
   const [panelOpen, setPanelOpen] = useState(false);
 
   const [visible, setVisible] = useState(catalogPageSize);
@@ -45,16 +47,24 @@ export function CatalogBrowser({
   const modelsForBrand = catalogVehicles.filter((vehicle) => vehicle.brand === brand);
 
   const filtered = useMemo(
-    () =>
-      applyFilters(subcategory ? categoryProducts.filter((product) => product.subcategory === subcategory) : categoryProducts, {
+    () => {
+      const defaultRollerOrder = lockedCategory === 'rollety' && sort === 'default';
+      const matches = applyFilters(subcategory ? categoryProducts.filter((product) => product.subcategory === subcategory) : categoryProducts, {
         brand: brand || undefined,
         vehicle: vehicle || undefined,
         minPrice: minPrice || undefined,
         maxPrice: maxPrice >= catalogPriceMax ? undefined : maxPrice,
-        inStock: inStock || undefined,
-        sort,
-      }),
-    [categoryProducts, subcategory, brand, vehicle, minPrice, maxPrice, inStock, sort],
+        sort: defaultRollerOrder ? 'price-asc' : sort,
+      });
+      if (!defaultRollerOrder) return matches;
+
+      const deferred = matches.filter((product) => !product.priceOnRequest && product.price === 58_000);
+      const ordered = matches.filter((product) => !deferred.includes(product));
+      const insertAt = ordered.findLastIndex((product) => !product.priceOnRequest && product.price <= 60_000) + 1;
+      ordered.splice(insertAt, 0, ...deferred);
+      return ordered;
+    },
+    [categoryProducts, subcategory, brand, vehicle, minPrice, maxPrice, sort, lockedCategory],
   );
 
   useEffect(() => setVisible(catalogPageSize), [filtered]);
@@ -64,7 +74,6 @@ export function CatalogBrowser({
     vehicle: vehicle || undefined,
     minPrice: minPrice || undefined,
     maxPrice: maxPrice >= catalogPriceMax ? undefined : maxPrice,
-    inStock: inStock || undefined,
   });
 
   const canPaginate = !subcategory && active === 0;
@@ -78,7 +87,6 @@ export function CatalogBrowser({
     setVehicle('');
     setMinPrice(0);
     setMaxPrice(catalogPriceMax);
-    setInStock(false);
   };
 
   return (
@@ -232,17 +240,6 @@ export function CatalogBrowser({
                 aria-label="Максимальная цена"
               />
             </div>
-
-            {/* stock */}
-            <label className="flex cursor-pointer items-center gap-2.5">
-              <input
-                type="checkbox"
-                checked={inStock}
-                onChange={(e) => setInStock(e.target.checked)}
-                className="h-4 w-4 accent-[var(--accent)]"
-              />
-              <span className="text-sm text-app">Только в наличии</span>
-            </label>
 
           </div>
         </aside>

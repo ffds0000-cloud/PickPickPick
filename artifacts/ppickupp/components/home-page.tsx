@@ -16,6 +16,20 @@ import { PopularProducts } from './popular-products';
 import { CertificateGrid } from './certificate-grid';
 import { PremiumBackdrop } from './premium-hero';
 import { formatPrice } from '@/lib/utils';
+import styles from './home-page.module.css';
+
+function SectionMark({ className = '' }: { className?: string }) {
+  return (
+    <Image
+      src="/images/pickup-king-logo-dark.webp"
+      alt=""
+      width={330}
+      height={329}
+      unoptimized
+      className={`pointer-events-none h-auto w-14 shrink-0 drop-shadow-md sm:w-20 ${className}`}
+    />
+  );
+}
 
 export function HomePage() {
   return (
@@ -26,6 +40,15 @@ export function HomePage() {
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-ink-950" />
 
         <div className="container-app relative pt-14 pb-10 lg:pt-20">
+          <Image
+            src="/images/pickup-king-logo-dark.webp"
+            alt=""
+            width={330}
+            height={329}
+            unoptimized
+            className="pointer-events-none absolute top-[46%] right-8 z-10 hidden h-auto w-[clamp(14rem,18vw,17rem)] -translate-y-1/2 drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)] xl:block"
+          />
+
           <div className="relative z-10">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-ink-950/60 px-3 py-1.5 text-xs text-ink-100 backdrop-blur-sm">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
@@ -97,21 +120,14 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* ================= TREAD STRIP ================= */}
-      <div className="relative overflow-hidden border-b border-line bg-sunken py-3">
-        <div className="container-app relative flex flex-wrap items-center justify-center gap-x-8 gap-y-1 text-[11px] font-semibold tracking-[0.18em] text-muted uppercase">
-          <span>Роллеты</span>
-          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-accent"></span>
-          <span>Кунги</span>
-          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-accent"></span>
-          <span>Крышки кузова</span>
-          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-accent"></span>
-          <span>Дуги</span>
-          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-accent"></span>
-          <span>Оборудование</span>
-          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-accent"></span>
-          <span>Установка</span>
-        </div>
+      <div className={styles.categoryStrip}>
+        <ul className="container-app grid grid-cols-2 gap-2 py-3 min-[480px]:grid-cols-3 lg:grid-cols-6 lg:gap-3">
+          {['Роллеты', 'Кунги', 'Крышки кузова', 'Дуги', 'Оборудование', 'Установка'].map((label) => (
+            <li key={label} className="font-display grid min-h-10 place-items-center border-b border-[color:var(--strip-line)] px-1.5 py-2 text-center text-xs leading-snug font-bold tracking-wide uppercase lg:border-b-0 lg:border-r lg:last:border-r-0 sm:text-sm">
+              {label}
+            </li>
+          ))}
+        </ul>
       </div>
 
       {/* ================= FINDER ================= */}
@@ -130,7 +146,7 @@ export function HomePage() {
               {[
                 'Только совместимые по модели позиции',
                 'Отдельно показываем универсальные решения',
-                'Сразу видно наличие и условия заказа',
+                'Сразу видны цены и условия заказа',
               ].map((t) => (
                 <li key={t} className="flex items-start gap-2.5 text-sm">
                   <Icon.Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
@@ -142,13 +158,18 @@ export function HomePage() {
         } />
       </section>
 
-      <section id="messengers" aria-labelledby="messenger-title" className="scroll-mt-24 border-y border-line bg-sunken py-10 sm:py-14">
+      <section id="messengers" aria-labelledby="messenger-title" className={`${styles.darkSection} scroll-mt-24 border-y border-line py-10 sm:py-14`}>
         <div className="container-app">
-          <h2 id="messenger-title" className="font-display text-3xl leading-tight font-extrabold sm:text-4xl">
-            Напишите нам <span className="text-accent">напрямую</span>
-          </h2>
-          <p className="mt-3 text-sm text-muted">Подскажем, что подойдёт вашему пикапу, и уточним цену и наличие.</p>
-          <BusinessMessengerLinks className="mt-6 grid gap-3 md:grid-cols-2" accent />
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 id="messenger-title" className="font-display text-3xl leading-tight font-extrabold sm:text-4xl">
+                Напишите нам <span className="text-[#efcee3]">напрямую</span>
+              </h2>
+              <p className="mt-3 text-sm text-ink-300">Подскажем, что подойдёт вашему пикапу, и уточним цену и наличие.</p>
+            </div>
+            <SectionMark />
+          </div>
+          <BusinessMessengerLinks className="mt-6 grid gap-3 md:grid-cols-2" accent dark />
         </div>
       </section>
 
@@ -157,12 +178,14 @@ export function HomePage() {
         <div className="container-app">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="section-label">Каталог</p>
+              <p className="section-label">
+                Каталог <Icon.Grid aria-hidden="true" className="ml-1 inline-block size-4 align-middle" />
+              </p>
               <h2 className="font-display mt-2 text-[2rem] leading-tight font-extrabold sm:text-[2.5rem]">
                 Категории оборудования
               </h2>
             </div>
-            <Link href="/catalog" className="btn btn-outline">
+            <Link href="/catalog" className="btn btn-accent">
               Весь каталог
               <Icon.Arrow className="h-4 w-4" />
             </Link>
@@ -204,7 +227,7 @@ export function HomePage() {
               Популярные позиции
             </h2>
           </div>
-          <Link href="/catalog" className="btn btn-ghost">
+          <Link href="/catalog" className="btn btn-accent">
             Все товары
             <Icon.Arrow className="h-4 w-4" />
           </Link>
@@ -223,7 +246,7 @@ export function HomePage() {
           </div>
           <CertificateGrid />
           <div className="mt-7 text-center">
-            <Link href="/certificates" className="btn btn-outline">
+            <Link href="/certificates" className="btn btn-accent">
               О сертификации и документах <Icon.Arrow className="h-4 w-4" />
             </Link>
           </div>
@@ -231,12 +254,17 @@ export function HomePage() {
       </section>
 
       {/* ================= PROCESS ================= */}
-      <section className="relative overflow-hidden border-y border-line bg-ink-950 py-16 text-ink-100">
+      <section className={`${styles.darkSection} border-y border-line py-16`}>
         <div className="container-app relative">
-          <p className="section-label">Как мы работаем</p>
-          <h2 className="font-display mt-2 max-w-2xl text-3xl font-extrabold sm:text-4xl">
-            Три этапа от заявки до установленного оснащения на <span className="text-accent">пикап</span>
-          </h2>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="section-label !text-[#efcee3]">Как мы работаем</p>
+              <h2 className="font-display mt-2 max-w-2xl text-3xl font-extrabold sm:text-4xl">
+                Три этапа от заявки до установленного оснащения на <span className="text-[#efcee3]">пикап</span>
+              </h2>
+            </div>
+            <SectionMark />
+          </div>
 
           <div className="mt-10 grid gap-px overflow-hidden rounded-card border border-white/10 bg-white/10 md:grid-cols-3">
             {[
@@ -279,7 +307,7 @@ export function HomePage() {
               Наши работы
             </h2>
           </div>
-          <Link href="/portfolio" className="btn btn-outline">
+          <Link href="/portfolio" className="btn btn-accent">
             Все работы
             <Icon.Arrow className="h-4 w-4" />
           </Link>
@@ -290,17 +318,22 @@ export function HomePage() {
         </div>
       </section>
 
-      <section id="articles" aria-labelledby="home-articles-title" className="container-app scroll-mt-24 py-10 sm:py-14">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="home-articles-title" className="font-display text-3xl font-extrabold sm:text-4xl">
-            Статьи о тюнинге пикапов
-          </h2>
-          <Link href="/blog" className="btn btn-outline">
-            Все статьи <Icon.Arrow className="size-4" />
-          </Link>
-        </div>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {articles.map((article) => <ArticleCard key={article.slug} article={article} compact />)}
+      <section id="articles" aria-labelledby="home-articles-title" className={`${styles.darkSection} scroll-mt-24 border-y border-line py-10 sm:py-14`}>
+        <div className="container-app">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3">
+              <h2 id="home-articles-title" className="font-display text-3xl font-extrabold sm:text-4xl">
+                Статьи о тюнинге пикапов
+              </h2>
+              <Link href="/blog" className="btn btn-outline !border-white/30 !text-white hover:!border-[#efcee3]">
+                Все статьи <Icon.Arrow className="size-4" />
+              </Link>
+            </div>
+            <SectionMark />
+          </div>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {articles.map((article) => <ArticleCard key={article.slug} article={article} compact dark />)}
+          </div>
         </div>
       </section>
 
@@ -314,7 +347,7 @@ export function HomePage() {
                 Не только продажа
               </h2>
             </div>
-            <Link href="/service" className="btn btn-outline">
+            <Link href="/service" className="btn btn-accent">
               Все услуги
               <Icon.Arrow className="h-4 w-4" />
             </Link>
@@ -359,7 +392,7 @@ export function HomePage() {
           </div>
 
           <div className="space-y-3">
-            <p className="text-xs text-muted">Опыт клиентов МБМ · Яндекс Карты</p>
+            <p className="text-xs text-muted">Опыт клиентов · Яндекс Карты</p>
             {reviews.slice(0, 3).map((r) => (
               <article
                 key={r.name}
@@ -382,18 +415,21 @@ export function HomePage() {
       </section>
 
       {/* ================= RIDGE CTA ================= */}
-      <section className="relative overflow-hidden border-t border-line bg-ink-950">
+      <section className={`${styles.darkSection} border-t border-line`}>
         <TaigaRidge className="absolute inset-x-0 bottom-0 w-full text-white/10" />
         <div className="container-app relative py-16 text-center">
-          <p className="section-label">Следующий шаг</p>
+          <SectionMark className="ml-auto mb-4 lg:absolute lg:right-8 lg:top-16" />
+          <p className="section-label !text-[#efcee3]">Следующий шаг</p>
           <h2 className="font-display mx-auto mt-3 max-w-2xl text-3xl leading-tight font-extrabold text-white sm:text-4xl">
             Скажите, какой у вас пикап — покажем, что встанет
           </h2>
-          <div className="mt-7 flex flex-wrap justify-center gap-2.5">
+          <div className="mt-7 grid justify-items-center gap-5">
             <Link href="/contact" className="btn btn-accent !px-6 !py-3">
               Оставить заявку
             </Link>
-            <BusinessPhoneLinks className="btn btn-outline !border-white/30 !px-6 !py-3 !text-white hover:!border-accent hover:!text-accent" />
+            <div className="flex flex-wrap justify-center gap-3">
+              <BusinessPhoneLinks className="!text-white" />
+            </div>
           </div>
         </div>
       </section>

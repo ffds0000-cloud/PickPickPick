@@ -130,15 +130,6 @@ export default async function ProductPage({
               {product.title}
             </h1>
 
-            <div className="mt-3 flex items-center gap-4 text-sm">
-              <span className="inline-flex items-center gap-1.5 text-muted">
-                <Icon.Check className="h-4 w-4 text-moss" />
-                {product.stock > 0
-                  ? 'В наличии'
-                  : 'Под заказ'}
-              </span>
-            </div>
-
             <p className="mt-4 text-sm leading-relaxed text-muted">
               {product.summary}
             </p>
@@ -160,9 +151,9 @@ export default async function ProductPage({
 
               <div className="mt-4 space-y-2">
                 {product.priceOnRequest ? (
-                  <Link href="/contact" className="btn btn-accent w-full">Уточнить цену</Link>
+                  <Link href={{ pathname: '/contact', query: { product: product.slug, intent: 'price' }, hash: 'request' }} className="btn btn-accent w-full">Уточнить цену</Link>
                 ) : <AddToCartButton product={product} />}
-                <Link href="/contact" className="btn btn-outline w-full">
+                <Link href={{ pathname: '/contact', query: { product: product.slug, intent: 'installation' }, hash: 'request' }} className="btn btn-outline w-full">
                   Запросить установку
                 </Link>
               </div>
@@ -194,6 +185,7 @@ export default async function ProductPage({
             </h2>
             <div className="mt-4 space-y-3 rounded-card border border-line bg-elevated px-4 py-4 text-sm leading-relaxed text-muted">
               {details.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              <p className="text-xs text-muted">(Бренд {/\bHAL\b/i.test(product.title) ? 'HAL' : 'MBM'})</p>
             </div>
           </section>
 

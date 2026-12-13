@@ -148,7 +148,7 @@
   border: 1px solid var(--header-menu-line);
   border-radius: 12px;
   padding: 5px clamp(6px, 1vw, 14px);
-  background: var(--header-control-bg);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 15%, var(--header-control-bg)), var(--header-control-bg) 85%);
   color: var(--fg);
   font-family: var(--font-header, var(--font-sans));
   text-align: left;
@@ -180,12 +180,85 @@
   white-space: nowrap;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .requestsNotice {
     order: 0;
     flex: 1 1 0;
     padding-top: 0;
     border-top: none;
+  }
+}
+
+@media (width < 1280px) {
+  .mainBar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'brand notice actions'
+      'phones phones phones';
+    column-gap: 12px;
+  }
+
+  .mainBar .brand {
+    grid-area: brand;
+  }
+
+  .requestsNotice {
+    display: contents;
+  }
+
+  .requestsLabel {
+    grid-area: notice;
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+    color: var(--fg);
+    font-size: clamp(0.875rem, 2.4vw, 1.25rem);
+    font-weight: 700;
+  }
+
+  .requestsPhones {
+    grid-area: phones;
+    margin-inline: auto;
+  }
+
+  .actions {
+    grid-area: actions;
+  }
+}
+
+@media (width < 480px) {
+  .mainBar {
+    column-gap: 4px;
+  }
+
+  .mainBar .brand {
+    gap: 4px;
+  }
+
+  .brandCopy {
+    gap: 3px;
+  }
+
+  .requestsLabel {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+  }
+
+  .requestsBadge {
+    padding: 1px 5px;
+    font-size: 0.625rem;
+  }
+
+  .actions {
+    gap: 2px;
+  }
+
+  .actions > button {
+    width: 30px;
+    padding-inline: 0 !important;
   }
 }
 
@@ -234,12 +307,36 @@
   background: #f0e5ed;
 }
 
+.mobileDrawerScroll {
+  scrollbar-width: none;
+}
+
+.mobileDrawerScroll::-webkit-scrollbar {
+  display: none;
+}
+
 .mobileDrawer a {
+  position: relative;
   font-family: var(--font-header);
-  font-size: 17px;
+  font-size: clamp(14px, 2.8vw, 17px);
   font-weight: 600;
   letter-spacing: 0.07em;
-  line-height: 1.7;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.mobileDrawer a::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.35;
+  content: '';
+}
+
+.mobileDrawer a:is(:hover, :focus-visible)::after {
+  opacity: 0.8;
 }
 
 :global([data-theme='dark']) .header {
@@ -280,27 +377,36 @@
   }
 }
 
-@media (max-height: 500px) and (max-width: 1023px) {
+@media (max-height: 500px) and (width < 1280px) {
   .header {
     position: relative;
   }
 }
 
-@media (max-width: 380px) {
+@media (width < 400px) {
+  .mainBar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'brand actions'
+      'notice notice'
+      'phones phones';
+  }
+
   .brandLogo {
-    width: 2.75rem;
+    width: 2.25rem;
   }
 
   .brandWord {
-    font-size: 0.875rem;
+    font-size: 0.75rem;
   }
 
-  .brandCaption,
+  .brandCaption {
+    font-size: 0.75rem;
+  }
+
   .requestsLabel {
-    font-size: 0.8125rem;
-  }
-
-  .mainBar {
-    column-gap: 8px;
+    flex-direction: row;
+    gap: 6px;
+    font-size: 0.875rem;
   }
 }

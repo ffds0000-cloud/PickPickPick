@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { Icon } from './icons';
 import { categoryMap } from '@/lib/catalog-meta';
 
-export function PortfolioCategoryLinks({ categories, catalogLink }: { categories: string[]; catalogLink?: { title: string; href: string } }) {
-  const links = catalogLink ? [catalogLink] : categories.map((slug) => ({
+export function PortfolioCategoryLinks({ categories }: { categories: string[] }) {
+  const links = categories.map((slug) => ({
     href: '/catalog/' + slug,
     title: categoryMap[slug].title,
   }));

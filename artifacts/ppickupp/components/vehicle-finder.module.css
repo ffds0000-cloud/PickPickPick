@@ -1,0 +1,12 @@
+@keyframes tilePulse {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.02; }
+}
+
+.animatedControl {
+  animation: tilePulse 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animatedControl { animation: none; }
+}

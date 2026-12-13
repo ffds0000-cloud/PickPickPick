@@ -62,7 +62,7 @@ export function PopularProductsPicker({ groups }: { groups: ModelGroup[] }) {
           <div key={slug} className="flex min-w-0 flex-col gap-3">
             <Link
               href={'/catalog/' + slug + '?' + query}
-              className="flex items-center justify-between gap-2 rounded-card border border-line bg-elevated px-4 py-3 font-semibold transition-colors hover:border-accent hover:text-accent"
+              className="btn btn-accent w-full !animate-none"
             >
               {title}
               <Icon.Arrow className="h-4 w-4 shrink-0" />

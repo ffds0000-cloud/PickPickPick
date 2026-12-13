@@ -28,21 +28,23 @@ export default function ServicePage() {
       </PremiumHero>
 
       <section id="services" className="container-app scroll-mt-24 py-12">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {services.map((s) => (
             <Link
               key={s.slug}
               href={'/service/' + s.slug}
-              className="flex flex-col rounded-card border border-line bg-elevated p-5 shadow-card transition hover:border-accent hover:shadow-lift"
+              className="flex flex-col rounded-card border border-line bg-elevated bg-[linear-gradient(145deg,color-mix(in_srgb,var(--accent)_15%,transparent),transparent_72%)] p-5 shadow-card transition hover:border-accent hover:shadow-lift"
             >
-              <Icon.Wrench className="h-6 w-6 text-accent" />
-              <h2 className="font-display mt-3 text-base font-bold">
+              <span className="grid size-10 place-items-center rounded-lg bg-accent text-accent-fg">
+                <Icon.Wrench className="size-5" />
+              </span>
+              <h2 className="font-display mt-3 text-lg leading-snug font-extrabold wrap-anywhere sm:text-xl">
                 {s.title}
               </h2>
               <p className="mt-2 hidden flex-1 text-xs leading-relaxed text-muted lg:block">
                 {s.description}
               </p>
-              <div className="mt-4 flex items-end justify-between border-t border-line pt-3">
+              <div className="mt-4 flex flex-wrap items-end justify-between gap-2 border-t border-line pt-3">
                 <span className="text-sm font-semibold">
                   от {formatPrice(s.priceFrom)}
                 </span>
@@ -70,7 +72,7 @@ export default function ServicePage() {
             </Link>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-2"><BusinessPhoneLinks className="btn btn-outline" /></div>
+          <div className="mt-4 flex flex-wrap gap-3"><BusinessPhoneLinks /></div>
 
           <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {cities.map((c) => (
@@ -82,11 +84,7 @@ export default function ServicePage() {
                   <Icon.Pin className="h-4 w-4 text-accent" />
                   <h3 className="text-sm font-semibold">{c.name}</h3>
                   <span className="ml-auto rounded border border-line px-1.5 py-0.5 text-[10px] text-muted">
-                    {c.type === 'office'
-                      ? 'Офис'
-                      : c.type === 'warehouse'
-                        ? 'Склад'
-                        : 'Сервис'}
+                    {c.type === 'office' ? 'Офис' : 'Сервис'}
                   </span>
                 </div>
                 <p className="mt-2 text-xs text-muted">{c.address}</p>

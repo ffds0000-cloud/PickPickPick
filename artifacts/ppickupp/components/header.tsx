@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Icon } from './icons';
-import { PickupKingMark } from './pickup-king-mark';
+import { PickupKingLogo, PickupKingMark } from './pickup-king-mark';
 import { businessPhones } from '@/lib/business-contacts';
 import { useTheme } from './theme-provider';
 import { useCart } from './cart-provider';
@@ -38,7 +38,7 @@ export function Header() {
   return (
     <header className={cn('sticky top-0 z-50', styles.header)}>
       {/* --- utility strip --- */}
-      <div className={cn('hidden border-b lg:block', styles.utility)}>
+      <div className={cn('hidden border-b xl:block', styles.utility)}>
         <div className="container-app flex h-9 items-center justify-between text-xs">
           <div className="flex items-center gap-5 text-muted">
             <span className="inline-flex items-center gap-1.5">
@@ -76,7 +76,7 @@ export function Header() {
           </div>
         </div>
 
-        <nav aria-label="Основное меню" className={cn('hidden items-center lg:flex', styles.menu)}>
+        <nav aria-label="Основное меню" className={cn('hidden items-center xl:flex', styles.menu)}>
           <div
             className="relative"
             onMouseEnter={() => setCatOpen(true)}
@@ -142,7 +142,7 @@ export function Header() {
 
         <div className={cn('ml-auto flex items-center gap-1.5', styles.actions)}>
           <button
-            className="btn btn-ghost hidden h-10 w-10 !p-0 md:inline-flex"
+            className="btn btn-ghost h-10 w-10 !p-0"
             onClick={toggle}
             aria-label="Переключить тему"
             title="Светлая / тёмная тема"
@@ -176,14 +176,14 @@ export function Header() {
             )}
           </button>
 
-          <Link href="/contact" className="btn btn-accent hidden lg:inline-flex">
+          <Link href="/contact" className="btn btn-accent hidden xl:inline-flex">
             Заявка
           </Link>
 
           {/* --- account --- */}
           {ready && user ? (
             <div
-              className="relative hidden lg:block"
+              className="relative hidden xl:block"
               onMouseEnter={() => setAccOpen(true)}
               onMouseLeave={() => setAccOpen(false)}
             >
@@ -247,14 +247,14 @@ export function Header() {
           ) : (
             <Link
               href="/login"
-              className="btn btn-outline hidden h-10 !px-3 lg:inline-flex"
+              className="btn btn-outline hidden h-10 !px-3 xl:inline-flex"
             >
               Войти
             </Link>
           )}
 
           <button
-            className="btn btn-ghost h-10 w-10 !p-0 lg:hidden"
+            className="btn btn-ghost h-10 w-10 !p-0 xl:hidden"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Меню"
             aria-expanded={mobileOpen}
@@ -270,50 +270,51 @@ export function Header() {
 
       {/* --- mobile drawer --- */}
       {mobileOpen && (
-        <div className={cn('border-t border-line lg:hidden', styles.mobileDrawer)}>
-          <div className="container-app max-h-[65dvh] overscroll-contain overflow-y-auto py-4">
+        <div className={cn('border-t border-line xl:hidden', styles.mobileDrawer)}>
+          <div className={cn('container-app max-h-[75dvh] overscroll-contain overflow-y-auto py-3', styles.mobileDrawerScroll)}>
             <p className="section-label mb-2">Каталог</p>
-            <div className="grid gap-1 min-[420px]:grid-cols-2">
+            <div className="relative isolate grid grid-cols-2 gap-x-4 sm:gap-x-8">
+              <PickupKingLogo light className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-auto w-24 -translate-x-1/2 -translate-y-1/2 opacity-15 sm:w-32" />
               {categories.map((c) => (
                 <Link
                   key={c.slug}
                   href={`/catalog/${c.slug}`}
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-app hover:bg-sunken"
+                  className="py-2 pr-1 text-app hover:text-accent"
                 >
                   {c.title}
                 </Link>
               ))}
             </div>
-            <p className="section-label mt-5 mb-2">Разделы</p>
-            <div className="flex flex-col">
+            <p className="section-label mt-4 mb-2">Разделы</p>
+            <div className="grid grid-cols-2 gap-x-4 sm:gap-x-8">
               {topLinks.map((l) => (
                 <Link
                   key={l.href}
                   href={l.href}
-                  className="border-b border-line py-2.5 text-sm text-app last:border-0"
+                  className="py-2 text-app hover:text-accent"
                 >
                   {l.label}
                 </Link>
               ))}
-              <Link href="/contact" className="py-2.5 text-sm text-app">
+              <Link href="/contact" className="py-2 text-app hover:text-accent">
                 Оставить заявку
               </Link>
-              <Link href="/configurator" className="py-2.5 text-sm text-app">
+              <Link href="/configurator" className="py-2 text-app hover:text-accent">
                 3D-конфигуратор
               </Link>
               {user ? (
-                <Link href="/account" className="py-2.5 text-sm text-accent">
+                <Link href="/account" className="py-2 text-accent">
                   Кабинет · {user.name}
                 </Link>
               ) : (
-                <Link href="/login" className="py-2.5 text-sm text-accent">
+                <Link href="/login" className="py-2 text-accent">
                   Войти / зарегистрироваться
                 </Link>
               )}
             </div>
             <button
               onClick={toggle}
-              className="btn btn-outline mt-4 w-full"
+              className="btn btn-outline mt-3 w-full !py-2"
             >
               {theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
             </button>

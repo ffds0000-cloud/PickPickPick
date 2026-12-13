@@ -48,7 +48,7 @@ export default function WholesalePage() {
             Оставьте заявку — пришлём прайс, образцы и условия.
           </p>
           <div className="mt-5 space-y-3">
-            <BusinessPhoneLinks className="btn btn-outline w-full" />
+            <BusinessPhoneLinks className="w-full" />
             <a
               href={'mailto:' + businessEmail}
               className="btn btn-outline w-full"

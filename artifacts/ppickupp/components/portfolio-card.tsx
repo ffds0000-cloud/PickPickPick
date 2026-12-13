@@ -31,7 +31,7 @@ export function PortfolioCard({ work }: { work: PortfolioWork }) {
         </h3>
         <p className="mt-2 hidden text-sm leading-relaxed text-muted lg:block">{work.description}</p>
         <div className="mt-auto pt-4">
-          <PortfolioCategoryLinks categories={work.categories} catalogLink={work.catalogLink} />
+          <PortfolioCategoryLinks categories={work.categories} />
         </div>
         <Link href={path + '#vehicle-picker'} className="btn btn-accent relative z-20 mt-4 w-full justify-center">
           Хочу так же <Icon.Arrow className="h-3.5 w-3.5" />

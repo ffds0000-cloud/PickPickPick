@@ -53,7 +53,7 @@ export default async function WorkPage({ params }: WorkPageProps) {
             <p>{work.note}</p>
           </div>
           <div className="mt-5">
-            <PortfolioCategoryLinks categories={work.categories} catalogLink={work.catalogLink} />
+            <PortfolioCategoryLinks categories={work.categories} />
           </div>
           <Link href="#vehicle-picker" className="btn btn-accent mt-6">Хочу так же</Link>
         </div>

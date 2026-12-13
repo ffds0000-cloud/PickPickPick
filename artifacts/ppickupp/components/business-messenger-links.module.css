@@ -1,0 +1,12 @@
+@keyframes messengerPulse {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.015; }
+}
+
+.animated {
+  animation: messengerPulse 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated { animation: none; }
+}

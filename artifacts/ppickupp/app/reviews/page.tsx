@@ -28,7 +28,7 @@ export default function ReviewsPage() {
 
       <div className="container-app max-w-3xl py-12">
         <div className="space-y-3">
-          <p className="text-xs text-muted">Опыт клиентов МБМ · Яндекс Карты</p>
+          <p className="text-xs text-muted">Опыт клиентов · Яндекс Карты</p>
           {reviews.map((r) => (
             <article
               key={r.name}

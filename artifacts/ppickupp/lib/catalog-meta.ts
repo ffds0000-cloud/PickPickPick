@@ -26,7 +26,7 @@ export const categories: Category[] = [
   {
     slug: 'kungi',
     title: 'Кунги',
-    subtitle: 'Экспедиционные и туристические. От 2 до 6 стёкол',
+    subtitle: 'Экспедиционные и туристические. От 2 до 4 стёкол',
     icon: 'kung',
   },
   {
@@ -56,7 +56,7 @@ export const categories: Category[] = [
   {
     slug: 'ekspediciya',
     title: 'Туризм и экспедиции',
-    subtitle: 'Лебёдки, фаркопы, палатки, лестницы',
+    subtitle: 'Рейлинги на крышу и панели MOLLE',
     icon: 'expedition',
   },
   {

@@ -12,8 +12,8 @@
     "compatible": [
       "BYD Shark 6"
     ],
-    "price": 0,
-    "priceOnRequest": true,
+    "price": 60000,
+    "oldPrice": 65000,
     "unit": "шт.",
     "rating": 0,
     "reviews": 0,
@@ -33142,7 +33142,7 @@
   {
     "id": "mbm-2223",
     "slug": "kryshka-kuzova-4-h-sekczionnaya-changan-hunter-plus",
-    "title": "Крышка кузова четырёхсекционная Changan Hunter Plus",
+    "title": "Крышка кузова HAL четырёхсекционная Changan Hunter Plus",
     "category": "kryshki",
     "subcategory": "Крышки кузова секционные",
     "brand": "Changan",
@@ -33152,7 +33152,7 @@
     "compatible": [
       "Changan Hunter Plus"
     ],
-    "price": 73000,
+    "price": 67000,
     "oldPrice": 78000,
     "unit": "шт.",
     "rating": 0,

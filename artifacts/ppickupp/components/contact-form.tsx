@@ -9,7 +9,7 @@ import { trackGoal } from '@/lib/metrika';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
-export function ContactForm({ fromCart = false }: { fromCart?: boolean }) {
+export function ContactForm({ fromCart = false, initialMessage = '' }: { fromCart?: boolean; initialMessage?: string }) {
   const { items, hydrated, total, setQty } = useCart();
   const hasCartItems = fromCart && items.length > 0;
   const [status, setStatus] = useState<Status>('idle');
@@ -21,7 +21,7 @@ export function ContactForm({ fromCart = false }: { fromCart?: boolean }) {
     name: '',
     phone: '',
     vehicle: '',
-    message: '',
+    message: initialMessage,
     consent: false,
   });
 

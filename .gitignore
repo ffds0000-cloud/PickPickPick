@@ -8,6 +8,7 @@ out-tsc
 .expo
 .expo-shared
 .next
+.next-preview
 .turbo
 .svelte-kit
 .nuxt
