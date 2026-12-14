@@ -4,6 +4,7 @@ import { ProductGallery } from '@/components/product-gallery';
 import { VehicleFinder } from '@/components/vehicle-finder';
 import { PortfolioCategoryLinks } from '@/components/portfolio-category-links';
 import { portfolioWorks, workPath } from '@/lib/portfolio';
+import { productMap } from '@/lib/products';
 import { breadcrumbSchema, pageMetadata, schemaJson, siteLink } from '@/lib/seo';
 
 export function generateStaticParams() {
@@ -36,6 +37,10 @@ export default async function WorkPage({ params }: WorkPageProps) {
     { name: 'Наши работы', path: '/portfolio' },
     { name: work.title, path: workPath(work) },
   ]);
+  const relatedProducts = (work.productSlugs ?? []).flatMap((slug) => {
+    const product = productMap[slug];
+    return product ? [product] : [];
+  });
 
   return (
     <article className="container-app py-8 sm:py-12">
@@ -51,6 +56,20 @@ export default async function WorkPage({ params }: WorkPageProps) {
           <div className="mt-3 space-y-3 text-sm leading-relaxed text-muted">
             <p>{work.description}</p>
             <p>{work.note}</p>
+            {relatedProducts.length > 0 && (
+              <div>
+                <p className="font-semibold text-app">Подходящие товары в каталоге</p>
+                <ul className="mt-1 space-y-1">
+                  {relatedProducts.map((product) => (
+                    <li key={product.slug}>
+                      <Link href={`/product/${product.slug}`} className="font-semibold text-accent underline underline-offset-2">
+                        {product.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
           <div className="mt-5">
             <PortfolioCategoryLinks categories={work.categories} />

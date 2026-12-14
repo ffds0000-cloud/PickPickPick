@@ -1,6 +1,7 @@
 [
   {
     "slug": "ekspeditsionnyy-kung-jac-t9-s-oknami",
+    "productSlugs": ["kung-ekspediczionnyj-4-stekla-jac-t9"],
     "title": "Экспедиционный кунг на JAC T9 с боковыми окнами",
     "brand": "JAC",
     "categories": ["kungi"],
@@ -17,6 +18,7 @@
   },
   {
     "slug": "elektricheskaya-rolleta-foton-v7-v9-so-shtatnoy-dugoy",
+    "productSlugs": ["rolleta-elektricheskaya-foton-tunland-v7-v9"],
     "title": "Роллета электрическая Foton V7/V9 со штатной дугой",
     "brand": "Foton",
     "categories": ["rollety"],
@@ -29,6 +31,7 @@
   },
   {
     "slug": "ekspeditsionnyy-kung-dodge-ram-rambox",
+    "productSlugs": ["kung-ekspediczionnyj-dodge-ram-ram-box","kung-ekspediczionnyj-4-stekla-dodge-ram-ram-box"],
     "title": "Экспедиционный кунг на Dodge Ram с RamBox",
     "brand": "RAM",
     "categories": ["kungi"],
@@ -41,6 +44,7 @@
   },
   {
     "slug": "rolleta-i-duga-toyota-tacoma",
+    "productSlugs": ["701400530232-rolleta-mehanicheskaya-toyota-tacoma","duga-bezopasnosti-mbm-s-zashhitoj-stekla-dlya-toyota-tacoma"],
     "title": "Роллета и дуга на Toyota Tacoma",
     "brand": "Toyota",
     "categories": [
@@ -57,6 +61,7 @@
   },
   {
     "slug": "pyatisektsionnaya-kryshka-jac-t9",
+    "productSlugs": ["kryshka-5-sekczij-jac-t9"],
     "title": "Пятисекционная крышка кузова на JAC T9",
     "brand": "JAC",
     "categories": ["kryshki"],
@@ -68,6 +73,7 @@
   },
   {
     "slug": "rolleta-i-duga-jac-t9",
+    "productSlugs": ["rolleta-mehanicheskaya-2","duga-bezopasnosti-jac-t9"],
     "title": "Роллета и дуга на JAC T9",
     "brand": "JAC",
     "categories": [
@@ -82,6 +88,7 @@
   },
   {
     "slug": "kung-jac-t9",
+    "productSlugs": ["kung-ekspediczionnyj-jac-t9","kung-ekspediczionnyj-4-stekla-jac-t9"],
     "title": "Экспедиционный кунг на JAC T9",
     "brand": "JAC",
     "categories": [
@@ -96,6 +103,7 @@
   },
   {
     "slug": "kung-toyota-hilux",
+    "productSlugs": ["kung-ekspediczionnyj-2-stekla-toyota-hilux","kung-ekspediczionnyj-4-stekla-toyota-hilux"],
     "title": "Экспедиционный кунг на Toyota Hilux",
     "brand": "Toyota",
     "categories": [
@@ -110,6 +118,7 @@
   },
   {
     "slug": "rolleta-i-duga-na-zelyonom-pikape",
+    "productSlugs": ["2232"],
     "title": "Роллета и откидная дуга на Sollers ST6",
     "brand": "Sollers",
     "categories": [
@@ -124,6 +133,7 @@
   },
   {
     "slug": "rolleta-i-duga-na-chyornom-pikape",
+    "productSlugs": ["rolleta-mehanicheskaya-kia-tasman-2025"],
     "title": "Роллета и дуга на Kia Tasman",
     "brand": "Kia",
     "categories": [
@@ -138,6 +148,7 @@
   },
   {
     "slug": "rolleta-i-duga-na-korichnevom-pikape",
+    "productSlugs": ["rolleta-mehanicheskaya-ssangyong-actyon","duga-bezopasnosti-rol-bar-ssangyong-actyon"],
     "title": "Роллета и дуга на SsangYong Actyon Sports",
     "brand": "SsangYong",
     "categories": [
@@ -166,6 +177,7 @@
   },
   {
     "slug": "kryshka-i-duga-sollers",
+    "productSlugs": ["duga-bezopasnosti-rol-bar-sollers-st6"],
     "title": "Крышка кузова и дуга на Sollers ST6",
     "brand": "Sollers",
     "categories": [
@@ -180,6 +192,7 @@
   },
   {
     "slug": "udlinitel-kuzova",
+    "productSlugs": ["razdelitel-udlinitel-kuzova-pikapa-sollers-2"],
     "title": "Жёсткая трёхсекционная крышка и удлинитель кузова на Sollers ST6",
     "brand": "Sollers",
     "categories": [
@@ -194,6 +207,7 @@
   },
   {
     "slug": "vkladysh-v-kuzov-chyornogo-pikapa",
+    "productSlugs": ["rolleta-mehanicheskaya-na-baw-212-pickup-kryshka-kuzova"],
     "title": "Механическая роллета для BAW 212",
     "brand": "BAW",
     "categories": [
@@ -207,6 +221,7 @@
   },
   {
     "slug": "duga-s-bokovymi-oporami",
+    "productSlugs": ["rolleta-mehanicheskaya","duga-bezopasnosti-changan-hunter-plus"],
     "title": "Роллета и дуга на Changan Hunter Plus",
     "brand": "Changan",
     "categories": [
@@ -221,6 +236,7 @@
   },
   {
     "slug": "metallicheskaya-duga-v-kuzov",
+    "productSlugs": ["rolleta-mehanicheskaya-great-wall-poer"],
     "title": "Механическая роллета для Great Wall Poer",
     "brand": "Great Wall",
     "categories": [
@@ -235,6 +251,7 @@
   },
   {
     "slug": "zadniy-bamper-i-duga",
+    "productSlugs": ["silovoy-zadniy-bamper-jac-t9-sollers-ct9"],
     "title": "Задний силовой бампер JAC T9",
     "brand": "JAC",
     "categories": [
@@ -249,6 +266,7 @@
   },
   {
     "slug": "kung-na-serom-pikape",
+    "productSlugs": ["kung-2-stekla-isuzu-d-max","kung-ekspediczionnyj-4-stekla-isuzu-d-max"],
     "title": "Экспедиционный кунг для Isuzu D-Max",
     "brand": "Isuzu",
     "categories": [
@@ -288,6 +306,7 @@
   },
   {
     "slug": "reshetka-radiatora",
+    "productSlugs": ["reshetka-radiatora-great-wall-poer"],
     "title": "Решётка радиатора для Great Wall Poer",
     "brand": "Great Wall",
     "categories": [
@@ -301,6 +320,7 @@
   },
   {
     "slug": "rolleta-mehanicheskaya-na-great-wall-poer",
+    "productSlugs": ["rolleta-mehanicheskaya-great-wall-poer"],
     "title": "Роллета механическая на Great Wall Poer",
     "brand": "Great Wall",
     "categories": [
@@ -327,6 +347,7 @@
   },
   {
     "slug": "kapot-trx-na-great-wall-poer",
+    "productSlugs": ["kapot-trx-great-wall-poer"],
     "title": "Капот TRX на Great Wall Poer",
     "brand": "Great Wall",
     "categories": [
@@ -353,6 +374,7 @@
   },
   {
     "slug": "rolleta-so-shtatnoy-dugoy-byd-shark-6",
+    "productSlugs": ["rolleta-mehanicheskaya-byd-shark-6"],
     "title": "Механическая роллета со штатной дугой на BYD Shark 6",
     "brand": "BYD",
     "categories": [
