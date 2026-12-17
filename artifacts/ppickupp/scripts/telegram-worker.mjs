@@ -53,7 +53,16 @@ const worker = {
       } catch {
         throw new Error('Telegram connection failed');
       }
-      if (!sent.ok || (await sent.json()).ok !== true) throw new Error(`Telegram rejected ${id} with HTTP ${sent.status}`);
+      const result = await sent.json().catch(() => null);
+      if (!sent.ok || result?.ok !== true) {
+        const description = typeof result?.description === 'string'
+          ? result.description.replace(/[\r\n]/g, ' ').slice(0, 240)
+          : 'no error description';
+        const migration = Number.isSafeInteger(result?.parameters?.migrate_to_chat_id)
+          ? `; migrate_to_chat_id=${result.parameters.migrate_to_chat_id}`
+          : '';
+        throw new Error(`Telegram rejected ${id} with HTTP ${sent.status}: ${description}${migration}`);
+      }
 
       const ack = await fetch(outboxUrl, {
         method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ id }),
