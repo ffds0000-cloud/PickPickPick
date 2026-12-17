@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { articles, articlePath } from '@/lib/articles';
+import { bodyAccessoriesPath } from '@/lib/body-accessories';
 import { catalogSelections, selectionPath } from '@/lib/catalog-selections';
 import { categories } from '@/lib/catalog-meta';
 import { services } from '@/lib/content';
@@ -16,6 +17,7 @@ export function GET(request: NextRequest) {
   ]);
   const paths = [
     ...publicPagePaths,
+    bodyAccessoriesPath,
     ...articles.map(articlePath),
     ...services.map(({ slug }) => '/service/' + slug),
     ...catalogSelections.map(({ slug }) => selectionPath(slug)),

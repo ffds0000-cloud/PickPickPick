@@ -28,11 +28,12 @@ const categoryGroups = {
   kungi: ['kungi'],
   dugi: ['dugi-bezopasnosti'],
   diski: ['kolesnye-diski'],
-  vkladysh: ['vkladysh', 'vkladyshi-v-kuzov', 'vykatnye-platformy', 'takelazhnyj-krepezh'],
+  vkladysh: ['vkladyshi-v-kuzov'],
   tyuning: ['bampery-silovye', 'bamper_zadniy', 'bamper_peredniy', 'vneshniy_tyuning',
     'zashchity-dnishcha', 'kapoty', 'porogi', 'reshetki-radiatora', 'komplekty-podveski'],
   ekspediciya: ['rejlingi-na-kryshu', 'paneli-molle'],
-  oborudovanie: ['lebedki', 'prochee-oborudovanie', 'farkop', 'boksy-povorotnye', 'avtoboksy-na-kuzov'],
+  oborudovanie: ['lebedki', 'prochee-oborudovanie', 'farkop', 'boksy-povorotnye', 'avtoboksy-na-kuzov',
+    'vkladysh', 'vykatnye-platformy', 'takelazhnyj-krepezh'],
 };
 const categoryMap = new Map(Object.entries(categoryGroups).flatMap(([group, values]) =>
   values.map((value) => [value, group]),
@@ -237,7 +238,9 @@ const items = source.map((product) => {
   const title = headings[id];
   const normalizedTitle = plain(product.name);
   const titleKey = normalized(normalizedTitle);
-  const categorySlug = product.categories[0]?.slug ?? new URL(product.permalink).pathname.split('/')[2];
+  const categorySlug = /^вкладыш в кузов(?: |$)/u.test(titleKey)
+    ? 'vkladyshi-v-kuzov'
+    : product.categories[0]?.slug ?? new URL(product.permalink).pathname.split('/')[2];
   const category = categoryMap.get(categorySlug);
   if (!category) throw new Error('Unmapped product category: ' + categorySlug);
   const taggedMakes = terms(product, 'pa_brand').map(({ name }) => plain(name));

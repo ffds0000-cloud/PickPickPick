@@ -3,6 +3,9 @@ import { createLead, markLeadDelivered, type LeadItem } from '@/lib/db';
 import { notifyLead } from '@/lib/lead-notifications';
 import { getSessionUserId } from '@/lib/session';
 import { products, productsById } from '@/lib/products';
+import { configuratorOptionMap } from '@/lib/configurator';
+import { normalizeIds } from '@/components/configurator/config-state';
+import { siteOrigin } from '@/lib/seo';
 
 export const runtime = 'nodejs';
 
@@ -14,6 +17,8 @@ type Payload = {
   channel?: string;
   source?: string;
   items?: unknown;
+  configuration?: unknown;
+  consent?: unknown;
 };
 
 function clean(v: unknown, max = 500): string {
@@ -33,9 +38,9 @@ export async function POST(request: Request) {
 
   const name = clean(body.name, 120);
   const phone = clean(body.phone, 40);
-  const message = clean(body.message, 2000);
-  const vehicle = clean(body.vehicle, 120);
-  const channel = clean(body.channel, 40) || 'phone';
+  let message = clean(body.message, 2000);
+  const vehicle = clean(body.vehicle, 120).replace(/\s+/gu, ' ');
+  let channel = clean(body.channel, 40) || 'phone';
   const source = clean(body.source, 60);
 
   if (!name || !phone) {
@@ -50,6 +55,31 @@ export async function POST(request: Request) {
       { error: 'Телефон выглядит некорректно' },
       { status: 400 },
     );
+  }
+
+  if (source === 'configurator') {
+    if (!vehicle) {
+      return NextResponse.json({ error: 'Укажите марку и модель автомобиля' }, { status: 400 });
+    }
+    if (body.consent !== true) {
+      return NextResponse.json({ error: 'Подтвердите согласие на обработку персональных данных' }, { status: 400 });
+    }
+    if (!/^[+()\d\s-]{7,40}$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, ''))) {
+      return NextResponse.json({ error: 'Укажите действующий номер телефона' }, { status: 400 });
+    }
+    const raw = body.configuration;
+    if (!Array.isArray(raw) || !raw.length || raw.length > 40 || body.items !== undefined ||
+        !raw.every((id): id is string => typeof id === 'string' && Object.hasOwn(configuratorOptionMap, id))) {
+      return NextResponse.json({ error: 'Проверьте выбранное оснащение' }, { status: 400 });
+    }
+    const ids = normalizeIds(raw);
+    if (ids.length !== raw.length || ids.some(id => !raw.includes(id))) {
+      return NextResponse.json({ error: 'Обновите комплектацию и повторите отправку' }, { status: 400 });
+    }
+    const url = new URL('/configurator', siteOrigin ?? 'https://pickupking.ru');
+    url.searchParams.set('opts', ids.join(','));
+    channel = 'phone';
+    message = [...ids.map(id => '• ' + configuratorOptionMap[id].name), '', 'Ссылка на сборку:', url.href].join('\n');
   }
 
   const items: LeadItem[] = [];

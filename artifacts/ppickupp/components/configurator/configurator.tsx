@@ -3,19 +3,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { useCart } from '@/components/cart-provider';
-import { formatPrice } from '@/lib/utils';
 import { productsById } from '@/lib/products';
 import { configuratorOptionMap, type ConfiguratorOption } from '@/lib/configurator';
 import { ConfiguratorCanvas } from './configurator-canvas';
 import { ConfiguratorOptions } from './configurator-options';
+import { ConfiguratorLeadForm } from './configurator-lead-form';
 import { DEFAULT_IDS, normalizeIds, parseOpts, toggleId } from './config-state';
 import s from './configurator.module.css';
 
 const PRESETS: { id: string; name: string; meta: string; ids: string[] }[] = [
   { id: 'city', name: 'Город', meta: 'Роллета, пороги', ids: ['paint-steel', 'wheel-sport', 'roller-electric', 'steps'] },
-  { id: 'work', name: 'Работа', meta: 'Крышка, фаркоп, защита', ids: ['paint-white', 'wheel-stock', 'cover-3', 'towbar', 'skid'] },
+  { id: 'work', name: 'Работа', meta: 'Крышка, ящики и панели MOLLE', ids: ['paint-white', 'wheel-stock', 'cover-3', 'pickupbox-both', 'molle'] },
   { id: 'travel', name: 'Путешествие', meta: 'Стеклопластиковый кунг', ids: ['paint-moss', 'wheel-offroad', 'canopy-tour', 'lightbar', 'steps'] },
-  { id: 'expedition', name: 'Экспедиция', meta: 'Полный комплект', ids: ['paint-bronze', 'wheel-offroad', 'canopy-exp', 'winch', 'lightbar', 'skid', 'towbar'] },
+  { id: 'expedition', name: 'Экспедиция', meta: 'Экспедиционный кунг, свет и лифт', ids: ['paint-bronze', 'wheel-offroad', 'canopy-exp', 'lift', 'lightbar', 'steps'] },
 ];
 
 type Share = { kind: 'idle' } | { kind: 'ok' } | { kind: 'fallback'; url: string };
@@ -30,6 +30,8 @@ export function Configurator() {
   const [share, setShare] = useState<Share>({ kind: 'idle' });
   const [added, setAdded] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const leadDialog = useRef<HTMLDialogElement>(null);
+  const leadButton = useRef<HTMLButtonElement>(null);
 
   // восстановление до первой синхронизации — иначе sync затрёт ?opts
   useEffect(() => {
@@ -47,8 +49,6 @@ export function Configurator() {
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
   const selected = useMemo(() => selectedIds.map((id) => configuratorOptionMap[id]).filter((o): o is ConfiguratorOption => Boolean(o)), [selectedIds]);
-  const total = useMemo(() => selected.reduce((sum, o) => sum + (o.price ?? 0), 0), [selected]);
-  const hasUnpricedOptions = selected.some((option) => option.price === null);
   const hasCatalogItems = selected.some((option) => option.catalogProductId && option.price !== null);
   const paintColor = selected.find((o) => o.category === 'paint')?.color ?? '#1d2226';
   const flash = (fn: () => void) => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(fn, 2600); };
@@ -90,11 +90,17 @@ export function Configurator() {
         <div className={s.bar}>
           <div>
             <p className="section-label">3D-студия</p>
-            <p className={s.title}>Great Wall Poer</p>
+            <p className={s.title}>Пример оснащения пикапа</p>
           </div>
-          <button type="button" onClick={reset} className="btn btn-outline !px-3 !py-1.5 !text-xs" data-testid="button-reset">
-            <Icon.Close className="h-3.5 w-3.5 rotate-45" /> Сбросить
-          </button>
+          <div className={s.studioActions}>
+            <button type="button" ref={leadButton} aria-haspopup="dialog" className="btn btn-accent !px-3 !py-2 !text-xs"
+              onClick={() => leadDialog.current?.showModal()}>
+              Оставить заявку
+            </button>
+            <button type="button" onClick={reset} className="btn btn-outline !px-3 !py-2 !text-xs" data-testid="button-reset">
+              <Icon.Close className="h-3.5 w-3.5 rotate-45" /> Сбросить
+            </button>
+          </div>
         </div>
         <div className={s.stage}>
           <span className={s.stageTag}><span className={s.dot} />Иллюстративная визуализация</span>
@@ -126,7 +132,7 @@ export function Configurator() {
 
         <section className={s.card} aria-label="Итог">
           <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-            <p className="section-label">Итог</p>
+            <p className="section-label">Ваша комплектация</p>
             <span className="text-xs text-muted">Позиций: {selected.length}</span>
           </header>
           <div className="px-4 py-4">
@@ -134,24 +140,13 @@ export function Configurator() {
               {selected.map((o) => (
                 <li key={o.id} className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="min-w-0 break-words text-muted">{o.name}</span>
-                  <span className="shrink-0 font-semibold tabular-nums">{o.category === 'paint' ? 'Бесплатно' : o.price === null ? 'По запросу' : o.price === 0 ? 'Включено' : formatPrice(o.price)}</span>
                 </li>
               ))}
             </ul>
-            <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t border-line pt-3">
-              <div>
-                <p className="text-xs text-muted">{hasUnpricedOptions ? 'Сумма позиций с ценой' : 'Сумма по каталогу'}</p>
-                <p className="text-[11px] text-subtle">Без доставки и установки</p>
-              </div>
-              <p key={total} className={s.total + ' ' + s.bump} data-testid="text-total" aria-live="polite">{formatPrice(total)}</p>
-            </div>
             <button type="button" onClick={addToCart} disabled={!hasCatalogItems} className="btn btn-accent mt-4 w-full !py-3" data-testid="button-add-cart">
               {added ? <Icon.Check className="h-4 w-4" /> : <Icon.Cart className="h-4 w-4" />}
               {added ? 'Добавлено в корзину' : 'Добавить в корзину'}
             </button>
-            {hasUnpricedOptions && (
-              <p className="mt-2 text-xs text-muted">Опции без цены можно показать менеджеру по ссылке на сборку.</p>
-            )}
             <button type="button" onClick={copyLink} className="btn btn-outline mt-2 w-full !py-2.5" data-testid="button-share">
               {share.kind === 'ok' ? <Icon.Check className="h-4 w-4" /> : <Icon.Arrow className="h-4 w-4" />}
               {share.kind === 'ok' ? 'Ссылка скопирована' : 'Скопировать ссылку'}
@@ -165,11 +160,22 @@ export function Configurator() {
               )}
             </div>
             <p className="mt-1 text-xs leading-relaxed text-muted">
-              Цены — пример по каталогу; итоговую стоимость, совместимость с вашим кузовом и установку подтверждает менеджер.
+              Скопируйте ссылку на сборку, чтобы обсудить комплектацию и установку с менеджером.
             </p>
           </div>
         </section>
       </div>
+      <dialog ref={leadDialog} aria-labelledby="configurator-lead-title" className={s.leadDialog}
+        onClose={() => leadButton.current?.focus()}>
+        <div className={s.leadDialogHeader}>
+          <h2 id="configurator-lead-title" className="font-display text-lg font-bold">Заявка на комплектацию</h2>
+          <button type="button" className="btn btn-outline size-10 shrink-0 !p-0" aria-label="Закрыть форму"
+            onClick={() => leadDialog.current?.close()}>
+            <Icon.Close className="size-4" />
+          </button>
+        </div>
+        <ConfiguratorLeadForm selectedIds={selectedIds} ready={restored} />
+      </dialog>
     </div>
   );
 }

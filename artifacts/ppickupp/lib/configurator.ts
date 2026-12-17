@@ -25,21 +25,21 @@ export type ConfiguratorGeometry =
   | 'wheel-sport'
   | 'roller-electric'
   | 'roller-mech'
+  | 'roller-premium'
   | 'canopy-exp'
+  | 'canopy-exp-two' | 'canopy-exp-four' | 'canopy-exp-hatch' | 'canopy-exp-shutter'
   | 'canopy-tour'
   | 'bar-sport'
   | 'bar-exp'
   | 'cover-3'
   | 'cover-4'
   | 'cover-5'
-  | 'winch'
   | 'lightbar'
   | 'steps'
-  | 'skid'
-  | 'towbar'
   | 'pickupbox-left'
   | 'pickupbox-right'
-  | 'pickupbox-both';
+  | 'pickupbox-both'
+  | 'molle' | 'lift';
 
 export type ConfiguratorOption = {
   id: string;
@@ -74,10 +74,6 @@ export const configuratorCategoryLabels: Record<
   yashchiki: 'Ящики',
   oborudovanie: 'Оборудование',
 };
-
-/** Базовая комплектация пикапа, к которой собирается оснащение. */
-export const configuratorBaseName =
-  'Great Wall Poer — двойная кабина';
 
 export const configuratorDefaultPaint = 'paint-graphite';
 export const configuratorDefaultWheel = 'wheel-stock';
@@ -148,7 +144,7 @@ const visualOptions: Omit<ConfiguratorOption, 'price'>[] = [
   /* ---------------- Диски ---------------- */
   {
     id: 'wheel-stock',
-    name: 'Штатные 16″',
+    name: 'штатные',
     category: 'diski',
     description:
       'Заводские стальные диски с штатными колпаками. Оптимально для городской эксплуатации.',
@@ -157,19 +153,19 @@ const visualOptions: Omit<ConfiguratorOption, 'price'>[] = [
   },
   {
     id: 'wheel-offroad',
-    name: 'Внедорожные 18″',
+    name: 'All-Terrain',
     category: 'diski',
     description:
-      'Литой чёрный диск с вылетом 0 и усилённым ободом. Комплект 4 шт. под резину 265/65 R18.',
+      'Графитовые диски и шины с выраженным универсальным протектором.',
     geometry: 'wheel-offroad',
     group: 'diski',
   },
   {
     id: 'wheel-sport',
-    name: 'Спорт 20″',
+    name: 'Beadlock',
     category: 'diski',
     description:
-      'Машинные 20-дюймовые диски с тонкими спицами. Комплект 4 шт., понижает клиренс на 25 мм.',
+      'Внедорожный вариант с крепёжным кольцом по лицевой стороне диска.',
     geometry: 'wheel-sport',
     group: 'diski',
   },
@@ -180,7 +176,7 @@ const visualOptions: Omit<ConfiguratorOption, 'price'>[] = [
     name: 'Роллета электрическая D3',
     category: 'rollety',
     catalogProductId: 'mbm-2706',
-    description: 'Электрическая роллета D3 со стоп-сигналом для Great Wall Poer.',
+    description: 'Электрическая роллета D3 со встроенным стоп-сигналом.',
     geometry: 'roller-electric',
     group: 'bed',
   },
@@ -189,21 +185,37 @@ const visualOptions: Omit<ConfiguratorOption, 'price'>[] = [
     name: 'Роллета механическая сдвижная',
     category: 'rollety',
     catalogProductId: 'mbm-1968',
-    description: 'Механическая сдвижная роллета для кузова Great Wall Poer.',
+    description: 'Механическая сдвижная роллета для грузовой платформы пикапа.',
     geometry: 'roller-mech',
     group: 'bed',
   },
 
+  {
+    id: 'roller-premium',
+    name: 'Роллета T-Premium',
+    category: 'rollety',
+    description: 'Алюминиевая роллета с утопленной ручкой и ремнём для ручного закрытия.',
+    geometry: 'roller-premium',
+    group: 'bed',
+  },
   /* ---------------- Кунги ---------------- */
   {
     id: 'canopy-exp',
     name: 'Кунг экспедиционный без стёкол',
     category: 'kungi',
     catalogProductId: 'mbm-2720',
-    description: 'Алюминиевый экспедиционный кунг без стёкол для Great Wall Poer.',
+    description: 'Алюминиевый экспедиционный кунг с глухими панелями.',
     geometry: 'canopy-exp',
     group: 'bed',
   },
+  ...([
+    ['canopy-exp-two', 'Экспедиционный кунг · 2 стекла', 'Остекление спереди и сзади, боковые двери глухие.'],
+    ['canopy-exp-four', 'Экспедиционный кунг · 4 стекла', 'Стёкла спереди, сзади и в двух боковых дверях.'],
+    ['canopy-exp-hatch', 'Экспедиционный кунг с люком', 'Подъёмный люк в крыше и откидные двери.'],
+    ['canopy-exp-shutter', 'Экспедиционный кунг с роллетой в крыше', 'Сдвижное полотно освобождает проём в крыше кунга.'],
+  ] as const).map(([id, name, description]) => ({
+    id, name, description, category: 'kungi' as const, geometry: id, group: 'bed',
+  })),
   {
     id: 'canopy-tour',
     name: 'Кунг стеклопластиковый СКАТ',
@@ -220,7 +232,7 @@ const visualOptions: Omit<ConfiguratorOption, 'price'>[] = [
     name: 'Дуга DOUBLE GAN',
     category: 'dugi',
     description:
-      'Двойная чёрная трубчатая дуга с боковыми накладками. В конфигураторе устанавливается только вместе с механической или электрической роллетой.',
+      'Двойная трубчатая дуга за кабиной. Устанавливается над открытым кузовом или роллетой.',
     geometry: 'bar-sport',
     group: 'dugi',
   },
@@ -250,20 +262,18 @@ const visualOptions: Omit<ConfiguratorOption, 'price'>[] = [
     name: 'Крышка кузова, 4 секции',
     category: 'kryshki',
     catalogProductId: 'mbm-1998',
-    description: 'Четырёхсекционная крышка для Great Wall Poer 2019–2024.',
+    description: 'Четыре жёсткие секции складываются для доступа к кузову.',
     geometry: 'cover-4',
     group: 'bed',
-    legacy: true,
   },
   {
     id: 'cover-5',
     name: 'Крышка кузова, 5 секций',
     category: 'kryshki',
     catalogProductId: 'mbm-5570',
-    description: 'Пятисекционная крышка для Great Wall Poer 2025+.',
+    description: 'Пять жёстких секций складываются к кабине.',
     geometry: 'cover-5',
     group: 'bed',
-    legacy: true,
   },
 
   /* ---------------- Оборудование ---------------- */
@@ -271,6 +281,7 @@ const visualOptions: Omit<ConfiguratorOption, 'price'>[] = [
     id: 'pickupbox-left',
     name: 'Ящик PICKUPBOX — левый',
     category: 'yashchiki',
+    catalogProductId: 'mbm-2380',
     description: 'Один ящик PICKUPBOX слева. Отдельные крышка, кронштейн и вертикальный шарнир для поворота почти на 180°.',
     geometry: 'pickupbox-left',
     group: 'pickupbox',
@@ -279,6 +290,7 @@ const visualOptions: Omit<ConfiguratorOption, 'price'>[] = [
     id: 'pickupbox-right',
     name: 'Ящик PICKUPBOX — правый',
     category: 'yashchiki',
+    catalogProductId: 'mbm-6200',
     description: 'Один ящик PICKUPBOX справа. Устанавливается под бортом, совместно с роллетой, крышкой или кунгом.',
     geometry: 'pickupbox-right',
     group: 'pickupbox',
@@ -287,54 +299,33 @@ const visualOptions: Omit<ConfiguratorOption, 'price'>[] = [
     id: 'pickupbox-both',
     name: 'Два ящика PICKUPBOX',
     category: 'yashchiki',
-    description: 'Комплект из двух ящиков: слева и справа одновременно. У каждого своя крышка и поворотный механизм. Цена за пару.',
+      description: 'Два поворотных ящика по бортам. Каждый отводится в сторону и открывается сверху.',
     geometry: 'pickupbox-both',
     group: 'pickupbox',
   },
-  {
-    id: 'winch',
-    name: 'Лебёдка для Great Wall Poer',
-    category: 'oborudovanie',
-    catalogProductId: 'mbm-2015',
-    description: 'Лебёдка для Great Wall Poer 2019–2024.',
-    geometry: 'winch',
-    group: 'eq-winch',
-  },
+  ...([
+    ['lift', 'Лифт подвески', 'Визуально приподнимает кузов над колёсами.', 'mbm-5569'],
+    ['molle', 'Панели MOLLE', 'Перфорированные панели вдоль грузовой платформы для крепления снаряжения.', 'mbm-2121'],
+  ] as const).map(([id, name, description, catalogProductId]) => ({
+    id, name, description, catalogProductId, category: 'oborudovanie' as const, geometry: id, group: id,
+  })),
   {
     id: 'lightbar',
     name: 'Световая балка с линзами',
     category: 'oborudovanie',
     catalogProductId: 'mbm-2177',
-    description: 'Световая балка с линзами для Great Wall Poer.',
+    description: 'Дополнительная световая балка с линзами.',
     geometry: 'lightbar',
     group: 'eq-lightbar',
   },
   {
     id: 'steps',
-    name: 'Боковые пороги',
+    name: 'Боковые пороги с защитой',
     category: 'oborudovanie',
     catalogProductId: 'mbm-3024',
-    description: 'Боковые пороги для Great Wall Poer.',
+    description: 'Пороги со ступенями и защитной трубой вдоль кузова.',
     geometry: 'steps',
     group: 'eq-steps',
-  },
-  {
-    id: 'skid',
-    name: 'Комплект алюминиевой защиты, 4 мм',
-    category: 'oborudovanie',
-    catalogProductId: 'mbm-4778',
-    description: 'Комплект алюминиевой защиты толщиной 4 мм для Great Wall Poer.',
-    geometry: 'skid',
-    group: 'eq-skid',
-  },
-  {
-    id: 'towbar',
-    name: 'Фаркоп 50 × 50 мм',
-    category: 'oborudovanie',
-    catalogProductId: 'mbm-2011',
-    description: 'Фаркоп 50 × 50 мм для Great Wall Poer 2019–2024.',
-    geometry: 'towbar',
-    group: 'eq-towbar',
   },
 ];
 
@@ -343,7 +334,9 @@ export const configuratorOptions: ConfiguratorOption[] = visualOptions.map((opti
   const price = option.category === 'paint' || option.id === configuratorDefaultWheel
     ? 0
     : product && !product.priceOnRequest ? product.price : null;
-  return { ...option, price };
+  const prefix = option.category === 'paint' ? 'Цвет авто — '
+    : option.category === 'diski' ? 'Диски — ' : '';
+  return { ...option, name: prefix + option.name, price };
 });
 
 export const configuratorOptionMap: Record<string, ConfiguratorOption> =

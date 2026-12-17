@@ -11,6 +11,7 @@ import { breadcrumbSchema, pageMetadata, schemaJson } from '@/lib/seo';
 import { catalogPageNumber, catalogPagePath, catalogPageSize, categories, categoryMap } from '@/lib/catalog-meta';
 
 import { getCatalogCategoryProducts, resolveCatalogVehicle, type CatalogVehicleQuery } from '@/lib/products';
+import { bodyAccessoriesPath, bodyAccessoriesTitle } from '@/lib/body-accessories';
 
 const categorySeo: Record<string, [string, string]> = {
   "rollety": [
@@ -34,16 +35,16 @@ const categorySeo: Record<string, [string, string]> = {
     "Колёсные диски для пикапов с подбором по диаметру, вылету, ширине и разболтовке. Сравните характеристики и цены."
   ],
   "vkladysh": [
-    "Вкладыши и настилы в кузов пикапа",
-    "Подберите вкладыш в кузов пикапа, настил или грузовую платформу по модели автомобиля и размерам грузового отсека."
+    "Вкладыши в кузов пикапа",
+    "Подберите защитный вкладыш в кузов пикапа по марке и модели. Вкладыши для Great Wall Poer, JAC T6, T8, T9, Sollers ST9, Changan Hunter Plus и Dodge RAM 1500."
   ],
   "tyuning": [
     "Внешний тюнинг пикапов — бамперы и обвесы",
     "Силовые бамперы, обвесы и детали внешнего тюнинга пикапов. Проверьте применяемость по модели автомобиля и характеристики по карточке."
   ],
   "ekspediciya": [
-    "Рейлинги на крышу и панели MOLLE для пикапов",
-    "Подберите рейлинги на крышу пикапа или панели MOLLE для крепления снаряжения. Сравните варианты для вашей марки и модели."
+    "Туризм и экспедиции — оборудование для пикапов",
+    "Автомобильные палатки, маркизы, рейлинги на крышу и панели MOLLE. Подберите туристическое и экспедиционное оснащение по модели пикапа."
   ],
   "oborudovanie": [
     "Оборудование для пикапов — лебёдки и аксессуары",
@@ -104,7 +105,7 @@ export default async function CategoryPage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schemaJson(breadcrumbs) }} />
       <PremiumHero scene={categoryHeroScene(cat.slug)}>
         <div className="container-app py-10">
-          <nav className="flex items-center gap-2 text-xs text-muted">
+          <nav className="flex flex-wrap items-center gap-2 text-xs text-muted">
             <Link href="/" className="hover:text-accent">
               Главная
             </Link>
@@ -113,6 +114,12 @@ export default async function CategoryPage({
               Каталог
             </Link>
             <Icon.Chevron className="h-3 w-3" />
+            {cat.slug === 'vkladysh' && (
+              <>
+                <Link href={bodyAccessoriesPath} className="hover:text-accent">{bodyAccessoriesTitle}</Link>
+                <Icon.Chevron className="h-3 w-3" />
+              </>
+            )}
             <span className="text-app">{cat.title}</span>
           </nav>
           <h1 className="font-display mt-3 text-3xl font-extrabold sm:text-4xl">

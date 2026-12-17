@@ -9,6 +9,7 @@ import { VehicleFinder } from '@/components/vehicle-finder';
 import { Icon } from '@/components/icons';
 import { catalogPageNumber, catalogPagePath, catalogPageSize, categories } from '@/lib/catalog-meta';
 import { products, resolveCatalogVehicle, type CatalogVehicleQuery } from '@/lib/products';
+import { bodyAccessoriesPath, bodyAccessoriesTitle } from '@/lib/body-accessories';
 
 const categoryPhotos: Record<string, string> = {
   rollety: '/images/catalog-sections/rollety.jpg',
@@ -75,7 +76,7 @@ export default async function CatalogPage({ searchParams }: {
           {categories.map((category) => (
             <Link
               key={category.slug}
-              href={`/catalog/${category.slug}`}
+              href={category.slug === 'vkladysh' ? bodyAccessoriesPath : `/catalog/${category.slug}`}
               className="group flex flex-col overflow-hidden rounded-card border border-line bg-elevated shadow-card transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <div className="relative aspect-[2/1] overflow-hidden bg-white">
@@ -84,11 +85,15 @@ export default async function CatalogPage({ searchParams }: {
                   alt=""
                   fill
                   sizes="(min-width: 1024px) 33vw, 50vw"
-                  className="object-contain p-2 sm:p-4 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
+                  className={`object-contain p-2 sm:p-4 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105 ${
+                    category.slug === 'tyuning' ? 'translate-y-[11%]' : ''
+                  }`}
                 />
               </div>
               <div className="flex min-w-0 flex-1 items-center justify-between gap-2 px-2 py-3 sm:px-5 sm:py-4">
-                <span className="font-display min-w-0 text-xs font-bold leading-tight wrap-anywhere sm:text-lg">{category.title}</span>
+                <span className="font-display min-w-0 text-xs font-bold leading-tight wrap-anywhere sm:text-lg">
+                  {category.slug === 'vkladysh' ? bodyAccessoriesTitle : category.title}
+                </span>
                 <Icon.Arrow className="hidden size-4 shrink-0 text-muted group-hover:text-accent min-[480px]:block" />
               </div>
             </Link>

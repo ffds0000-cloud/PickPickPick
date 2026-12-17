@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
-import { formatPrice } from '@/lib/utils';
 import {
   configuratorCategoryLabels,
   configuratorOptions,
@@ -24,12 +23,10 @@ const HINTS: Partial<Record<ConfiguratorCategory, string>> = {
   rollety: 'Роллета, кунг и крышка занимают кузов — выбирается одно.',
   kungi: 'Кунг заменяет роллету или крышку. Выбранная дуга снимается: она занимает то же место.',
   kryshki: 'Роллета, кунг и крышка занимают кузов — выбирается одно.',
-  dugi: 'Доступна только DOUBLE GAN. Сначала выберите роллету; без роллеты, с кунгом или складной крышкой дуга не устанавливается.',
+  dugi: 'Дуга доступна с открытым кузовом или роллетой. Кунг и складная крышка занимают её место.',
   yashchiki: 'Выберите левый, правый или два ящика одновременно. Повторное нажатие снимает выбранный вариант.',
   oborudovanie: 'Дополнительное оборудование включается независимо. Ящики выбираются в отдельном разделе «Ящики».',
 };
-
-const price = (p: number | null) => p === null ? 'По запросу' : p === 0 ? 'Включено' : '+' + formatPrice(p);
 
 export function ConfiguratorOptions({ selectedIds, onToggle }: ConfiguratorOptionsProps) {
   const grouped = useMemo(
@@ -41,7 +38,7 @@ export function ConfiguratorOptions({ selectedIds, onToggle }: ConfiguratorOptio
   );
   const [active, setActive] = useState<ConfiguratorCategory>('paint');
   const selected = new Set(selectedIds);
-  const hasRoller = selected.has('roller-mech') || selected.has('roller-electric');
+  const closedBed = configuratorOptions.some(o => selected.has(o.id) && (o.category === 'kungi' || o.category === 'kryshki'));
   const current = grouped.find((g) => g.category === active) ?? grouped[0];
   const paint = configuratorOptions.find((o) => o.category === 'paint' && selected.has(o.id));
 
@@ -71,14 +68,12 @@ export function ConfiguratorOptions({ selectedIds, onToggle }: ConfiguratorOptio
         <div key="paint" role="tabpanel">
           <p className={s.hint}>
             Выбрано: <strong className="text-app">{paint?.name}</strong>
-             · бесплатно
           </p>
           <div className={s.swatches}>
             {current.options.map((o) => (
               <button key={o.id} type="button" aria-pressed={selected.has(o.id)} className={s.swatch} onClick={() => onToggle(o)} title={o.description} data-testid={'swatch-' + o.id}>
                 <span className={s.chipColor} style={{ backgroundColor: o.color }} aria-hidden />
                 <span className="text-xs font-semibold">{o.name}</span>
-                <span className="text-[11px] text-muted">Бесплатно</span>
               </button>
             ))}
           </div>
@@ -90,7 +85,7 @@ export function ConfiguratorOptions({ selectedIds, onToggle }: ConfiguratorOptio
             {current.options.map((o) => {
               const on = selected.has(o.id);
               const radio = isExclusiveGroup(o.group);
-              const disabled = o.group === 'dugi' && !hasRoller;
+              const disabled = closedBed && o.group === 'dugi';
               return (
                 <button key={o.id} type="button" aria-pressed={on} disabled={disabled} className={s.row + ' disabled:cursor-not-allowed disabled:opacity-50'} onClick={() => onToggle(o)} data-testid={'option-' + o.id}>
                   <span className={s.mark + ' ' + (radio ? s.radio : s.check)} aria-hidden>
@@ -99,7 +94,6 @@ export function ConfiguratorOptions({ selectedIds, onToggle }: ConfiguratorOptio
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                       <span className="text-sm font-semibold">{o.name}</span>
-                      <span className="text-xs font-semibold text-accent">{price(o.price)}</span>
                     </span>
                     <span className="mt-1 block text-xs leading-relaxed text-muted">{o.description}</span>
                   </span>

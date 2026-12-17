@@ -5818,6 +5818,7 @@
         "JAC"
       ],
       "models": [
+        "JAC T6 2015+",
         "JAC T8 2020+"
       ],
       "universal": false
@@ -11388,6 +11389,91 @@
       "models": [
         "Great Wall Poer 2019-2024",
         "Great Wall Poer 2025+"
+      ],
+      "universal": false
+    },
+    "mbm-8437": {
+      "brands": [
+        "Ambertruck",
+        "BAW",
+        "BYD",
+        "Changan",
+        "Chevrolet",
+        "Dodge",
+        "Dongfeng",
+        "Fiat",
+        "Ford",
+        "Foton",
+        "GMC",
+        "Great Wall",
+        "Honda",
+        "HuangHai",
+        "Hyundai",
+        "Isuzu",
+        "JAC",
+        "Jeep",
+        "JMC",
+        "Kia",
+        "Mazda",
+        "Mercedes-Benz",
+        "Mitsubishi",
+        "Nissan",
+        "Sollers",
+        "SsangYong",
+        "Toyota",
+        "Volkswagen",
+        "ZX AUTO",
+        "ZX AVTO",
+        "УАЗ"
+      ],
+      "models": [],
+      "universal": true
+    },
+    "mbm-8401": {
+      "brands": [],
+      "models": [],
+      "universal": false
+    },
+    "mbm-8400": {
+      "brands": [],
+      "models": [],
+      "universal": false
+    },
+    "mbm-8399": {
+      "brands": [],
+      "models": [],
+      "universal": false
+    },
+    "mbm-8398": {
+      "brands": [],
+      "models": [],
+      "universal": false
+    },
+    "mbm-8397": {
+      "brands": [],
+      "models": [],
+      "universal": false
+    },
+    "mbm-8390": {
+      "brands": [],
+      "models": [],
+      "universal": false
+    },
+    "mbm-8378": {
+      "brands": [
+        "Nissan"
+      ],
+      "models": [
+        "Nissan Frontier"
+      ],
+      "universal": false
+    },
+    "mbm-8338": {
+      "brands": [
+        "BAW"
+      ],
+      "models": [
+        "BAW 212 P01 Pickup"
       ],
       "universal": false
     }

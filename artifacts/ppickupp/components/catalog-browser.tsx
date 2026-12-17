@@ -9,6 +9,7 @@ import type { SortKey } from '@/lib/filters';
 import { ProductCard } from './product-card';
 import { Icon } from './icons';
 import { cn, plural } from '@/lib/utils';
+import type { Product } from '@/lib/types';
 
 const sortOptions: Array<{ value: SortKey; label: string }> = [
   { value: 'default', label: 'По умолчанию' },
@@ -23,12 +24,14 @@ export function CatalogBrowser({
   page = 1,
   initialBrand = '',
   initialVehicle = '',
+  collection,
 }: {
   lockedCategory?: string;
   requestedSubcategory?: string;
   page?: number;
   initialBrand?: string;
   initialVehicle?: string;
+  collection?: { path: string; products: Product[] };
 }) {
   const [brand, setBrand] = useState(initialBrand);
   const [vehicle, setVehicle] = useState(initialVehicle);
@@ -40,9 +43,9 @@ export function CatalogBrowser({
   const [panelOpen, setPanelOpen] = useState(false);
 
   const [visible, setVisible] = useState(catalogPageSize);
-  const categoryProducts = useMemo(() => lockedCategory
+  const categoryProducts = collection?.products ?? (lockedCategory
     ? getCatalogCategoryProducts(lockedCategory)
-    : products, [lockedCategory]);
+    : products);
   const subcategory = categoryProducts.find((product) => product.subcategory === requestedSubcategory)?.subcategory;
   const modelsForBrand = catalogVehicles.filter((vehicle) => vehicle.brand === brand);
 
@@ -80,7 +83,7 @@ export function CatalogBrowser({
   const currentPage = canPaginate ? page : 1;
   const offset = (currentPage - 1) * catalogPageSize;
   const pageCount = Math.ceil(filtered.length / catalogPageSize);
-  const paginationPath = lockedCategory ? '/catalog/' + lockedCategory : '/catalog';
+  const paginationPath = collection?.path ?? (lockedCategory ? '/catalog/' + lockedCategory : '/catalog');
 
   const reset = () => {
     setBrand('');

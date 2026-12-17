@@ -28,13 +28,9 @@ export function normalizeIds(input: readonly string[]): string[] {
   }
   if (!byGroup.has('paint')) order.unshift(configuratorDefaultPaint);
   if (!byGroup.has('diski')) order.splice(1, 0, configuratorDefaultWheel);
-  // DOUBLE GAN requires an existing roller. This applies equally to shared
-  // links, presets, toggles and legacy IDs; invalid bars are never charged.
-  const hasRoller = order.some((id) => {
-    const geometry = configuratorOptionMap[id].geometry;
-    return geometry === 'roller-mech' || geometry === 'roller-electric';
-  });
-  return hasRoller ? order : order.filter((id) => configuratorOptionMap[id].group !== 'dugi');
+  const bed = byGroup.get('bed');
+  const hasClosedBed = Boolean(bed && configuratorOptionMap[bed]?.category !== 'rollety');
+  return hasClosedBed ? order.filter((id) => configuratorOptionMap[id].group !== 'dugi') : order;
 }
 
 export function parseOpts(raw: string | null): string[] {

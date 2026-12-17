@@ -16,7 +16,9 @@ export function isTelegramConfigured() {
 const channelNames: Record<string, string> = { phone: 'Телефон', telegram: 'Telegram', max: 'MAX' };
 
 export function formatLead(lead: Lead) {
-  const title = lead.items?.length ? 'Новая заявка из корзины Pickup King' : 'Новая заявка с сайта Pickup King';
+  const fromConfigurator = lead.source === 'configurator';
+  const title = fromConfigurator ? 'Новая заявка из 3D-конфигуратора Pickup King'
+    : lead.items?.length ? 'Новая заявка из корзины Pickup King' : 'Новая заявка с сайта Pickup King';
   const lines = [
     title,
     'ID: ' + lead.id,
@@ -28,7 +30,10 @@ export function formatLead(lead: Lead) {
 
   if (lead.vehicle) lines.push('Автомобиль: ' + lead.vehicle);
   if (lead.channel) lines.push('Как ответить: ' + (channelNames[lead.channel] ?? lead.channel));
-  if (lead.message) lines.push('', (lead.items?.length ? 'Комментарий: ' : 'Что нужно: ') + lead.message);
+  if (lead.message) {
+    if (fromConfigurator) lines.push('', 'Выбранная комплектация:', lead.message);
+    else lines.push('', (lead.items?.length ? 'Комментарий: ' : 'Что нужно: ') + lead.message);
+  }
 
   if (lead.items?.length) {
     lines.push('', 'Товары в заявке:');

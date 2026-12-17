@@ -225,7 +225,7 @@
     "id": "mbm-7853",
     "slug": "vykatnaya-platforma-v-kuzov-dodge-ram",
     "title": "Выкатная платформа в кузов Dodge Ram",
-    "category": "vkladysh",
+    "category": "oborudovanie",
     "subcategory": "Выкатные платформы",
     "brand": "Dodge",
     "vehicleBrands": [
@@ -9796,13 +9796,16 @@
     "badges": [],
     "summary": "Материал — Алюминий; Тип привода — Ручной.",
     "images": [
-      "/images/mbm/7286.webp"
+      "/images/mbm/8374.jpg",
+      "/images/mbm/8370.jpg",
+      "/images/mbm/8369.jpg",
+      "/images/mbm/8368.jpg"
     ]
   },
   {
     "id": "mbm-7293",
     "slug": "vkladysh-v-kuzov-pikapa-dodge-ram-1500",
-    "title": "Вкладыш в кузов пикапа  Dodge RAM 1500",
+    "title": "Вкладыш в кузов пикапа Dodge RAM 1500",
     "category": "vkladysh",
     "subcategory": "Вкладыши в кузов",
     "brand": "Dodge",
@@ -9819,7 +9822,7 @@
     "reviews": 0,
     "stock": 1,
     "badges": [],
-    "summary": "Подбор для Dodge Ram.",
+    "summary": "Защитный вкладыш для грузовой платформы Dodge RAM 1500.",
     "images": [
       "/images/mbm/7296.png",
       "/images/mbm/7295.png",
@@ -10182,8 +10185,8 @@
     "id": "mbm-7246",
     "slug": "898568281672-buksirovochnaya-petlya-jac-t9",
     "title": "Буксировочная петля JAC T9",
-    "category": "vkladysh",
-    "subcategory": "Такелажный крепёж",
+    "category": "oborudovanie",
+    "subcategory": "Буксировочные петли",
     "brand": "JAC",
     "vehicleBrands": [
       "JAC"
@@ -12961,8 +12964,8 @@
     "id": "mbm-6182",
     "slug": "vkladysh-v-kuzov-pikapa-jac-t9-2",
     "title": "Вкладыш в кузов пикапа JAC T9",
-    "category": "oborudovanie",
-    "subcategory": "Прочее оборудование",
+    "category": "vkladysh",
+    "subcategory": "Вкладыши в кузов",
     "brand": "JAC",
     "vehicleBrands": [
       "JAC"
@@ -12977,7 +12980,7 @@
     "reviews": 0,
     "stock": 1,
     "badges": [],
-    "summary": "Подбор для JAC T9.",
+    "summary": "Защитный вкладыш для грузовой платформы JAC T9.",
     "images": [
       "/images/mbm/7291.png",
       "/images/mbm/7292.png"
@@ -16703,8 +16706,8 @@
     "id": "mbm-5067",
     "slug": "vkladysh-v-kuzov-pikapa-changan-hunter-plus",
     "title": "Вкладыш в кузов пикапа Changan Hunter Plus",
-    "category": "oborudovanie",
-    "subcategory": "Прочее оборудование",
+    "category": "vkladysh",
+    "subcategory": "Вкладыши в кузов",
     "brand": "Changan",
     "vehicleBrands": [
       "Changan"
@@ -16719,7 +16722,7 @@
     "reviews": 0,
     "stock": 1,
     "badges": [],
-    "summary": "Подбор для Changan Hunter Plus.",
+    "summary": "Защитный вкладыш для грузовой платформы Changan Hunter Plus.",
     "images": [
       "/images/mbm/4918.jpg",
       "/images/mbm/4920.jpg",
@@ -17040,8 +17043,8 @@
     "id": "mbm-4947",
     "slug": "vkladysh-v-kuzov-pikapa-sollers-st9",
     "title": "Вкладыш в кузов пикапа SOLLERS ST9",
-    "category": "oborudovanie",
-    "subcategory": "Прочее оборудование",
+    "category": "vkladysh",
+    "subcategory": "Вкладыши в кузов",
     "brand": "Sollers",
     "vehicleBrands": [
       "Sollers"
@@ -17056,7 +17059,7 @@
     "reviews": 0,
     "stock": 1,
     "badges": [],
-    "summary": "Подбор для Sollers ST9.",
+    "summary": "Защитный вкладыш для грузовой платформы Sollers ST9.",
     "images": [
       "/images/mbm/4918.jpg",
       "/images/mbm/4920.jpg",
@@ -17326,13 +17329,14 @@
     "id": "mbm-4916",
     "slug": "vkladysh-v-kuzov-pikapa-jac-t9",
     "title": "Вкладыш в кузов пикапа JAC T6 / T8",
-    "category": "oborudovanie",
-    "subcategory": "Прочее оборудование",
+    "category": "vkladysh",
+    "subcategory": "Вкладыши в кузов",
     "brand": "JAC",
     "vehicleBrands": [
       "JAC"
     ],
     "compatible": [
+      "JAC T6",
       "JAC T8"
     ],
     "price": 22500,
@@ -17342,7 +17346,7 @@
     "reviews": 0,
     "stock": 1,
     "badges": [],
-    "summary": "Подбор для JAC T8.",
+    "summary": "Защитный вкладыш для грузовой платформы JAC T6 и T8.",
     "images": [
       "/images/mbm/4918.jpg",
       "/images/mbm/4920.jpg",
@@ -18105,8 +18109,7 @@
     "compatible": [
       "Great Wall Poer"
     ],
-    "price": 50000,
-    "oldPrice": 55000,
+    "price": 55000,
     "unit": "шт.",
     "rating": 0,
     "reviews": 0,
@@ -29627,8 +29630,7 @@
     "compatible": [
       "Mazda BT-50"
     ],
-    "price": 60000,
-    "oldPrice": 65000,
+    "price": 65000,
     "unit": "шт.",
     "rating": 0,
     "reviews": 0,
@@ -31444,8 +31446,7 @@
     "compatible": [
       "Dongfeng DF6"
     ],
-    "price": 146000,
-    "oldPrice": 147000,
+    "price": 151000,
     "unit": "шт.",
     "rating": 0,
     "reviews": 0,
@@ -31480,8 +31481,7 @@
     "compatible": [
       "Dongfeng DF6"
     ],
-    "price": 140000,
-    "oldPrice": 145000,
+    "price": 145000,
     "unit": "шт.",
     "rating": 0,
     "reviews": 0,
@@ -31507,8 +31507,7 @@
     "compatible": [
       "Dongfeng DF6"
     ],
-    "price": 140000,
-    "oldPrice": 145000,
+    "price": 145000,
     "unit": "шт.",
     "rating": 0,
     "reviews": 0,
@@ -33342,8 +33341,8 @@
     "id": "mbm-2181",
     "slug": "vkladysh-v-kuzov-great-wall-poer",
     "title": "Вкладыш в кузов Great Wall Poer",
-    "category": "oborudovanie",
-    "subcategory": "Прочее оборудование",
+    "category": "vkladysh",
+    "subcategory": "Вкладыши в кузов",
     "brand": "Great Wall",
     "vehicleBrands": [
       "Great Wall"
@@ -33358,7 +33357,7 @@
     "reviews": 0,
     "stock": 1,
     "badges": [],
-    "summary": "Подбор для Great Wall Poer.",
+    "summary": "Защитный вкладыш для грузовой платформы Great Wall Poer.",
     "images": [
       "/images/mbm/2182.jpg",
       "/images/mbm/2183.jpg",
@@ -35010,6 +35009,255 @@
       "/images/mbm/5306.jpg",
       "/images/mbm/5308.jpg",
       "/images/mbm/5309.jpg"
+    ]
+  },
+  {
+    "id": "mbm-8437",
+    "slug": "motolovushka",
+    "title": "Мотоловушка",
+    "category": "oborudovanie",
+    "subcategory": "Мотокрепления",
+    "brand": "",
+    "vehicleBrands": [
+      "Ambertruck",
+      "BAW",
+      "BYD",
+      "Changan",
+      "Chevrolet",
+      "Dodge",
+      "Dongfeng",
+      "Fiat",
+      "Ford",
+      "Foton",
+      "GMC",
+      "Great Wall",
+      "Honda",
+      "HuangHai",
+      "Hyundai",
+      "Isuzu",
+      "JAC",
+      "Jeep",
+      "JMC",
+      "Kia",
+      "Mazda",
+      "Mercedes-Benz",
+      "Mitsubishi",
+      "Nissan",
+      "Sollers",
+      "SsangYong",
+      "Toyota",
+      "Volkswagen",
+      "ZX AUTO",
+      "ZX AVTO",
+      "УАЗ"
+    ],
+    "compatible": [],
+    "price": 35000,
+    "unit": "шт.",
+    "rating": 0,
+    "reviews": 0,
+    "stock": 1,
+    "badges": [],
+    "summary": "Мотоловушка фиксирует переднее колесо мотоцикла на грузовой платформе. Перед заказом сверим размеры колеса, площадки и точек крепления.",
+    "images": [
+      "/images/mbm/8440.jpg",
+      "/images/mbm/8439.jpg",
+      "/images/mbm/8438.jpg"
+    ]
+  },
+  {
+    "id": "mbm-8401",
+    "slug": "kolyosnye-kovannye-diski-r20-9j-6x1397-et-15-dia-1064-mm",
+    "title": "Колёсные кованые диски R20 9J 6×139,7 ET−15 DIA 106,4 мм",
+    "category": "diski",
+    "subcategory": "Колесные диски",
+    "brand": "",
+    "vehicleBrands": [],
+    "compatible": [],
+    "price": 190000,
+    "unit": "шт.",
+    "rating": 0,
+    "reviews": 0,
+    "stock": 1,
+    "badges": [],
+    "summary": "Кованые колёсные диски шириной 9J с разболтовкой 6×139,7 и вылетом ET −15. Перед заказом проверьте диаметр ступицы, допустимый вылет и зазор до тормозов.",
+    "images": [
+      "/images/mbm/8395.jpg",
+      "/images/mbm/8396.jpg",
+      "/images/mbm/8394.jpg",
+      "/images/mbm/8393.jpg"
+    ]
+  },
+  {
+    "id": "mbm-8400",
+    "slug": "kolyosnye-kovannye-diski-r20-9j-6x1397-et-15-dia-1001-mm",
+    "title": "Колёсные кованые диски R20 9J 6×139,7 ET−15 DIA 100,1 мм",
+    "category": "diski",
+    "subcategory": "Колесные диски",
+    "brand": "",
+    "vehicleBrands": [],
+    "compatible": [],
+    "price": 190000,
+    "unit": "шт.",
+    "rating": 0,
+    "reviews": 0,
+    "stock": 1,
+    "badges": [],
+    "summary": "Кованые колёсные диски шириной 9J с разболтовкой 6×139,7 и вылетом ET −15. Перед заказом проверьте диаметр ступицы, допустимый вылет и зазор до тормозов.",
+    "images": [
+      "/images/mbm/8395.jpg",
+      "/images/mbm/8396.jpg",
+      "/images/mbm/8394.jpg",
+      "/images/mbm/8393.jpg"
+    ]
+  },
+  {
+    "id": "mbm-8399",
+    "slug": "kolyosnye-kovannye-diski-r20-9j-6x1397-et-15-dia-77-8-mm",
+    "title": "Колёсные кованые диски R20 9J 6×139,7 ET−15 DIA 77.8 мм",
+    "category": "diski",
+    "subcategory": "Колесные диски",
+    "brand": "",
+    "vehicleBrands": [],
+    "compatible": [],
+    "price": 190000,
+    "unit": "шт.",
+    "rating": 0,
+    "reviews": 0,
+    "stock": 1,
+    "badges": [],
+    "summary": "Кованые колёсные диски шириной 9J с разболтовкой 6×139,7 и вылетом ET −15. Перед заказом проверьте диаметр ступицы, допустимый вылет и зазор до тормозов.",
+    "images": [
+      "/images/mbm/8395.jpg",
+      "/images/mbm/8396.jpg",
+      "/images/mbm/8394.jpg",
+      "/images/mbm/8393.jpg"
+    ]
+  },
+  {
+    "id": "mbm-8398",
+    "slug": "kolyosnye-kovannye-diski-r18-9j-6x1397-et-15-dia-1064-mm",
+    "title": "Колёсные кованые диски R18 9J 6×139,7 ET−15 DIA 106,4 мм",
+    "category": "diski",
+    "subcategory": "Колесные диски",
+    "brand": "",
+    "vehicleBrands": [],
+    "compatible": [],
+    "price": 170000,
+    "unit": "шт.",
+    "rating": 0,
+    "reviews": 0,
+    "stock": 1,
+    "badges": [],
+    "summary": "Кованые колёсные диски шириной 9J с разболтовкой 6×139,7 и вылетом ET −15. Перед заказом проверьте диаметр ступицы, допустимый вылет и зазор до тормозов.",
+    "images": [
+      "/images/mbm/8395.jpg",
+      "/images/mbm/8396.jpg",
+      "/images/mbm/8394.jpg",
+      "/images/mbm/8393.jpg"
+    ]
+  },
+  {
+    "id": "mbm-8397",
+    "slug": "kolyosnye-kovannye-diski-r18-9j-6x1397-et-15-dia-1001-mm",
+    "title": "Колёсные кованые диски R18 9J 6×139,7 ET−15 DIA 100,1 мм",
+    "category": "diski",
+    "subcategory": "Колесные диски",
+    "brand": "",
+    "vehicleBrands": [],
+    "compatible": [],
+    "price": 170000,
+    "unit": "шт.",
+    "rating": 0,
+    "reviews": 0,
+    "stock": 1,
+    "badges": [],
+    "summary": "Кованые колёсные диски шириной 9J с разболтовкой 6×139,7 и вылетом ET −15. Перед заказом проверьте диаметр ступицы, допустимый вылет и зазор до тормозов.",
+    "images": [
+      "/images/mbm/8395.jpg",
+      "/images/mbm/8396.jpg",
+      "/images/mbm/8394.jpg",
+      "/images/mbm/8393.jpg"
+    ]
+  },
+  {
+    "id": "mbm-8390",
+    "slug": "kolyosnye-kovannye-diski-r18-9j-6x1397-et-15-dia-77-8-mm",
+    "title": "Колёсные кованые диски R18 9J 6×139,7 ET−15 DIA 77.8 мм",
+    "category": "diski",
+    "subcategory": "Колесные диски",
+    "brand": "",
+    "vehicleBrands": [],
+    "compatible": [],
+    "price": 170000,
+    "unit": "шт.",
+    "rating": 0,
+    "reviews": 0,
+    "stock": 1,
+    "badges": [],
+    "summary": "Кованые колёсные диски шириной 9J с разболтовкой 6×139,7 и вылетом ET −15. Перед заказом проверьте диаметр ступицы, допустимый вылет и зазор до тормозов.",
+    "images": [
+      "/images/mbm/8395.jpg",
+      "/images/mbm/8396.jpg",
+      "/images/mbm/8394.jpg",
+      "/images/mbm/8393.jpg"
+    ]
+  },
+  {
+    "id": "mbm-8378",
+    "slug": "rolleta-mehanicheskaya-dlya-nissan-frontier-2025",
+    "title": "Роллета механическая для Nissan Frontier 2025",
+    "category": "rollety",
+    "subcategory": "Роллеты механические",
+    "brand": "Nissan",
+    "vehicleBrands": [
+      "Nissan"
+    ],
+    "compatible": [
+      "Nissan Frontier"
+    ],
+    "price": 60000,
+    "unit": "шт.",
+    "rating": 0,
+    "reviews": 0,
+    "stock": 1,
+    "badges": [],
+    "summary": "Механическая роллета закрывает грузовой кузов Nissan Frontier 2025. Для подбора уточните длину кузова и перечислите установленное оборудование.",
+    "images": [
+      "/images/mbm/8377.jpg",
+      "/images/mbm/8373.jpg",
+      "/images/mbm/8372.jpg",
+      "/images/mbm/8371.jpg"
+    ]
+  },
+  {
+    "id": "mbm-8338",
+    "slug": "kung-alyuminievyj-3-dveri-baw-212",
+    "title": "Кунг алюминиевый (3 двери) BAW 212",
+    "category": "kungi",
+    "subcategory": "Кунги",
+    "brand": "BAW",
+    "vehicleBrands": [
+      "BAW"
+    ],
+    "compatible": [
+      "BAW 212 P01 Pickup"
+    ],
+    "price": 170000,
+    "unit": "шт.",
+    "rating": 0,
+    "reviews": 0,
+    "stock": 1,
+    "badges": [],
+    "summary": "Трёхдверный алюминиевый кунг на BAW 212 даёт доступ к грузу с обеих сторон кузова и сзади. Уточните комплектацию и вариант крепления перед заказом.",
+    "images": [
+      "/images/mbm/8339.jpg",
+      "/images/mbm/8340.jpg",
+      "/images/mbm/8341.jpg",
+      "/images/mbm/8342.jpg",
+      "/images/mbm/8343.jpg",
+      "/images/mbm/8344.jpg",
+      "/images/mbm/8345.jpg"
     ]
   }
 ]

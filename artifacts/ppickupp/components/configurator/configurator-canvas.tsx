@@ -5,9 +5,11 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { disposePoer, loadPoer, type PoerModel } from './poer-model';
 import { buildRoller } from './roller-model';
-import { buildCanopy, buildDoubleGan, buildSectionCover } from './bed-models';
+import { buildCanopy, buildDoubleGan, buildSectionCover, type CanopyFinish } from './bed-models';
 import { buildDetailedWheels } from './wheel-model';
 import { buildDetailedEquipment } from './equipment-models';
+import { animateEquipment, pickupBoxTailgate, type EquipmentAction } from './equipment-motion';
+import { addLicensePlates } from './license-plates';
 import styles from './studio.module.css';
 import {
   configuratorOptionMap,
@@ -45,6 +47,7 @@ type Mats = {
   lamp: THREE.MeshStandardMaterial;
   stop: THREE.MeshStandardMaterial;
   lightBody: THREE.MeshStandardMaterial;
+  wheelBronze: THREE.MeshStandardMaterial;
 };
 
 function createMats(paintColor: string): Mats {
@@ -134,6 +137,7 @@ function createMats(paintColor: string): Mats {
       emissiveIntensity: 0.4,
       roughness: 0.2,
     }),
+    wheelBronze: new THREE.MeshStandardMaterial({ color: '#97734f', metalness: 0.65, roughness: 0.33 }),
   };
 }
 
@@ -142,7 +146,7 @@ function createMats(paintColor: string): Mats {
 /* ------------------------------------------------------------------ */
 
 function buildWheels(mats: Mats, style: ConfiguratorGeometry) {
-  return buildDetailedWheels(mats, style === 'wheel-offroad');
+  return buildDetailedWheels(mats, style === 'wheel-sport' ? mats.wheelBronze : undefined);
 }
 
 /* ------------------------------------------------------------------ */
@@ -153,10 +157,16 @@ function buildBedAttachment(mats: Mats, kind: ConfiguratorGeometry | null) {
   const g = new THREE.Group();
   if (!kind) return g;
 
-  if (kind === 'roller-electric' || kind === 'roller-mech') {
-    g.add(buildRoller(mats, kind === 'roller-electric'));
-  } else if (kind === 'canopy-exp' || kind === 'canopy-tour') {
-    g.add(buildCanopy(mats, kind === 'canopy-exp'));
+  if (kind.startsWith('roller-')) {
+    g.add(buildRoller(mats, kind === 'roller-electric' ? 'd3' : kind === 'roller-premium' ? 'premium' : 'standard'));
+  } else if (kind.startsWith('canopy-')) {
+    const finishes: Partial<Record<ConfiguratorGeometry, CanopyFinish>> = {
+      'canopy-exp-two': 'two',
+      'canopy-exp-four': 'four',
+      'canopy-exp-hatch': 'hatch',
+      'canopy-exp-shutter': 'shutter',
+    };
+    g.add(buildCanopy(mats, kind.startsWith('canopy-exp'), finishes[kind]));
   } else if (
     kind === 'cover-3' ||
     kind === 'cover-4' ||
@@ -264,6 +274,7 @@ type SceneHandle = {
   bedHost: THREE.Group;
   barHost: THREE.Group;
   equipHost: THREE.Group;
+  tailgate: THREE.Group;
   resetView: () => void;
   refreshBounds: () => void;
   model?: PoerModel;
@@ -287,6 +298,29 @@ export function ConfiguratorCanvas({
   const [rotating, setRotating] = useState(false);
   const [darkStudio, setDarkStudio] = useState(false);
   const [activeView, setActiveView] = useState('Обзор');
+  const [openings, setOpenings] = useState<Partial<Record<EquipmentAction, number>>>({});
+  const openingTargets = useRef(openings);
+  const motionProgress = useRef<Partial<Record<EquipmentAction, number>>>({});
+  const resetOpenings = () => {
+    openingTargets.current = {};
+    motionProgress.current = {};
+    setOpenings({});
+  };
+  const selectedGeometry = selectedIds.map(id => configuratorOptionMap[id]?.geometry);
+  const hasRoller = selectedGeometry.some(kind => kind?.startsWith('roller-'));
+  const hasCover = selectedGeometry.some(kind => kind?.startsWith('cover-'));
+  const hasCanopy = selectedGeometry.some(kind => kind?.startsWith('canopy-'));
+  const hasBox = selectedGeometry.some(kind => kind?.startsWith('pickupbox-'));
+  const controls: { id: EquipmentAction; label: string; selected: boolean }[] = [
+    { id: 'roller', label: 'Роллета', selected: hasRoller },
+    { id: 'cover', label: 'Секционная крышка', selected: hasCover },
+    { id: 'canopy-side', label: 'Боковые люки', selected: selectedGeometry.some(kind => kind?.startsWith('canopy-exp')) },
+    { id: 'canopy-rear', label: 'Задняя дверь кунга', selected: hasCanopy },
+    { id: 'box', label: selectedGeometry.includes('pickupbox-both') ? 'Оба ящика'
+      : selectedGeometry.includes('pickupbox-left') ? 'Левый ящик' : 'Правый ящик', selected: hasBox },
+    { id: 'canopy-roof', label: selectedGeometry.includes('canopy-exp-shutter') ? 'Роллета в крыше' : 'Люк в крыше',
+      selected: selectedGeometry.includes('canopy-exp-shutter') || selectedGeometry.includes('canopy-exp-hatch') },
+  ];
 
   /* ---------- создание сцены ---------- */
   useEffect(() => {
@@ -339,14 +373,22 @@ export function ConfiguratorCanvas({
        почти чёрным: у металла нет «отражений», если нечего отражать.
        RoomEnvironment даёт мягкий студийный свет, который читается как
        фотостудия с отражающими панелями. */
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    pmrem.compileEquirectangularShader();
-    const room = new RoomEnvironment();
-    const envRT = pmrem.fromScene(room, 0.04);
-    room.dispose();
-    scene.environment = envRT.texture;
     scene.environmentIntensity = 0.85;
-    pmrem.dispose();
+    let environmentTarget: THREE.WebGLRenderTarget | undefined;
+    let environmentFrame = 0;
+    const prepareReflections = () => {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const room = new RoomEnvironment();
+      try {
+        environmentTarget = pmrem.fromScene(room, 0.04, 0.1, 100, { size: 64 });
+        scene.environment = environmentTarget.texture;
+      } catch {
+        // The studio's direct lights can still render the truck.
+      } finally {
+        room.dispose();
+        pmrem.dispose();
+      }
+    };
 
     /* ---------- свет ---------- */
     scene.add(new THREE.HemisphereLight(0xeaf1f8, 0x6b6152, 0.9));
@@ -433,7 +475,9 @@ export function ConfiguratorCanvas({
     const bedHost = new THREE.Group();
     const barHost = new THREE.Group();
     const equipHost = new THREE.Group();
-    truck.add(wheelHost, bedHost, barHost, equipHost);
+    const tailgate = new THREE.Group();
+    truck.add(wheelHost, bedHost, barHost, equipHost, tailgate);
+    let licensePlates: ReturnType<typeof addLicensePlates>;
     scene.add(truck);
 
     /* ---------- камера: ручное вращение ---------- */
@@ -655,9 +699,12 @@ export function ConfiguratorCanvas({
 
     /* ---------- цикл рендера ---------- */
     let raf = 0;
+    let previousFrame = performance.now();
     const tick = () => {
       raf = requestAnimationFrame(tick);
       const now = performance.now();
+      const elapsed = now - previousFrame;
+      previousFrame = now;
 
       // плавное автоповоротное вращение в простое
       if (view.rotating && !view.dragging && now - view.lastInput > 600) {
@@ -669,9 +716,27 @@ export function ConfiguratorCanvas({
       view.zoom += (view.zoomTarget - view.zoom) * 0.12;
 
       applyCamera();
+      const actions = new Set([
+        ...Object.keys(openingTargets.current), ...Object.keys(motionProgress.current),
+      ] as EquipmentAction[]);
+      let moved = false;
+      for (const action of actions) {
+        const motionStep = Math.min(elapsed / (action === 'box' ? 1400 : 650), 1);
+        const target = openingTargets.current[action] ?? 0;
+        const progress = motionProgress.current[action] ?? 0;
+        if (progress === target) continue;
+        motionProgress.current[action] = progress < target
+          ? Math.min(progress + motionStep, target)
+          : Math.max(progress - motionStep, target);
+        moved = true;
+      }
+      if (moved) {
+        animateEquipment(bedHost, motionProgress.current);
+        animateEquipment(equipHost, motionProgress.current);
+        tailgate.rotation.z = Math.PI / 2 * pickupBoxTailgate(motionProgress.current.box ?? 0);
+      }
       renderer.render(scene, camera);
     };
-    tick();
 
     handleRef.current = {
       camera,
@@ -681,6 +746,7 @@ export function ConfiguratorCanvas({
       bedHost,
       barHost,
       equipHost,
+      tailgate,
       resetView,
       refreshBounds: refreshBoundsSoon,
       setView: (az, el) => {
@@ -713,12 +779,25 @@ export function ConfiguratorCanvas({
           return;
         }
         truck.add(model.root);
+        licensePlates = addLicensePlates(truck, model.root);
+        const stockTailgate = model.root.getObjectByName('Trunk');
+        if (stockTailgate) {
+          truck.updateMatrixWorld(true);
+          tailgate.position.copy(truck.worldToLocal(stockTailgate.getWorldPosition(new THREE.Vector3())));
+          tailgate.userData.baseY = tailgate.position.y;
+          tailgate.attach(stockTailgate);
+        }
         if (handleRef.current) handleRef.current.model = model;
         refreshBoundsSoon();
         setLoaded(true);
+        raf = requestAnimationFrame(tick);
+        // Give the browser a frame with the truck before generating reflections.
+        environmentFrame = requestAnimationFrame(() => {
+          environmentFrame = requestAnimationFrame(prepareReflections);
+        });
       })
       .catch(() => {
-        if (!disposed) setError('Не удалось загрузить модель Poer. Проверьте соединение и повторите попытку.');
+        if (!disposed) setError('Не удалось загрузить 3D-модель. Проверьте соединение и повторите попытку.');
       });
 
     // Отладочный доступ: позволяет измерить камеру и габариты модели
@@ -748,6 +827,7 @@ export function ConfiguratorCanvas({
       const allMaterials = new Set<THREE.Material>();
       handleRef.current = null;
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(environmentFrame);
       ro.disconnect();
       el.removeEventListener('pointerdown', onPointerDown);
       el.removeEventListener('pointermove', onPointerMove);
@@ -772,7 +852,8 @@ export function ConfiguratorCanvas({
       (blob.material as THREE.Material).dispose();
       ring.geometry.dispose();
       (ring.material as THREE.Material).dispose();
-      envRT.dispose();
+      environmentTarget?.dispose();
+      licensePlates?.texture.dispose();
       renderer.dispose();
       if (el.parentNode) el.parentNode.removeChild(el);
     };
@@ -783,6 +864,8 @@ export function ConfiguratorCanvas({
   useEffect(() => {
     const h = handleRef.current;
     if (!h) return;
+    resetOpenings();
+    h.tailgate.rotation.z = 0;
 
     const kinds = new Set<ConfiguratorGeometry>();
     for (const id of selectedIds) {
@@ -801,45 +884,50 @@ export function ConfiguratorCanvas({
     if (wheelStyle !== 'wheel-stock') h.wheelHost.add(buildWheels(h.mats, wheelStyle));
 
     // оснащение кузова (роллета / кунг / крышка) — только одно
-    const bedKind: ConfiguratorGeometry | null = kinds.has('canopy-exp')
-      ? 'canopy-exp'
-      : kinds.has('canopy-tour')
-        ? 'canopy-tour'
-        : kinds.has('roller-electric')
-          ? 'roller-electric'
-          : kinds.has('roller-mech')
-            ? 'roller-mech'
-            : kinds.has('cover-5')
-              ? 'cover-5'
-              : kinds.has('cover-4')
-                ? 'cover-4'
-                : kinds.has('cover-3')
-                  ? 'cover-3'
-                  : null;
+    const selectedOptions = selectedIds.map(id => configuratorOptionMap[id]);
+    const bedKind = selectedOptions.find(option => option?.group === 'bed')?.geometry ?? null;
     clearGroup(h.bedHost);
     h.bedHost.add(buildBedAttachment(h.mats, bedKind));
 
     // дуги
-    const barKind: ConfiguratorGeometry | null = kinds.has('bar-exp')
-      ? 'bar-exp'
-      : kinds.has('bar-sport')
-        ? 'bar-sport'
-        : null;
+    const barKind = selectedOptions.find(option => option?.group === 'dugi')?.geometry ?? null;
     clearGroup(h.barHost);
     // A canopy and a roll bar occupy the same physical space.
-    const roller = bedKind === 'roller-electric' || bedKind === 'roller-mech';
     // Only the user-selected DOUBLE GAN is offered, never the source model's bar.
     h.model?.stockBar.forEach((part) => { part.visible = false; });
-    if (roller) h.barHost.add(buildBar(h.mats, barKind));
+    if (!bedKind || bedKind.startsWith('roller-')) {
+      h.barHost.add(buildBar(h.mats, barKind));
+    }
 
     // оборудование
     const equip = new Set<ConfiguratorGeometry>();
-    for (const k of ['winch', 'lightbar', 'steps', 'skid', 'towbar', 'pickupbox-left', 'pickupbox-right', 'pickupbox-both'] as const) {
+    for (const k of ['lightbar', 'steps', 'pickupbox-left', 'pickupbox-right', 'pickupbox-both', 'molle'] as const) {
       if (kinds.has(k)) equip.add(k);
     }
     h.model?.stockSteps.forEach((part) => { part.visible = kinds.has('steps'); });
     clearGroup(h.equipHost);
     h.equipHost.add(buildEquipment(h.mats, equip));
+    const lift = kinds.has('lift') ? 0.05 : 0;
+    for (const host of [h.bedHost, h.barHost, h.equipHost]) host.position.y = lift;
+    h.tailgate.position.y = (h.tailgate.userData.baseY ?? 0) + lift;
+    if (h.model) {
+      const model = h.model;
+      model.root.userData.baseY ??= model.root.position.y;
+      model.root.position.y = model.root.userData.baseY + lift;
+      model.root.updateMatrixWorld(true);
+      for (const wheel of model.stockWheels) {
+        wheel.userData.basePosition ??= wheel.position.clone();
+        const parent = wheel.parent;
+        if (!parent) continue;
+        const world = parent.localToWorld(wheel.userData.basePosition.clone());
+        world.y -= lift;
+        wheel.position.copy(parent.worldToLocal(world));
+      }
+    }
+    const plates = h.truck.getObjectByName('Pickupking.ru plates');
+    if (plates) {
+      plates.position.y = lift;
+    }
     // оснащение меняет габариты — пересчитываем посадку камеры
     h.refreshBounds();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -861,11 +949,12 @@ export function ConfiguratorCanvas({
   }, [resetSignal]);
 
   return (
+    <>
     <div className={styles.studio} data-dark={darkStudio || undefined} data-loaded={loaded || undefined}>
       <div ref={mountRef} className="h-full w-full" />
       <div className={styles.label}>
         <span>Pickup King / 3D-студия</span>
-        <strong>Great Wall Poer</strong>
+        <strong>3D-модель пикапа</strong>
         <small>Ваш автомобиль. Ваш характер.</small>
       </div>
       {(!loaded || error) && (
@@ -879,7 +968,7 @@ export function ConfiguratorCanvas({
           ) : (
             <>
               <span className={styles.spinner} />
-              <strong>Готовим ваш Poer</strong>
+              <strong>Загружаем пикап</strong>
               <p>{progress < 100 ? `Загрузка модели · ${progress}%` : 'Настраиваем материалы и освещение…'}</p>
             </>
           )}
@@ -919,5 +1008,41 @@ export function ConfiguratorCanvas({
         </div>
       </div>
     </div>
+    {controls.some(control => control.selected) && (
+      <div className={styles.actions} role="group" aria-label="Подвижные детали">
+        {controls.filter(control => control.selected).map(({ id, label }) => {
+          const amount = openings[id] ?? 0;
+          const blocked = !loaded;
+          const change = (value: number, focus = false) => {
+              const next = { ...openingTargets.current, [id]: value };
+              openingTargets.current = next;
+              setOpenings(next);
+              if (focus) {
+                handleRef.current?.setView(-Math.PI / 2 - 0.55, 0.36);
+                setActiveView('');
+              }
+          };
+          return (
+            <div className={styles.actionCard} key={id}>
+              <button type="button" aria-pressed={amount > 0} className={styles.action}
+                disabled={blocked} onClick={() => change(amount > 0 ? 0 : 1, true)}>
+                <span>{label}</span>
+                <span>{amount > 0 ? 'Закрыть' : 'Открыть'}</span>
+              </button>
+              <label className={styles.openingRange}>
+                <span className="sr-only">{label} — степень открытия</span>
+                <input type="range" min="0" max="100" step="1" value={Math.round(amount * 100)}
+                  disabled={blocked} onChange={(event) => change(Number(event.currentTarget.value) / 100)} />
+                <span aria-hidden="true">{Math.round(amount * 100)}%</span>
+              </label>
+            </div>
+          );
+        })}
+        {hasBox && (
+          <p>Сначала опускается задний борт, затем ящики поворачиваются назад и поднимают крышки.</p>
+        )}
+      </div>
+    )}
+    </>
   );
 }

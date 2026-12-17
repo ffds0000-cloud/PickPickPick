@@ -1,7 +1,6 @@
 import { pageMetadata } from '@/lib/seo';
 import { PremiumHero } from '@/components/premium-hero';
 import { Configurator } from '@/components/configurator';
-import { configuratorBaseName } from '@/lib/configurator';
 import { equipmentReferences } from '@/lib/equipment-references';
 
 export const metadata = pageMetadata('/configurator', {
@@ -11,7 +10,6 @@ export const metadata = pageMetadata('/configurator', {
 
 const notes = [
   { t: 'Иллюстративная модель', d: 'Визуализация показывает идею комплектации, а не точные размеры и посадку оснащения.' },
-  { t: 'Цены по каталогу', d: 'В сумму входят позиции с ценой в каталоге. Стоимость остальных опций уточняет менеджер.' },
   { t: 'Установка', d: 'Подберём монтаж в нашем центре или у партнёра в вашем городе — условия уточняются отдельно.' },
   { t: 'Ссылка на сборку', d: 'Конфигурация сохраняется в адресе страницы — отправьте её менеджеру или другу.' },
 ];
@@ -24,7 +22,7 @@ export default function ConfiguratorPage() {
           <p className="section-label">Конструктор</p>
           <h1 className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">Соберите свой пикап</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">
-            Выберите цвет, диски и оснащение. Модель и сумма обновятся сразу. База для расчёта — {configuratorBaseName}.
+            Выберите цвет, диски и оснащение. На 3D-модели показано, как детали выглядят на пикапе и как они открываются.
           </p>
         </div>
       </PremiumHero>
@@ -45,7 +43,7 @@ export default function ConfiguratorPage() {
           </div>
           <p className="mt-8 max-w-3xl text-xs leading-relaxed text-muted">
             3D-модель автомобиля:{' '}
-            <a className="text-accent underline underline-offset-2" href="https://sketchfab.com/3d-models/gwm-great-wall-pao-ute-566795fbc5a5472b81151a8196d643a6" target="_blank" rel="noopener noreferrer">«GWM Great Wall Pao Ute»</a>{' '}
+            <a className="text-accent underline underline-offset-2" href="https://sketchfab.com/3d-models/gwm-great-wall-pao-ute-566795fbc5a5472b81151a8196d643a6" target="_blank" rel="noopener noreferrer">исходная модель на Sketchfab</a>{' '}
             — автор Nieve5677, лицензия{' '}
             <a className="text-accent underline underline-offset-2" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
             . Материалы и масштаб адаптированы для конфигуратора. Остальное оснащение — иллюстративные модели.
@@ -53,8 +51,7 @@ export default function ConfiguratorPage() {
           <details className="mt-3 max-w-3xl rounded-card border border-line bg-elevated p-4 text-xs text-muted">
             <summary className="cursor-pointer rounded-sm font-semibold text-app">Подробности 3D‑моделей и референсы</summary>
             <p className="mt-3 text-xs text-muted">
-              Оснащение показано на иллюстративных моделях. Роллету для Sollers ST9 адаптировали к кузову Poer для визуализации.
-              Совместимость и цену уточняйте в карточке товара.
+              Оснащение показано на примере пикапа. Укажите свой автомобиль в заявке, чтобы менеджер проверил совместимость.
             </p>
             <ul className="mt-3 space-y-1" aria-label="Референсы оборудования">
               {equipmentReferences.map((reference) => (

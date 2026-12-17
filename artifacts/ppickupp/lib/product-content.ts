@@ -2,7 +2,11 @@ import catalog from './mbm-products.json';
 import details from './mbm-product-details.json';
 import type { Product } from './types';
 
-const productDetails: Record<string, { specs: Record<string, string>; paragraphs: string[] }> = details;
+const productDetails: Record<string, {
+  specs: Record<string, string>;
+  paragraphs: string[];
+  description?: string;
+}> = details;
 
 const productUses: [RegExp, string][] = [
   [/рол[л]?ет/i, 'это роллета на кузов пикапа'],
@@ -52,6 +56,7 @@ export function getProductContent(product: Product) {
     specs: saved?.specs ?? {},
     paragraphs,
     title: catalogCode ? title + ' — код ' + catalogCode : title,
-    description: description.length <= 180 ? description : [title + '.', position, offer].filter(Boolean).join(' '),
+    description: saved?.description ??
+      (description.length <= 180 ? description : [title + '.', position, offer].filter(Boolean).join(' ')),
   };
 }

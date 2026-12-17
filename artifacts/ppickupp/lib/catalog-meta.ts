@@ -44,7 +44,7 @@ export const categories: Category[] = [
   {
     slug: 'vkladysh',
     title: 'Вкладыши в кузов',
-    subtitle: 'Защита бортов, настилы и поддоны',
+    subtitle: 'Защитные вкладыши для грузовой платформы пикапа',
     icon: 'liner',
   },
   {
@@ -56,7 +56,7 @@ export const categories: Category[] = [
   {
     slug: 'ekspediciya',
     title: 'Туризм и экспедиции',
-    subtitle: 'Рейлинги на крышу и панели MOLLE',
+    subtitle: 'Палатки, туристическое оснащение, рейлинги и панели MOLLE',
     icon: 'expedition',
   },
   {

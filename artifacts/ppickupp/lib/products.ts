@@ -1,6 +1,7 @@
 import type { Product } from './types';
 import { slugify } from './slug';
 import importedProducts from './mbm-products.json';
+import additionalCategoryProducts from './mbm-catalog-sections.json';
 import vehicleFilter from './mbm-vehicle-filter.json';
 import catalogOrder from './mbm-catalog-order.json';
 import coverOverrides from './mbm-cover-overrides.json';
@@ -503,10 +504,21 @@ function orderCatalog(ids: string[]) {
 export const products = orderCatalog(catalogOrder.catalog);
 
 const categoryProducts = new Map<string, Product[]>();
-for (const product of orderCatalog(catalogOrder.category)) {
+const orderedCategoryProducts = orderCatalog(catalogOrder.category);
+for (const product of orderedCategoryProducts) {
   const category = categoryProducts.get(product.category);
   if (category) category.push(product);
   else categoryProducts.set(product.category, [product]);
+}
+const catalogById = new Map(orderedCategoryProducts.map(product => [product.id, product]));
+for (const [slug, ids] of Object.entries(additionalCategoryProducts)) {
+  const group = categoryProducts.get(slug) ?? [];
+  const existing = new Set(group.map(product => product.id));
+  for (const id of ids) {
+    const product = catalogById.get(id);
+    if (product && !existing.has(id)) group.push(product);
+  }
+  categoryProducts.set(slug, group);
 }
 
 export function getCatalogCategoryProducts(category: string) {

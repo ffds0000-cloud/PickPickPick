@@ -9,8 +9,11 @@ export function buildPickupBox(m: EquipmentMaterials, left: boolean) {
   const root = new THREE.Group();
   root.name = left ? 'pickupbox-left' : 'pickupbox-right';
   const mount = new ModelBuilder(root);
-  const pivot: [number, number, number] = [-2.40, 0.925, side * 0.60];
-  const swing = movingPart(root, 'pickupbox-swing', pivot, 'y', side * Math.PI * 0.98);
+  const pivot: [number, number, number] = [-2.57, 0.875, side * 0.79];
+  const hinge = movingPart(root, 'pickupbox-swing', pivot, 'y', side * Math.PI * 0.92);
+  const swing = new ModelBuilder();
+  swing.group.position.z = -side * 0.08;
+  hinge.group.add(swing.group);
   // Shaped underside clears the rear wheel housing, unlike a rectangular box.
   const outline: [number, number][] = [
     [0, 0.02], [0.34, 0.02], [0.42, 0.09], [0.51, 0.20],
@@ -36,7 +39,7 @@ export function buildPickupBox(m: EquipmentMaterials, left: boolean) {
       [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0],
       [0, 0, Math.atan2(b[1] - a[1], b[0] - a[0])]);
   }
-  const lid = movingPart(swing.group, 'pickupbox-lid', [0.375, 0.35, side * 0.105], 'x', side * Math.PI / 2);
+  const lid = movingPart(swing.group, 'pickupbox-lid', [0.375, 0.35, side * 0.105], 'x', side * Math.PI * 0.38);
   lid.geometry(new RoundedBoxGeometry(0.76, 0.03, 0.228, 2, 0.01), m.dark,
     [0, 0.015, -side * 0.105]);
   lid.box([0.64, 0.008, 0.15], m.darker, [0, 0.034, -side * 0.105]);
@@ -47,12 +50,12 @@ export function buildPickupBox(m: EquipmentMaterials, left: boolean) {
     m.steel, [0, 0.04, -side * 0.18]);
   lid.box([0.016, 0.003, 0.045], m.rubber, [0, 0.041, -side * 0.14]);
   lid.finish(lid.group.name);
-  swing.finish(swing.group.name);
+  swing.finish('pickupbox-shell');
   // Vertical pin, two hinge leaves and pull-to-release rod.
   mount.box([0.04, 0.31, 0.018], m.darker, [-2.42, 1.08, side * 0.72]);
-  mount.rod([-2.40, 0.96, side * 0.60], [-2.40, 1.22, side * 0.60], 0.009, m.steel);
-  for (const y of [0.98, 1.19]) {
-    mount.box([0.045, 0.025, 0.14], m.darker, [-2.40, y, side * 0.66]);
+  mount.rod([-2.57, 0.91, side * 0.79], [-2.57, 1.17, side * 0.79], 0.009, m.steel);
+  for (const y of [0.93, 1.14]) {
+    mount.rod([-2.57, y, side * 0.79], [-2.42, y, side * 0.72], 0.013, m.darker);
   }
   mount.rod([-2.35, 1.05, side * 0.71], [-2.22, 1.05, side * 0.71], 0.004, m.steel);
   mount.box([0.048, 0.027, 0.018], m.rubber, [-2.22, 1.05, side * 0.71]);

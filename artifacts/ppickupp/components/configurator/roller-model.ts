@@ -7,6 +7,7 @@ type RollerMaterials = {
   rubber: THREE.Material;
   steel: THREE.Material;
   lamp: THREE.Material;
+  stop: THREE.Material;
 };
 
 /**
@@ -58,11 +59,13 @@ function profile(width: number, height: number, depth: number, radius: number) {
  * are merged by material: detail does not add one draw call per fastener.
  * Keep the curtain, cassette and end rail separate for future animation.
  */
-export function buildRoller(mats: RollerMaterials, electric: boolean) {
+export function buildRoller(mats: RollerMaterials, variant: 'standard' | 'premium' | 'd3') {
+  const electric = variant === 'd3';
   const mount = POER_ROLLER_MOUNT;
   const length = mount.front - mount.rear;
   const root = new THREE.Group();
-  root.name = electric ? 'roller-electric-original' : 'roller-mech-original';
+  root.name = variant === 'premium' ? 'roller-premium-original'
+    : electric ? 'roller-electric-original' : 'roller-mech-original';
   root.position.set(mount.front, mount.frontHeight, 0);
   root.rotation.z = Math.atan2(mount.frontHeight - mount.rearHeight, length);
   const fixed = new Map<THREE.Material, THREE.BufferGeometry[]>();
@@ -143,7 +146,7 @@ export function buildRoller(mats: RollerMaterials, electric: boolean) {
   // Slightly crowned, interlocking lamella profile instead of flat boxes.
   const start = -0.267;
   const end = -length + 0.069;
-  const count = 28;
+  const count = variant === 'premium' ? 34 : 28;
   const pitch = (start - end) / count;
   const slat = new THREE.Shape();
   slat.moveTo(-pitch / 2 + 0.0007, -0.009);
@@ -172,16 +175,35 @@ export function buildRoller(mats: RollerMaterials, electric: boolean) {
   endRail.position.set(-length + 0.037, 0.024, 0);
   const endMesh = new THREE.Mesh(profile(0.064, 0.028, 1.52, 0.007), mats.dark);
   endRail.add(endMesh);
-  const handle = new THREE.Mesh(profile(0.044, 0.013, 0.14, 0.005), mats.rubber);
-  handle.position.set(0, 0.019, 0);
+  const handle = new THREE.Mesh(profile(0.044, 0.013, variant === 'premium' ? 0.22 : 0.14, 0.005), mats.rubber);
+  handle.position.set(0, variant === 'premium' ? 0.011 : 0.019, 0);
   endRail.add(handle);
+  if (variant === 'premium') {
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.18, 0.022), mats.rubber);
+    strap.position.set(-0.02, -0.084, -0.28);
+    strap.rotation.z = -0.15;
+    endRail.add(strap);
+  }
+  if (electric) {
+    const brakeLight = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.017, 1.26), mats.stop);
+    brakeLight.position.set(-0.032, 0, 0);
+    endRail.add(brakeLight);
+  }
   // Recessed grip, metallic lock barrel and visible key slot.
-  box(0.024, 0.005, 0.083, mats.darker, -length + 0.037, 0.049, 0);
-  add(new THREE.CylinderGeometry(0.008, 0.008, 0.003, 12),
-    mats.steel, -length + 0.037, 0.051, 0.055);
-  box(0.0015, 0.0006, 0.008, mats.darker, -length + 0.037, 0.053, 0.055);
+  const lock = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.003, 12), mats.steel);
+  lock.position.set(0, 0.027, 0.055);
+  endRail.add(lock);
   box(0.018, 0.015, 1.5, mats.rubber, -length + 0.005, 0.014, 0);
   root.add(endRail);
+  const closedRail = endRail.position.x;
+  root.userData.motion = {
+    action: 'roller',
+    update: (progress: number) => {
+      curtain.count = Math.round(count * (1 - progress));
+      curtain.position.x = pitch * (count * progress - Math.round(count * progress));
+      endRail.position.x = THREE.MathUtils.lerp(closedRail, start, progress);
+    },
+  };
   if (electric) {
     box(0.055, 0.055, 0.19, mats.darker, -0.14, -0.095, 0.65);
     box(0.018, 0.014, 0.28, mats.lamp, -0.26, -0.045, 0);
